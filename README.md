@@ -1,4 +1,4 @@
-[English](README.md) | [Русский](README.ru.md)
+[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.ru.md)
 
 # cpython_internals_inspector
 
@@ -136,4 +136,4 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/LICENSE).
