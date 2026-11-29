@@ -2,8 +2,10 @@ name: Build Wheels
 
 on:
   push:
+    branches:
+      - '**'        # любой пуш в любую ветку
     tags:
-      - 'v*'
+      - 'v*'        # и пуш тега, начинающегося с v
   workflow_dispatch:
 
 jobs:
@@ -37,6 +39,8 @@ jobs:
     environment: pypi
     permissions:
       id-token: write
+    # Публикуем только при пуше тега v*
+    if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: Download all wheels
         uses: actions/download-artifact@v4
