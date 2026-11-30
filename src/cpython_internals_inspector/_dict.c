@@ -222,6 +222,14 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     }
     Py_DECREF(py_elem_type);
 
+    PyObject *py_idx_elem_size = PyLong_FromSsize_t(elem_size);
+    if (py_idx_elem_size == NULL ||
+        PyDict_SetItemString(ma_keys_dict, "dk_indices_elem_size", py_idx_elem_size) < 0) {
+        Py_XDECREF(py_idx_elem_size);
+        goto error;
+    }
+    Py_DECREF(py_idx_elem_size);
+
     /* dk_indices */
     if (set_ptr_field(ma_keys_dict, keys->dk_indices, "dk_indices_ptr") < 0) {
         goto error;
@@ -258,6 +266,17 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     }
     Py_DECREF(py_entry_type);
 
+    Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
+        ? (Py_ssize_t)sizeof(PyDictKeyEntry)
+        : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
+    PyObject *py_entry_size = PyLong_FromSsize_t(entry_size);
+    if (py_entry_size == NULL ||
+        PyDict_SetItemString(ma_keys_dict, "dk_entries_elem_size", py_entry_size) < 0) {
+        Py_XDECREF(py_entry_size);
+        goto error;
+    }
+    Py_DECREF(py_entry_size);
+
     PyObject *keys_entries = build_dict_entries_list(keys);
     if (keys_entries == NULL) {
         goto error;
@@ -289,68 +308,122 @@ error:
  *   - Py_None с инкрементированной ссылкой, если values_struct == NULL;
  *   - NULL при ошибке.
  */
+/* Создаёт словарь с данными из PyDictValues для split-словаря.
+ *
+ * values_struct — указатель на PyDictValues (может быть NULL)
+ * nentries      — число ключей в общем PyDictKeysObject (dk_nentries)
+ *
+ * Возвращает:
+ *   - новый dict с полями capacity, size, embedded, valid, values,
+ *     где values — список длиной nentries (недостающие заменены на None);
+ *   - Py_None с инкрементированной ссылкой, если values_struct == NULL;
+ *   - NULL при ошибке.
+ */
 static PyObject *
-build_ma_values_list(PyDictValues *values_struct, Py_ssize_t nentries)
+build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
 {
     if (values_struct == NULL) {
         Py_INCREF(Py_None);
         return Py_None;
     }
 
+    PyObject *result = PyDict_New();
+    if (result == NULL) {
+        return NULL;
+    }
+
+    /* Служебные поля с типами */
+    SET_FIELD_WITH_TYPE(result, values_struct->capacity, capacity,
+                        PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(result, values_struct->size, size,
+                        PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(result, values_struct->embedded, embedded,
+                        PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(result, values_struct->valid, valid,
+                        PyLong_FromLong, "uint8_t");
+
+    /* Список значений длиной nentries (позиционное соответствие ключам) */
+
+    if (set_ptr_field(result, values_struct->values, "values_ptr") < 0) {
+        goto error;
+    }
+
+    PyObject *values_type = PyUnicode_FromString("PyObject *");
+    if (values_type == NULL || PyDict_SetItemString(result, "values_type", values_type) < 0) {
+        Py_XDECREF(values_type);
+        goto error;
+    }
+    Py_DECREF(values_type);
+
+    /* values */
     PyObject *values = PyList_New(0);
     if (values == NULL) {
-        return NULL;
+        goto error;
+    }
+
+    Py_ssize_t limit = nentries;
+    if (values_struct->capacity < limit) {
+        limit = values_struct->capacity;
+    }
+    if (values_struct->size < limit) {
+        limit = values_struct->size;
     }
 
     for (Py_ssize_t i = 0; i < nentries; i++) {
-        PyObject *value = values_struct->values[i];
-        if (PyList_Append(values, value != NULL ? value : Py_None) < 0) {
-            Py_DECREF(values);
-            return NULL;
+        PyObject *value = NULL;
+        if (i < limit) {
+            value = values_struct->values[i];
         }
+
+        PyObject *item = PyDict_New();
+        if (item == NULL) {
+            Py_DECREF(values);
+            goto error;
+        }
+
+        /* address */
+        PyObject *addr;
+        if (value != NULL) {
+            addr = PyLong_FromVoidPtr((void *)value);
+        } else {
+            addr = Py_None;
+            Py_INCREF(addr);
+        }
+        if (addr == NULL ||
+            PyDict_SetItemString(item, "ptr", addr) < 0) {
+            Py_XDECREF(addr);
+            Py_DECREF(item);
+            Py_DECREF(values);
+            goto error;
+        }
+        Py_DECREF(addr);
+
+        /* value */
+        if (PyDict_SetItemString(item, "value",
+                value != NULL ? value : Py_None) < 0) {
+            Py_DECREF(item);
+            Py_DECREF(values);
+            goto error;
+        }
+
+        if (PyList_Append(values, item) < 0) {
+            Py_DECREF(item);
+            Py_DECREF(values);
+            goto error;
+        }
+        Py_DECREF(item);
     }
 
-    return values;
-}
-
-
-/* Создаёт словарь extra со служебной информацией о структуре.
- * keys          — указатель на PyDictKeysObject
- * idx_elem_size — размер элемента dk_indices в байтах
- *
- * Возвращает новый dict или NULL при ошибке.
- */
-static PyObject *
-build_extra_dict(PyDictKeysObject *keys, Py_ssize_t idx_elem_size)
-{
-    PyObject *extra = PyDict_New();
-    if (extra == NULL) {
-        return NULL;
-    }
-
-    Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
-        ? (Py_ssize_t)sizeof(PyDictKeyEntry)
-        : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
-    PyObject *py_entry_size = PyLong_FromSsize_t(entry_size);
-    if (py_entry_size == NULL ||
-        PyDict_SetItemString(extra, "entry_size", py_entry_size) < 0) {
-        Py_XDECREF(py_entry_size);
+    if (PyDict_SetItemString(result, "values", values) < 0) {
+        Py_DECREF(values);
         goto error;
     }
-    Py_DECREF(py_entry_size);
+    Py_DECREF(values);
 
-    PyObject *py_idx_elem_size = PyLong_FromSsize_t(idx_elem_size);
-    if (py_idx_elem_size == NULL ||
-        PyDict_SetItemString(extra, "idx_elem_size", py_idx_elem_size) < 0) {
-        Py_XDECREF(py_idx_elem_size);
-        goto error;
-    }
-    Py_DECREF(py_idx_elem_size);
-
-    return extra;
+    return result;
 
 error:
-    Py_DECREF(extra);
+    Py_DECREF(result);
     return NULL;
 }
 
@@ -444,18 +517,6 @@ get_dict_structure(PyObject *self, PyObject *obj)
         return NULL;
     }
 
-    /* Добавление extra */
-    PyObject *extra = build_extra_dict(keys, idx_elem_size);
-    if (extra == NULL) {
-        goto error;
-    }
-
-    if (PyDict_SetItemString(result, "extra", extra) < 0) {
-        Py_DECREF(extra);
-        goto error;
-    }
-    Py_DECREF(extra);
-
 
     /* Добавление ma_keys */
     PyObject *ma_keys_dict = build_ma_keys_dict(keys, dk_size, idx_elem_size);
@@ -470,19 +531,15 @@ get_dict_structure(PyObject *self, PyObject *obj)
     Py_DECREF(ma_keys_dict);
 
     /* Добавление ma_values */
-    if (keys->dk_kind == DICT_KEYS_SPLIT) {
-        PyObject *values = build_ma_values_list(
-            mp->ma_values, keys->dk_nentries);
-        if (values == NULL) {
-            goto error;
-        }
-
-        if (PyDict_SetItemString(result, "ma_values", values) < 0) {
-            Py_DECREF(values);
-            goto error;
-        }
-        Py_DECREF(values);
+    PyObject *ma_values = build_ma_values_dict(mp->ma_values, keys->dk_nentries);
+    if (ma_values == NULL) {
+        goto error;
     }
+    if (PyDict_SetItemString(result, "ma_values", ma_values) < 0) {
+        Py_DECREF(ma_values);
+        goto error;
+    }
+    Py_DECREF(ma_values);
 
     return result;
 

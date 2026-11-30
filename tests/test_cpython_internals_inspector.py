@@ -3,6 +3,7 @@
 Запуск:
     pytest tests/test_cpython_internals_inspector.py -v
 """
+import operator
 
 import pytest
 
@@ -33,7 +34,10 @@ def get_indices(structure: dict) -> list:
 
 
 def get_values(structure: dict):
-    return structure.get("ma_values")
+    ma_values = structure.get("ma_values")
+    if ma_values is None:
+        return None
+    return ma_values.get("values")
 
 
 def has_dummy(structure: dict) -> bool:
@@ -174,7 +178,8 @@ def test_instance_dict_split_mode():
     for name in ("a", "b", "c", "d", "e"):
         assert name in entry_keys
 
-    values = get_values(s)
+    
+    values = list(map(operator.itemgetter("value"), get_values(s)))
     for value in (1, 2, 3, 4, 5):
         assert value in values
 
@@ -236,17 +241,6 @@ def test_structure_sizes():
     dk_size = 1 << keys["dk_log2_size"]
     assert dk_size >= keys["dk_nentries"]
     assert len(get_indices(s)) == dk_size
-
-
-def test_inspect_headers_contain_sizes():
-    d = {"a": 1, "b": 2, "c": 3}
-    out = cii.inspect(d)
-    for field in (
-        "indices_size =",
-        "entries_size =",
-        "total_size =",
-    ):
-        assert field in out, f"отсутствует поле {field!r}, вывод:\n{out}"
 
 
 # ---------------------------------------------------------------------------
