@@ -57,6 +57,19 @@ build_dict_indices_list(const char *base, Py_ssize_t count, int elem_size)
     return list;
 }
 
+
+static const char *
+index_elem_type_str(int elem_size)
+{
+    switch (elem_size) {
+    case 1: return "int8_t";
+    case 2: return "int16_t";
+    case 4: return "int32_t";
+    default: return "int64_t";
+    }
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Построение списка записей dk_entries                                */
 /* ------------------------------------------------------------------ */
@@ -100,8 +113,15 @@ build_dict_entries_list(PyDictKeysObject *keys)
             }
             Py_DECREF(py_hash);
 
-            if (PyDict_SetItemString(item, "key_from_ptr", key) < 0 ||
-                PyDict_SetItemString(item, "value_from_ptr",
+            if (set_ptr_field(item, key, "me_key") < 0) {
+                goto error;
+            }
+            if (set_ptr_field(item, value, "me_value") < 0) {
+                goto error;
+            }
+
+            if (PyDict_SetItemString(item, "key", key) < 0 ||
+                PyDict_SetItemString(item, "value",
                     value != NULL ? value : Py_None) < 0) {
                 Py_DECREF(item);
                 goto error;
@@ -134,8 +154,14 @@ build_dict_entries_list(PyDictKeysObject *keys)
                 goto error;
             }
 
-            if (PyDict_SetItemString(item, "key_from_ptr", key) < 0 ||
-                PyDict_SetItemString(item, "value_from_ptr",
+            if (set_ptr_field(item, key, "me_key") < 0) {
+                goto error;
+            }
+            if (set_ptr_field(item, value, "me_value") < 0) {
+                goto error;
+            }
+            if (PyDict_SetItemString(item, "key", key) < 0 ||
+                PyDict_SetItemString(item, "value",
                     value != NULL ? value : Py_None) < 0) {
                 Py_DECREF(item);
                 goto error;
@@ -177,15 +203,30 @@ build_ma_keys_dict(PyDictKeysObject *keys,
         return NULL;
     }
 
-    SET_FIELD_IN(ma_keys_dict, keys->dk_refcnt, dk_refcnt, PyLong_FromSsize_t);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_log2_size, dk_log2_size, PyLong_FromLong);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_log2_index_bytes, dk_log2_index_bytes, PyLong_FromLong);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_kind, dk_kind, PyLong_FromLong);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t);
-    SET_FIELD_IN(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t);
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_refcnt, dk_refcnt, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_size, dk_log2_size, PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_index_bytes, dk_log2_index_bytes, PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_kind, dk_kind, PyLong_FromLong, "uint8_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong, "uint32_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t, "Py_ssize_t");
+
+    /* dk_indices_elem_type: строковое имя типа элемента */
+    PyObject *py_elem_type = PyUnicode_FromString(
+        index_elem_type_str((int)elem_size));
+    if (py_elem_type == NULL ||
+        PyDict_SetItemString(ma_keys_dict,
+                             "dk_indices_elem_type", py_elem_type) < 0) {
+        Py_XDECREF(py_elem_type);
+        goto error;
+    }
+    Py_DECREF(py_elem_type);
 
     /* dk_indices */
+    if (set_ptr_field(ma_keys_dict, keys->dk_indices, "dk_indices_ptr") < 0) {
+        goto error;
+    }
+
     PyObject *dk_indices_list = build_dict_indices_list(
         keys->dk_indices, dk_size, elem_size);
     if (dk_indices_list == NULL) {
@@ -198,13 +239,31 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     }
     Py_DECREF(dk_indices_list);
 
+    PyObject *dk_indices_type = PyUnicode_FromString("char[]");
+    if (dk_indices_type == NULL || PyDict_SetItemString(ma_keys_dict, "dk_indices_type", dk_indices_type) < 0) {
+        Py_XDECREF(dk_indices_type);
+        goto error;
+    }
+    Py_DECREF(dk_indices_type);
+
     /* entries */
+    const char *entry_type = (keys->dk_kind == DICT_KEYS_GENERAL)
+        ? "PyDictKeyEntry"
+        : "PyDictUnicodeEntry";
+    PyObject *py_entry_type = PyUnicode_FromString(entry_type);
+    if (py_entry_type == NULL ||
+        PyDict_SetItemString(ma_keys_dict, "dk_entries_elem_type", py_entry_type) < 0) {
+        Py_XDECREF(py_entry_type);
+        goto error;
+    }
+    Py_DECREF(py_entry_type);
+
     PyObject *keys_entries = build_dict_entries_list(keys);
     if (keys_entries == NULL) {
         goto error;
     }
 
-    if (PyDict_SetItemString(ma_keys_dict, "entries", keys_entries) < 0) {
+    if (PyDict_SetItemString(ma_keys_dict, "dk_entries", keys_entries) < 0) {
         Py_DECREF(keys_entries);
         goto error;
     }
@@ -269,17 +328,6 @@ build_extra_dict(PyDictKeysObject *keys, Py_ssize_t idx_elem_size)
         return NULL;
     }
 
-    const char *entry_type = (keys->dk_kind == DICT_KEYS_GENERAL)
-        ? "PyDictKeyEntry"
-        : "PyDictUnicodeEntry";
-    PyObject *py_entry_type = PyUnicode_FromString(entry_type);
-    if (py_entry_type == NULL ||
-        PyDict_SetItemString(extra, "entry_type", py_entry_type) < 0) {
-        Py_XDECREF(py_entry_type);
-        goto error;
-    }
-    Py_DECREF(py_entry_type);
-
     Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
         ? (Py_ssize_t)sizeof(PyDictKeyEntry)
         : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
@@ -306,6 +354,68 @@ error:
     return NULL;
 }
 
+
+/* Добавляет в result поля верхнего уровня PyDictObject:
+ *   ma_used, ma_used_type,
+ *   ma_keys_ptr, ma_keys_type,
+ *   ma_values_ptr, ma_values_type.
+ *
+ * Возвращает 0 при успехе, -1 при ошибке (goto error не используется,
+ * чтобы функция была переиспользуемой в разных контекстах).
+ */
+static int
+add_dict_object_fields(PyDictObject *mp, PyObject *result)
+{
+    PyObject *v = PyUnicode_FromString("PyDictObject *");
+    if (v == NULL || PyDict_SetItemString(result, "type", v) < 0) {
+        Py_XDECREF(v);
+        return -1;
+    }
+    Py_DECREF(v);
+
+    /* ma_used + тип */
+    v = PyLong_FromSsize_t(mp->ma_used);
+    if (v == NULL || PyDict_SetItemString(result, "ma_used", v) < 0) {
+        Py_XDECREF(v);
+        return -1;
+    }
+    Py_DECREF(v);
+
+    v = PyUnicode_FromString("Py_ssize_t");
+    if (v == NULL || PyDict_SetItemString(result, "ma_used_type", v) < 0) {
+        Py_XDECREF(v);
+        return -1;
+    }
+    Py_DECREF(v);
+
+    /* ma_keys_ptr + тип */
+    if (set_ptr_field(result, mp->ma_keys, "ma_keys_ptr") < 0) return -1;
+
+    v = PyUnicode_FromString("PyDictKeysObject *");
+    if (v == NULL || PyDict_SetItemString(result, "ma_keys_type", v) < 0) {
+        Py_XDECREF(v);
+        return -1;
+    }
+    Py_DECREF(v);
+
+    /* ma_values_ptr + тип */
+    if (set_ptr_field(result, mp->ma_values, "ma_values_ptr") < 0) return -1;
+
+#if PY_VERSION_HEX >= 0x030D0000
+    const char *ma_values_type = "PyDictValues *";
+#else
+    const char *ma_values_type = "PyObject **";
+#endif
+    v = PyUnicode_FromString(ma_values_type);
+    if (v == NULL || PyDict_SetItemString(result, "ma_values_type", v) < 0) {
+        Py_XDECREF(v);
+        return -1;
+    }
+    Py_DECREF(v);
+
+    return 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Публичный API                                                       */
 /* ------------------------------------------------------------------ */
@@ -329,7 +439,10 @@ get_dict_structure(PyObject *self, PyObject *obj)
     }
 
     /* Верхний уровень: поля PyDictObject */
-    SET_FIELD_IN(result, mp->ma_used, ma_used, PyLong_FromSsize_t);
+    if (add_dict_object_fields(mp, result) < 0) {
+        Py_DECREF(result);
+        return NULL;
+    }
 
     /* Добавление extra */
     PyObject *extra = build_extra_dict(keys, idx_elem_size);

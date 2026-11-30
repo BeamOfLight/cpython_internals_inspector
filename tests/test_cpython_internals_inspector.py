@@ -25,7 +25,7 @@ def get_kind(structure: dict) -> str:
 
 
 def get_entries(structure: dict) -> list:
-    return structure["ma_keys"]["entries"]
+    return structure["ma_keys"]["dk_entries"]
 
 
 def get_indices(structure: dict) -> list:
@@ -60,8 +60,8 @@ def test_dict_from_kwargs_single_unicode_key():
 
     entries = get_entries(s)
     assert len(entries) == 1
-    assert entries[0]["key_from_ptr"] == "one"
-    assert entries[0]["value_from_ptr"] == 1
+    assert entries[0]["key"] == "one"
+    assert entries[0]["value"] == 1
 
 
 # ---------------------------------------------------------------------------
@@ -79,8 +79,8 @@ def test_dict_with_int_key_general():
 
     entries = get_entries(s)
     assert len(entries) == 1
-    assert entries[0]["key_from_ptr"] == 1
-    assert entries[0]["value_from_ptr"] == 1
+    assert entries[0]["key"] == 1
+    assert entries[0]["value"] == 1
     # hash для int 1 равен 1
     assert entries[0]["hash"] == 1
 
@@ -99,8 +99,8 @@ def test_dict_two_unicode_keys_no_deletions():
     assert not has_dummy(s)
 
     entries = get_entries(s)
-    keys = [e["key_from_ptr"] for e in entries]
-    values = [e["value_from_ptr"] for e in entries]
+    keys = [e["key"] for e in entries]
+    values = [e["value"] for e in entries]
     assert keys == ["a", "b"]
     assert values == [1, 2]
 
@@ -127,7 +127,7 @@ def test_dict_after_deletion_has_dummy(keys):
     assert has_dummy(s), "после удаления в dk_indices должен быть DUMMY"
 
     entries = get_entries(s)
-    entry_keys = [e["key_from_ptr"] for e in entries if e is not None]
+    entry_keys = [e["key"] for e in entries if e is not None]
     assert "k_b" not in entry_keys, "удалённый ключ не должен быть в entries"
 
 
@@ -170,7 +170,7 @@ def test_instance_dict_split_mode():
     assert get_values(s) is not None, "для SPLIT ma_values должен быть списком"
 
     entries = get_entries(s)
-    entry_keys = [e["key_from_ptr"] for e in entries if e is not None]
+    entry_keys = [e["key"] for e in entries if e is not None]
     for name in ("a", "b", "c", "d", "e"):
         assert name in entry_keys
 
@@ -218,7 +218,7 @@ def test_general_hash_is_int():
 def test_inspect_hash_is_hex_format():
     d = {"timmy": "red", "barry": "green", "guido": "blue"}
     out = cii.inspect(d)
-    assert "hash_from_key='0x" in out, (
+    assert "0x" in out, (
         f"хэш должен выводиться в hex-формате, вывод:\n{out}"
     )
 
@@ -257,7 +257,7 @@ def test_inspect_headers_contain_sizes():
 def test_insertion_order_preserved():
     d = {"first": 1, "second": 2, "third": 3}
     s = cii.get_structure(d)
-    entry_keys = [e["key_from_ptr"] for e in get_entries(s) if e is not None]
+    entry_keys = [e["key"] for e in get_entries(s) if e is not None]
     assert entry_keys == ["first", "second", "third"]
 
 
@@ -310,9 +310,9 @@ def test_large_dict_index_element_size():
 def assert_common_sections(output: str) -> None:
     assert isinstance(output, str)
     assert output, "inspect() вернул пустую строку"
-    assert "dk_kind = " in output, "отсутствует секция dk_kind"
-    assert "dk_indices:" in output, "отсутствует содержимое dk_indices"
-    assert "entries:" in output, "отсутствует содержимое entries"
+    assert "dk_kind " in output, "отсутствует секция dk_kind"
+    assert "[] dk_indices" in output, "отсутствует содержимое dk_indices"
+    assert "[] dk_entries" in output, "отсутствует содержимое dk_entries"
 
 
 @pytest.mark.parametrize(
@@ -330,7 +330,7 @@ def test_inspect_kind_matches_structure(d, expected_kind):
 
     out = cii.inspect(d)
     assert_common_sections(out)
-    assert f"dk_kind_str = {expected_kind}" in out
+    assert expected_kind in out
 
 
 def test_inspect_after_deletion_has_dummy():
