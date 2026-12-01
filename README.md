@@ -36,47 +36,60 @@ print(cii.inspect(d))
 Output:
 
 ```
-cpython_internals_inspector(dict): {'timmy': 'red', 'barry': 'green', 'guido': 'blue'}
-dk_kind_str = UNICODE
-ma_keys -> dk_kind = 1
-ma_keys -> dk_usable = 1
-ma_keys -> dk_nentries = 4
-ma_keys -> dk_refcnt = 1
+cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 'guido': 'blue'}
 
-ma_keys -> dk_indices:
-+---+-------+
-| i |  slot |
-+---+-------+
-| 0 | EMPTY |
-| 1 | 0     |
-| 2 | EMPTY |
-| 3 | EMPTY |
-| 4 | DUMMY |
-| 5 | 3     |
-| 6 | EMPTY |
-| 7 | 2     |
-+---+-------+
++-----------------------------------------------------------------------------------------------------------+
+|                                            PyDictObject *object                                           |
++--------------------+-----------+----------------+---------------------------------------------------------+
+| type               | field     | value          | comment                                                 |
++--------------------+-----------+----------------+---------------------------------------------------------+
+| Py_ssize_t         | ma_used   | 3              | Number of items in the dictionary.                      |
+| PyDictKeysObject * | ma_keys   | 0x7007991c3e30 | Shared keys/indices/entries table.                      |
+| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
++--------------------+-----------+----------------+---------------------------------------------------------+
 
-ma_keys -> entries:
-+-----+--------------+----------------+------------------------------------+
-| idx | key_from_ptr | value_from_ptr |              comment               |
-+-----+--------------+----------------+------------------------------------+
-|  0  |    timmy     |      red       | hash_from_key='0x6020858191cff581' |
-|  1  |              |                |                                    |
-|  2  |    barry     |     green      | hash_from_key='0xdb0bc72ea097ea7f' |
-|  3  |    guido     |      blue      | hash_from_key='0xe4e82bb2c0a15025' |
-+-----+--------------+----------------+------------------------------------+
++------------------------------------------------------------------------------------------------------------------------+
+|                                               PyDictKeysObject *ma_keys                                                |
++------------+---------------------+----------------+--------------------------------------------------------------------+
+| type       | field               | value          | comment                                                            |
++------------+---------------------+----------------+--------------------------------------------------------------------+
+| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
+| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
+| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
+| uint8_t    | dk_kind             | 1              | Kind of keys: UNICODE                                              |
+| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
+| Py_ssize_t | dk_usable           | 1              | Number of usable entries in dk_entries.                            |
+| Py_ssize_t | dk_nentries         | 4              | Number of used entries in dk_entries.                              |
+| char[]     | dk_indices          | 0x7007991c3e50 | Actual hash table of dk_size entries. It holds indices             |
+|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
+|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
++------------+---------------------+----------------+--------------------------------------------------------------------+
 
-ma_values: NULL
++---------------------+
+| int8_t[] dk_indices |
++-------+-------------+
+| n_0   | slot_0      |
++-------+-------------+
+| 0     | DUMMY       |
+| 1     | EMPTY       |
+| 2     | EMPTY       |
+| 3     | EMPTY       |
+| 4     | 3           |
+| 5     | 0           |
+| 6     | EMPTY       |
+| 7     | 2           |
++-------+-------------+
 
-indices_elem_size = 1
-indices_count = 8
-indices_size = 8
-entry_type = PyDictUnicodeEntry
-entry_size = 16
-entries_count = 4
-entries_size = 64
-total_size = 72
++----------------------------------------------------------------------------------------+
+|                            PyDictUnicodeEntry[] dk_entries                             |
++---+----------------+----------------+-------------+---------------+--------------------+
+| n |     me_key     |    me_value    | comment_key | comment_value |    comment_hash    |
++---+----------------+----------------+-------------+---------------+--------------------+
+| 0 | 0x7007991e3120 | 0x7007991e30c0 |    timmy    |      red      | 0xdf970f2ff963f46d |
+| 1 |                |                |             |               |                    |
+| 2 | 0x7007991e2fa0 | 0x7007991e2f40 |    barry    |     green     | 0x3eb53056a97f35df |
+| 3 | 0x7007991e2ee0 | 0x7007991e2e80 |    guido    |      blue     | 0x97fbe940913f02c0 |
++---+----------------+----------------+-------------+---------------+--------------------+
 ```
 
 ## API

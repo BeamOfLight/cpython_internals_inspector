@@ -48,4 +48,6 @@ testpaths = ["tests"]
 before-build = "curl -L https://raw.githubusercontent.com/python/pythoncapi-compat/main/pythoncapi_compat.h -o {project}/src/cpython_internals_inspector/pythoncapi_compat.h"
 build = "cp311-* cp312-* cp313-* cp314-*"
 skip = ["*-win32", "*-manylinux_i686", "*-musllinux*"]
-test-command = "python -c \"import cpython_internals_inspector as cii; d=dict(a=1,b=2,c=3); del d['b']; print(cii.inspect(d))\""
+test-requires = ["pytest"]
+# test-command = "python -c \"import cpython_internals_inspector as cii; d=dict(a=1,b=2,c=3); del d['b']; print(cii.inspect(d))\""
+test-command = "pytest {project}/tests/test_cpython_internals_inspector.py -v"

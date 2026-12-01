@@ -8,9 +8,8 @@
 #include <string.h>
 #include "pythoncapi_compat.h"
 
-/* Вспомогательные функции записи в PyUnicodeWriter */
-int writer_write_ascii(PyUnicodeWriter *writer, const char *str);
-int writer_write_format(PyUnicodeWriter *writer, const char *fmt, ...);
+
+int set_ptr_field(PyObject *parent, void *ptr, const char *name);
 
 /* Вставляет значение поля в поддерево `parent` по ключу `#field`.
  * `parent` уже должен быть создан.
@@ -24,6 +23,18 @@ int writer_write_format(PyUnicodeWriter *writer, const char *fmt, ...);
             goto error;                                                      \
         }                                                                    \
         Py_DECREF(_v);                                                       \
+    } while (0)
+
+#define SET_FIELD_WITH_TYPE(parent, expr, field, conv, type_str)             \
+    do {                                                                     \
+        SET_FIELD_IN((parent), (expr), field, conv);                         \
+        PyObject *_t = PyUnicode_FromString(type_str);                       \
+        if (_t == NULL ||                                                    \
+            PyDict_SetItemString((parent), #field "_type", _t) < 0) {        \
+            Py_XDECREF(_t);                                                  \
+            goto error;                                                      \
+        }                                                                    \
+        Py_DECREF(_t);                                                       \
     } while (0)
 
 #endif /* cpython_internals_inspector_UTILS_H */

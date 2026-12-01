@@ -8,8 +8,7 @@ def inspect(obj):
     """Показать расширенную информацию о внутреннем устройстве объекта."""
     if isinstance(obj, dict):
         structure = get_structure(obj)
-        structure["repr"] = repr(obj)
-        return inspect_dict(structure)
+        return inspect_dict(obj, structure)
     raise TypeError(f"inspect() does not support type '{type(obj).__name__}' yet")
 
 
