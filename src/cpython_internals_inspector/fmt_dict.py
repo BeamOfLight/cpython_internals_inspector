@@ -185,13 +185,17 @@ def _get_dict_values_object_table(structure: dict_struct.DictStructure, ma_value
     return table
 
 
-def _get_dict_values_table(ma_values: list[Any] | None) -> PrettyTable:
+def _get_dict_values_table(ma_values: dict_struct.MaValues | None, dk_nentries:int) -> PrettyTable:
     table = PrettyTable(
         title=f"{ma_values['values_type']}values",
         field_names=("n", "value", "comment_value")
     )
 
-    for i in range(ma_values["size"]):
+    values_cnt = dk_nentries
+    if "size" in ma_values:
+        values_cnt = ma_values["size"]
+
+    for i in range(values_cnt):
         item = ma_values["values"][i]
         table.add_row((
             i,
@@ -219,9 +223,10 @@ def inspect_dict(obj: dict, structure: dict_struct.DictStructure) -> str:
         str(_get_dict_key_entries_table(ma_keys)),
     ]
     if ma_values:
+        dk_nentries = ma_keys["dk_nentries"]
         parts.extend([
             str(_get_dict_values_object_table(structure, ma_values)),
-            str(_get_dict_values_table(ma_values)),
+            str(_get_dict_values_table(ma_values, dk_nentries)),
         ])
 
     return "\n\n".join(parts)
