@@ -332,7 +332,8 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
         return NULL;
     }
 
-    /* Служебные поля с типами */
+#if PY_VERSION_HEX >= 0x030D0000  /* 3.13+ */
+    /* Поля capacity/size/embedded/valid доступны */
     SET_FIELD_WITH_TYPE(result, values_struct->capacity, capacity,
                         PyLong_FromLong, "uint8_t");
     SET_FIELD_WITH_TYPE(result, values_struct->size, size,
@@ -341,6 +342,14 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
                         PyLong_FromLong, "uint8_t");
     SET_FIELD_WITH_TYPE(result, values_struct->valid, valid,
                         PyLong_FromLong, "uint8_t");
+
+    Py_ssize_t limit = nentries;
+    if (values_struct->capacity < limit) limit = values_struct->capacity;
+    if (values_struct->size < limit) limit = values_struct->size;
+#else
+    /* 3.11–3.12: поля недоступны, читаем только values[] */
+    Py_ssize_t limit = nentries;
+#endif
 
     /* Список значений длиной nentries (позиционное соответствие ключам) */
 
@@ -359,14 +368,6 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
     PyObject *values = PyList_New(0);
     if (values == NULL) {
         goto error;
-    }
-
-    Py_ssize_t limit = nentries;
-    if (values_struct->capacity < limit) {
-        limit = values_struct->capacity;
-    }
-    if (values_struct->size < limit) {
-        limit = values_struct->size;
     }
 
     for (Py_ssize_t i = 0; i < nentries; i++) {
