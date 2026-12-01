@@ -44,7 +44,7 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 3              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7658acc8fe30 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7007991c3e30 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -60,7 +60,7 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 1              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 4              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7658acc8fe50 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7007991c3e50 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
@@ -72,12 +72,12 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 +-------+-------------+
 | 0     | DUMMY       |
 | 1     | EMPTY       |
-| 2     | 0           |
-| 3     | 3           |
-| 4     | 2           |
-| 5     | EMPTY       |
+| 2     | EMPTY       |
+| 3     | EMPTY       |
+| 4     | 3           |
+| 5     | 0           |
 | 6     | EMPTY       |
-| 7     | EMPTY       |
+| 7     | 2           |
 +-------+-------------+
 
 +----------------------------------------------------------------------------------------+
@@ -85,10 +85,10 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 +---+----------------+----------------+-------------+---------------+--------------------+
 | n |     me_key     |    me_value    | comment_key | comment_value |    comment_hash    |
 +---+----------------+----------------+-------------+---------------+--------------------+
-| 0 | 0x7658accaa880 | 0x7658accab300 |    timmy    |      red      | 0x582cb68dbac1ebbe |
+| 0 | 0x7007991e3120 | 0x7007991e30c0 |    timmy    |      red      | 0xdf970f2ff963f46d |
 | 1 |                |                |             |               |                    |
-| 2 | 0x7658accab1e0 | 0x7658accab180 |    barry    |     green     | 0x685a2e444182a7e  |
-| 3 | 0x7658accab120 | 0x7658accab0c0 |    guido    |      blue     | 0xfe8ea2aac2a2e4d9 |
+| 2 | 0x7007991e2fa0 | 0x7007991e2f40 |    barry    |     green     | 0x3eb53056a97f35df |
+| 3 | 0x7007991e2ee0 | 0x7007991e2e80 |    guido    |      blue     | 0x97fbe940913f02c0 |
 +---+----------------+----------------+-------------+---------------+--------------------+
 ```
 
