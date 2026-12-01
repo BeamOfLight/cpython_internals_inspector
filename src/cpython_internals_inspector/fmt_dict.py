@@ -144,7 +144,7 @@ def _entry_row(i: int, entry: dict_struct.Entry, dk_entries_elem_type: str) -> l
             me_value, comment_key, comment_value]
 
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        comment_hash = utils._hex_format(hash(me_key))
+        comment_hash = utils._hex_format(hash(entry.get("key")))
         return [
             i, me_key, me_value, comment_key,
             comment_value, comment_hash]
