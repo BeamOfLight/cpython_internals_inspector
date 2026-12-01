@@ -50,6 +50,7 @@ def create_base_structure_table(
     )
 
     for field in fields:
-        value = _ptr_format(src[f"{field}_ptr"]) if f'{field}_ptr' in src else src[field]
-        table.add_row((src[f"{field}_type"], field, value, comments.get(field, "")))
+        if field in src:
+            value = _ptr_format(src[f"{field}_ptr"]) if f'{field}_ptr' in src else src[field]
+            table.add_row((src[f"{field}_type"], field, value, comments.get(field, "")))
     return table

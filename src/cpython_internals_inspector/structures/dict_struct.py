@@ -26,17 +26,17 @@ class ValueSlot(TypedDict):
 
 class MaValues(TypedDict):
     """Содержимое PyDictValues (поле ma_values)."""
-    capacity: int
-    capacity_type: str              # "uint8_t"
-    size: int
-    size_type: str                  # "uint8_t"
-    embedded: int
-    embedded_type: str              # "uint8_t"
-    valid: int
-    valid_type: str                 # "uint8_t"
+    capacity: NotRequired[int]
+    capacity_type: NotRequired[str]   # "uint8_t"
+    size: NotRequired[int]
+    size_type: NotRequired[str]       # "uint8_t"
+    embedded: NotRequired[int]
+    embedded_type: NotRequired[str]   # "uint8_t"
+    valid: NotRequired[int]
+    valid_type: NotRequired[str]      # "uint8_t"
     values: list[ValueSlot]
-    values_ptr: int                 # адрес массива values[]
-    values_type: str                # "PyObject *"
+    values_ptr: int                   # адрес массива values[]
+    values_type: str                  # "PyObject *"
 
 
 class MaKeys(TypedDict):
