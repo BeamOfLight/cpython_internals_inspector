@@ -1,3 +1,5 @@
+[![codecov](https://codecov.io/gh/BeamOfLight/cpython_internals_inspector/branch/main/graph/badge.svg)](https://codecov.io/gh/BeamOfLight/cpython_internals_inspector)
+
 [English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.ru.md)
 
 # cpython_internals_inspector
@@ -95,8 +97,7 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 ## API
 
 - `inspect(obj)` — человекочитаемый отчёт.
-- `get_dict_structure(obj)` — словарь с данными о структуре
-  (`ma_keys`, `ma_values`, `extra`, `dk_indices`, `entries`).
+- `get_dict_structure(obj)` — словарь с данными о структуре.
 
 ## Разработка
 
