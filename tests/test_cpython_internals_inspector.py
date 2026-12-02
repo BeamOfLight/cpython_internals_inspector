@@ -117,14 +117,14 @@ def test_dict_two_unicode_keys_no_deletions():
 @pytest.mark.parametrize(
     "keys",
     [
-        ["k_a", "k_b", "k_c", "k_d", "k_e"],
-        ["k_a", "k_b", "k_c", "k_d"],
-        ["k_a", "k_b", "k_c", "k_d", "k_e", "k_f"],
+        ["a", "b", "c", "d", "e"],
+        ["a", "b", "c", "d"],
+        ["a", "b", "c", "d", "e", "f"],
     ],
 )
 def test_dict_after_deletion_has_dummy(keys):
     d = {k: i for i, k in enumerate(keys)}
-    del d["k_b"]
+    del d["b"]
     s = cii.get_structure(d)
 
     assert get_kind(s) == "UNICODE"
@@ -132,7 +132,7 @@ def test_dict_after_deletion_has_dummy(keys):
 
     entries = get_entries(s)
     entry_keys = [e["key"] for e in entries if e is not None]
-    assert "k_b" not in entry_keys, "удалённый ключ не должен быть в entries"
+    assert "b" not in entry_keys, "удалённый ключ не должен быть в entries"
 
 
 # ---------------------------------------------------------------------------
@@ -346,3 +346,13 @@ def test_inspect_split_shows_values():
     assert "SPLIT" in out
     for value in (1, 2, 3, 4, 5):
         assert str(value) in out
+
+
+def test_inspect_empty():
+    out = cii.inspect({})
+    assert " EMPTY " in out
+
+
+def test_inspect_dict_with_single_value():
+    out = cii.inspect({1:1})
+    assert " EMPTY " in out
