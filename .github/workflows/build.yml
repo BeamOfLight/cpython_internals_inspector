@@ -24,23 +24,23 @@ jobs:
         env:
           CIBW_BUILD: "cp311-* cp312-* cp313-* cp314-*"
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux*"
-          # Устанавливаем pytest и pytest-cov в тестовое окружение cibuildwheel
           CIBW_TEST_REQUIRES: "pytest pytest-cov"
-          # Генерируем XML-отчёт о покрытии
-          CIBW_TEST_COMMAND: "pytest {project}/tests --cov=cpython_internals_inspector --cov-report=xml:{project}/coverage.xml"
+          CIBW_TEST_COMMAND: "python -c \"import os, sys, subprocess; out = '/output' if os.path.exists('/output') else os.path.join(r'{project}', 'wheelhouse'); os.makedirs(out, exist_ok=True); ver = f'{sys.version_info.major}.{sys.version_info.minor}'; sys.exit(subprocess.call(['pytest', r'{project}/tests', r'--cov-config={project}/pyproject.toml', '--cov=cpython_internals_inspector', f'--cov-report=xml:{out}/coverage-${{ matrix.os }}-py{ver}.xml']))\""
 
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
         with:
           name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
           path: ./wheelhouse/*.whl
 
-      # Загружаем coverage.xml как артефакт (по одному на каждую ОС/версию Python)
-      - name: Upload coverage report
+      - name: Upload coverage artifact
         uses: actions/upload-artifact@v4
         with:
           name: coverage-${{ matrix.os }}-${{ strategy.job-index }}
-          path: coverage.xml
-          if-no-files-found: warn
+          path: ./wheelhouse/coverage-*.xml
+          if-no-files-found: error
+
 
   upload_coverage:
     name: Upload coverage to Codecov
@@ -49,12 +49,23 @@ jobs:
     # Запускаем только для пушей в main или тегов, чтобы не спамить PR
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download all coverage reports
         uses: actions/download-artifact@v4
         with:
           pattern: coverage-*
           path: coverage-reports/
           merge-multiple: true
+
+      - name: Verify coverage files exist
+        run: |
+          FILES=$(find coverage-reports -name 'coverage-*.xml' -type f)
+          echo "$FILES"
+          if [ -z "$FILES" ]; then
+            echo "Error: No coverage files found!"
+            exit 1
+          fi
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5

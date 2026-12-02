@@ -50,7 +50,3 @@ build = "cp311-* cp312-* cp313-* cp314-*"
 skip = ["*-win32", "*-manylinux_i686", "*-musllinux*"]
 test-requires = ["pytest"]
 test-command = "pytest {project}/tests/test_cpython_internals_inspector.py -v"
-
-[tool.coverage.run]
-relative_files = true
-source = ["src"]

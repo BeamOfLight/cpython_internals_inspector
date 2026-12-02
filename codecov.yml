@@ -1,0 +1,2 @@
+fixes:
+  - ".*site-packages/cpython_internals_inspector/::src/cpython_internals_inspector/"
