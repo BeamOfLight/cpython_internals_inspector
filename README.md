@@ -95,8 +95,7 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 ## API
 
 - `inspect(obj)` — human-readable report.
-- `get_dict_structure(obj)` — dictionary with structure data
-  (`ma_keys`, `ma_values`, `extra`, `dk_indices`, `entries`).
+- `get_dict_structure(obj)` — dictionary with structure data.
 
 ## Development
 
