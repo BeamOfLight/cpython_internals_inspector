@@ -112,10 +112,7 @@ def _get_dict_key_indices_table(keys: dict_struct.MaKeys) -> PrettyTable:
         row: list[str] = []
         for col_idx in range(columns_cnt):
             idx = col_idx * rows_per_column + row_idx
-            if idx < dk_size:
-                row += [str(idx), _format_index_slot(indices[idx])]
-            else:
-                row += ["", ""]
+            row += [str(idx), _format_index_slot(indices[idx])]
         table.add_row(row)
 
     return table

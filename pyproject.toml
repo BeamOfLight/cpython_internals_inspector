@@ -28,6 +28,7 @@ classifiers = [
 dev = [
     "pre-commit>=3.0",
     "pytest",
+    "pytest-cov",
     "cibuildwheel",
 ]
 
