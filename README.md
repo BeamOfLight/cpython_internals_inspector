@@ -15,7 +15,7 @@ dictionaries, their hash tables, entry arrays, and storage modes
 
 ## ⚠️ Limitations
 
-- Works **only with CPython 3.11 - 3.14**.
+- Works **only with CPython 3.11 - 3.15**.
 - Uses **internal headers** (`Include/internal/pycore_dict.h`), which are
   not a stable API. The build is tied to a specific CPython version and may
   break when moving to another minor version.
