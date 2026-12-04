@@ -6,8 +6,8 @@ MAX_TABLE_VALUE_LEN: Final = 20
 GREETING: Final = "cpython_internals_inspector"
 
 
-def get_greeting(obj: Any) -> str:
-    return f"{GREETING}({type(obj)}): {repr(obj)}"
+def _get_greeting(obj: Any) -> str:
+    return f"{GREETING}({type(obj).__name__}): {repr(obj)}"
 
 
 def _cut_long_str(text: str, max_length: int = MAX_TABLE_VALUE_LEN) -> str:

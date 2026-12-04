@@ -1,9 +1,9 @@
-"""Форматирование данных, полученных из get_dict_structure()."""
+"""Форматирование данных, полученных из get_structure()."""
 
 from typing import Any, Final
 from prettytable import PrettyTable
-from .structures import dict_struct
-from . import utils
+from ..structures import struct_dict
+from .. import utils
 
 
 MIN_COLUMN_HEIGHT: Final = 8
@@ -40,7 +40,7 @@ def _format_index_slot(val: int) -> str:
 # Секции вывода
 # ---------------------------------------------------------------------------
 
-def _get_dict_object_table(structure: dict_struct.DictStructure) -> PrettyTable:
+def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> PrettyTable:
     table = utils.create_base_structure_table(
         title=f"{structure['type']}object",
         src=structure,
@@ -54,7 +54,7 @@ def _get_dict_object_table(structure: dict_struct.DictStructure) -> PrettyTable:
     return table
 
 
-def _get_dict_keys_object_table(structure: dict_struct.DictStructure, keys: dict_struct.MaKeys) -> PrettyTable:
+def _getstruct_dict_keys_object_table(structure: struct_dict.DictStructure, keys: struct_dict.MaKeys) -> PrettyTable:
     kind = _kind_to_str(keys["dk_kind"])
     dk_size = 1 << keys["dk_log2_size"]
     dk_size_in_bytes = 1 << keys["dk_log2_index_bytes"]
@@ -91,7 +91,7 @@ def _get_dict_keys_object_table(structure: dict_struct.DictStructure, keys: dict
     return table
 
 
-def _get_dict_key_indices_table(keys: dict_struct.MaKeys) -> PrettyTable:
+def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
     dk_size = 1 << keys["dk_log2_size"]
     indices = list(keys["dk_indices"])
     dk_indices_elem_type = keys["dk_indices_elem_type"]
@@ -129,7 +129,7 @@ def _entries_field_names(dk_entries_elem_type: str) -> list[str]:
     return fields    
 
 
-def _entry_row(i: int, entry: dict_struct.Entry, dk_entries_elem_type: str) -> list[Any]:
+def _entry_row(i: int, entry: struct_dict.Entry, dk_entries_elem_type: str) -> list[Any]:
     me_key = utils._hex_format(entry.get("me_key"))
     me_value = utils._hex_format(entry.get("me_value"))
     comment_key = utils._cut_long_str(utils._format_value(entry.get("key")))
@@ -149,7 +149,7 @@ def _entry_row(i: int, entry: dict_struct.Entry, dk_entries_elem_type: str) -> l
     raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
 
 
-def _get_dict_key_entries_table(keys: dict_struct.MaKeys) -> PrettyTable:
+def _getstruct_dict_key_entries_table(keys: struct_dict.MaKeys) -> PrettyTable:
     dk_entries_elem_type = keys["dk_entries_elem_type"]
     table = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
@@ -166,7 +166,7 @@ def _get_dict_key_entries_table(keys: dict_struct.MaKeys) -> PrettyTable:
     return table
 
 
-def _get_dict_values_object_table(structure: dict_struct.DictStructure, ma_values: dict_struct.MaValues | None) -> PrettyTable:
+def _getstruct_dict_values_object_table(structure: struct_dict.DictStructure, ma_values: struct_dict.MaValues | None) -> PrettyTable:
     table = utils.create_base_structure_table(
         title=f"{structure['ma_values_type']}ma_values",
         src=ma_values,
@@ -182,7 +182,7 @@ def _get_dict_values_object_table(structure: dict_struct.DictStructure, ma_value
     return table
 
 
-def _get_dict_values_table(ma_values: dict_struct.MaValues | None, dk_nentries:int) -> PrettyTable:
+def _getstruct_dict_values_table(ma_values: struct_dict.MaValues | None, dk_nentries:int) -> PrettyTable:
     table = PrettyTable(
         title=f"{ma_values['values_type']}values",
         field_names=("n", "value", "comment_value")
@@ -207,23 +207,23 @@ def _get_dict_values_table(ma_values: dict_struct.MaValues | None, dk_nentries:i
 # Публичная точка входа
 # ---------------------------------------------------------------------------
 
-def inspect_dict(obj: dict, structure: dict_struct.DictStructure) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_dict_structure()."""
+def inspect_dict(obj: dict, structure: struct_dict.DictStructure) -> str:
+    """Сформировать человекочитаемый отчёт из словаря get_structure()."""
     ma_keys = structure["ma_keys"]
     ma_values = structure.get("ma_values")
 
     parts = [
-        utils.get_greeting(obj),
-        str(_get_dict_object_table(structure)),
-        str(_get_dict_keys_object_table(structure, ma_keys)),
-        str(_get_dict_key_indices_table(ma_keys)),
-        str(_get_dict_key_entries_table(ma_keys)),
+        utils._get_greeting(obj),
+        str(_getstruct_dict_object_table(structure)),
+        str(_getstruct_dict_keys_object_table(structure, ma_keys)),
+        str(_getstruct_dict_key_indices_table(ma_keys)),
+        str(_getstruct_dict_key_entries_table(ma_keys)),
     ]
     if ma_values:
         dk_nentries = ma_keys["dk_nentries"]
         parts.extend([
-            str(_get_dict_values_object_table(structure, ma_values)),
-            str(_get_dict_values_table(ma_values, dk_nentries)),
+            str(_getstruct_dict_values_object_table(structure, ma_values)),
+            str(_getstruct_dict_values_table(ma_values, dk_nentries)),
         ])
 
     return "\n\n".join(parts)

@@ -39,6 +39,7 @@ ext = Extension(
     sources=[
         "src/cpython_internals_inspector/_core.c",
         "src/cpython_internals_inspector/_dict.c",
+        "src/cpython_internals_inspector/_set.c",
         "src/cpython_internals_inspector/_utils.c",
     ],
     include_dirs=[
