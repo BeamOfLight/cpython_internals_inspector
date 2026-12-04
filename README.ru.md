@@ -20,6 +20,18 @@
   версии CPython и может сломаться при переходе на другую минорную версию.
 - Не поддерживает free-threaded сборки (`Py_GIL_DISABLED`).
 
+## Поддерживаемые типы
+
+| Тип               | 3.11 | 3.12 | 3.13 | 3.14 | 3.15 |
+|-------------------|:----:|:----:|:----:|:----:|:----:|
+| `dict`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
+| `set`/`frozenset` |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
+| `list`            |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+| `tuple`           |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+| `int`             |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+
+✅ — реализовано, 🚧 — запланировано.
+
 ## Установка
 
 ```bash
@@ -102,6 +114,7 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 
 - `inspect(obj)` — человекочитаемый отчёт.
 - `get_dict_structure(obj)` — словарь с данными о структуре.
+- `show(obj)` - print(inspect(obj))
 
 ## Разработка
 
@@ -111,41 +124,9 @@ pre-commit install
 pytest
 ```
 
-## Локальная сборка
+## Локальная сборка wheel-файлов
 
-Для локальной сборки wheel-пакета под конкретную версию Python используйте `cibuildwheel`. Это тот же инструмент, что применяется в CI, поэтому результат будет соответствовать тому, что в итоге публикуется.
-
-### Предварительные требования
-
-- Должен быть запущен **Docker** (или Podman). В Linux `cibuildwheel`
-по умолчанию выполняет сборку внутри контейнера `manylinux`.
-- `cibuildwheel` можно запустить без глобальной установки — с помощью `uvx`.
-
-### Сборка для CPython 3.14 (Linux/macOS)
-
-```bash
-CIBW_BUILD="cp314-*" uvx cibuildwheel --output-dir wheelhouse
-```
-
-Полученный wheel-файл появляется в директории `wheelhouse/`, например:
-
-```
-wheelhouse/cpython_internals_inspector-0.1.0-cp314-cp314-manylinux...whl
-```
-
-### Сборка для другой версии
-
-Подставьте нужную версию Python:
-
-```bash
-# CPython 3.13
-CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
-```
-
-### Примечания
-
-- Селектор `CIBW_BUILD` переопределяет любые настройки `build` в файле `pyproject.toml`, поэтому собирается только запрошенная версия.
-- Поскольку проект использует внутренние заголовочные файлы CPython (`Include/internal/pycore_dict.h`), собранный пакет (wheel) оказывается привязанным к конкретной версии CPython, для которой он был создан. Пакет, собранный для `cp313`, не будет работать в `cp314`, и наоборот.
+См. [docs/ru/building_wheels.md](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md).
 
 ## Лицензия
 
