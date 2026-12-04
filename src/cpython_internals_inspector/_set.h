@@ -3,7 +3,13 @@
 
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include "pycore_setobject.h"
+
+#if PY_VERSION_HEX >= 0x030D0000  /* Python 3.13+ */
+#  include "pycore_setobject.h"
+#else
+   /* Python 3.11-3.12: _PySet_Dummy объявлен в публичном setobject.h */
+#  include "setobject.h"
+#endif
 
 /* Собирает информацию о PySetObject и возвращает новый dict.
  * Вызывающий владеет ссылкой на возвращённый словарь.

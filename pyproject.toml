@@ -51,4 +51,4 @@ before-build = "curl -L https://raw.githubusercontent.com/python/pythoncapi-comp
 build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
 skip = ["*-win32", "*-manylinux_i686", "*-musllinux*"]
 test-requires = ["pytest"]
-test-command = "pytest {project}/tests/test_cpython_internals_inspector.py -v"
+test-command = "pytest {project}/tests/ -v"
