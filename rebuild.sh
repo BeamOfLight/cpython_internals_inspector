@@ -13,4 +13,9 @@ source ${SCRIPT_DIR}/.venv/bin/activate
 uv build --wheel
 uv pip uninstall python-internal-inspector
 uv pip install ${SCRIPT_DIR}/dist/*.whl
-pytest tests -v
+pytest tests -vv \
+  --cov \
+  --cov-fail-under=100 \
+  --cov-config=${SCRIPT_DIR}/pyproject.toml \
+  --cov-report=term-missing \
+  --cov-report=html

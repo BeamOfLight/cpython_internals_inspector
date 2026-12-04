@@ -1,6 +1,6 @@
 """cpython-internals-inspector — диагностика внутреннего устройства объектов CPython."""
 
-from ._core import get_structure  # type: ignore[import-not-found]
+from ._core import get_structure  # type: ignore[import-not-found,import-untyped]
 from .formatters.fmt_dict import inspect_dict
 from .formatters.fmt_set import inspect_set
 

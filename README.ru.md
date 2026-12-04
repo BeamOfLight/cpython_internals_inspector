@@ -9,8 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg?style=flat)](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/LICENSE)
 
 Инструмент для просмотра внутреннего устройства объектов CPython:
-словарей, их хеш-таблиц, массивов записей и режимов хранения
-(split / unicode / general).
+словарей, множеств.
 
 ## ⚠️ Ограничения
 

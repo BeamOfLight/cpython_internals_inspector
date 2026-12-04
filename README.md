@@ -10,8 +10,7 @@
 
 
 A tool for inspecting the internal layout of CPython objects:
-dictionaries, their hash tables, entry arrays, and storage modes
-(split / unicode / general).
+dictionaries, sets, frozensets.
 
 ## ⚠️ Limitations
 

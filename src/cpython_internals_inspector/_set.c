@@ -88,6 +88,36 @@ build_set_table_list(PySetObject *so)
     return list;
 }
 
+/* Создаёт список записей из smalltable[].
+ * so — указатель на PySetObject
+ *
+ * Возвращает новый список словарей или NULL при ошибке.
+ */
+static PyObject *
+build_set_small_table_list(PySetObject *so)
+{
+    PyObject *list = PyList_New(0);
+    if (list == NULL) {
+        return NULL;
+    }
+
+    for (Py_ssize_t i = 0; i < PySet_MINSIZE; i++) {
+        PyObject *item = build_setentry_dict(&so->smalltable[i], i);
+        if (item == NULL) {
+            Py_DECREF(list);
+            return NULL;
+        }
+        if (PyList_Append(list, item) < 0) {
+            Py_DECREF(item);
+            Py_DECREF(list);
+            return NULL;
+        }
+        Py_DECREF(item);
+    }
+
+    return list;
+}
+
 /* ------------------------------------------------------------------ */
 /* Построение get_set_structure                                        */
 /* ------------------------------------------------------------------ */
@@ -108,15 +138,25 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
 
     /* type */
-    const char *type_str = PyFrozenSet_Check(obj)
-        ? "PySetObject * (frozenset)"
-        : "PySetObject * (set)";
+    const char *type_str = "PySetObject *";
     PyObject *v = PyUnicode_FromString(type_str);
     if (v == NULL || PyDict_SetItemString(result, "type", v) < 0) {
         Py_XDECREF(v);
         goto error;
     }
     Py_DECREF(v);
+
+    /* set_type */
+    SET_FIELD_IN(result, PyFrozenSet_Check(obj), is_frozen, PyBool_FromLong);
+
+
+    
+    // v = PyBool_FromLong(is_frozen);
+    // if (v == NULL || PyDict_SetItemString(result, "is_frozen", v) < 0) {
+    //     Py_XDECREF(v);
+    //     goto error;
+    // }
+    // Py_DECREF(v);
 
     /* fill + type */
     SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t");
@@ -137,12 +177,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     if (set_ptr_field(result, so->table, "table_ptr") < 0) {
         goto error;
     }
-    v = PyUnicode_FromString("setentry *");
-    if (v == NULL || PyDict_SetItemString(result, "table_type", v) < 0) {
-        Py_XDECREF(v);
-        goto error;
-    }
-    Py_DECREF(v);
+    SET_FIELD_IN(result, "setentry *", table_type, PyUnicode_FromString);
 
     /* table */
     PyObject *table_list = build_set_table_list(so);
@@ -154,6 +189,27 @@ get_set_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(table_list);
+
+
+    /* smalltable_ptr + type + size */
+    if (set_ptr_field(result, so->smalltable, "smalltable_ptr") < 0) {
+        goto error;
+    }
+
+    SET_FIELD_IN(result, "setentry[]", smalltable_type, PyUnicode_FromString);
+    SET_FIELD_IN(result, PySet_MINSIZE, smalltable_size, PyLong_FromSsize_t);   
+
+
+    /* smalltable */
+    PyObject *small_table_list = build_set_small_table_list(so);
+    if (small_table_list == NULL) {
+        goto error;
+    }
+    if (PyDict_SetItemString(result, "smalltable", small_table_list) < 0) {
+        Py_DECREF(small_table_list);
+        goto error;
+    }
+    Py_DECREF(small_table_list);
 
     return result;
 

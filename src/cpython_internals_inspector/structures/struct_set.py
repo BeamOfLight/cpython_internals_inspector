@@ -5,25 +5,31 @@ from typing import Any, TypedDict
 
 class SetEntry(TypedDict):
     """Одна ячейка table[] (setentry)."""
+
     idx: int
     hash: int
-    key_ptr: int | None      # адрес ключа или None для пустого/удалённого слота
-    key: Any                 # реальный ключ или None
+    key_ptr: int | None  # адрес ключа или None для пустого/удалённого слота
+    key: Any  # реальный ключ или None
 
 
 class SetStructure(TypedDict):
     """Результат get_set_structure()."""
-    type: str                # "PySetObject * (set)" | "PySetObject * (frozenset)"
+
+    type: str  # "PySetObject *" | "PySetObject *"
     fill: int
-    fill_type: str           # "Py_ssize_t"
+    fill_type: str  # "Py_ssize_t"
     used: int
-    used_type: str           # "Py_ssize_t"
+    used_type: str  # "Py_ssize_t"
     mask: int
-    mask_type: str           # "Py_ssize_t"
+    mask_type: str  # "Py_ssize_t"
     hash: int
-    hash_type: str           # "Py_hash_t"
+    hash_type: str  # "Py_hash_t"
     finger: int
-    finger_type: str         # "Py_ssize_t"
+    finger_type: str  # "Py_ssize_t"
     table_ptr: int | None
-    table_type: str          # "setentry *"
+    table_type: str  # "setentry *"
     table: list[SetEntry]
+    smalltable_ptr: int | None
+    smalltable_size: int  # 8
+    smalltable_type: str  # "setentry[]"
+    smalltable: list[SetEntry]
