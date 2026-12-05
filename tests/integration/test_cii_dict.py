@@ -2,7 +2,7 @@
 
 import pytest
 
-from cpython_internals_inspector import inspect
+from cpython_internals_inspector import inspect, show
 
 
 # ---------------------------------------------------------------------------
@@ -124,3 +124,7 @@ def test_integration_dict_with_mixed_types():
     d = {1: "int", "a": "str", 3.14: "float", (1, 2): "tuple"}
     out = inspect(d)
     assert "PyDictObject *object" in out
+
+
+def test_show_with_dict():
+    show({})

@@ -1,4 +1,4 @@
-from cpython_internals_inspector import inspect
+from cpython_internals_inspector import inspect, show
 
 
 def test_integration_set_lifecycle():
@@ -53,3 +53,7 @@ def test_integration_frozenset_hash_cached():
     _ = hash(fs)  # принудительно вычисляем хэш
     out = inspect(fs)
     assert "PySetObject *object" in out
+
+
+def test_show_with_set():
+    show(set())

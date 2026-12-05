@@ -260,3 +260,108 @@ def test_multiple_fields():
     assert table.rows[0][3] == "comment_a"
     assert table.rows[1][1] == "b"
     assert table.rows[1][3] == "comment_b"
+
+
+def test_hex_format_none_returns_null():
+    assert utils._hex_format(None) == "NULL"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "42",
+        3.14,
+        [1, 2],
+        (1, 2),
+        {"a": 1},
+        b"bytes",
+    ],
+)
+def test_hex_format_non_int_raises(value):
+    with pytest.raises(ValueError):
+        utils._hex_format(value)
+
+
+def test_hex_format_bool_does_not_raise():
+    """bool — подкласс int, поэтому не должен падать."""
+    assert utils._hex_format(True) == "0x1"
+    assert utils._hex_format(False) == "0x0"
+
+
+def test_hex_format_error_message_contains_value():
+    with pytest.raises(ValueError, match="An integer is expected"):
+        utils._hex_format("not an int")
+
+
+def test_hex_format_error_message_contains_type():
+    with pytest.raises(ValueError, match="<class 'str'>"):
+        utils._hex_format("not an int")
+
+
+def test_hex_format_zero():
+    assert utils._hex_format(0) == "0x0"
+
+
+def test_hex_format_one():
+    assert utils._hex_format(1) == "0x1"
+
+
+def test_hex_format_small_int():
+    assert utils._hex_format(255) == "0xff"
+
+
+def test_hex_format_medium_int():
+    assert utils._hex_format(0x1234) == "0x1234"
+
+
+def test_hex_format_large_int():
+    assert utils._hex_format(0xDEADBEEF) == "0xdeadbeef"
+
+
+def test_hex_format_minus_one():
+    assert utils._hex_format(-1) == "0xffffffffffffffff"
+
+
+def test_hex_format_minus_two():
+    assert utils._hex_format(-2) == "0xfffffffffffffffe"
+
+
+def test_hex_format_negative():
+    result = utils._hex_format(-0x1000)
+    assert result.startswith("0x")
+    assert result == "0xfffffffffffff000"
+
+
+def test_hex_format_max_uint64():
+    assert utils._hex_format(0xFFFFFFFFFFFFFFFF) == "0xffffffffffffffff"
+
+
+def test_hex_format_beyond_uint64_masked():
+    """Число больше 64 бит маскируется до младших 64 бит."""
+    value = 0x1_0000_0000_0000_0000  # 2**64
+    assert utils._hex_format(value) == "0x0"
+
+
+def test_hex_format_beyond_uint64_with_low_bits():
+    value = 0x1_0000_0000_0000_0001  # 2**64 + 1
+    assert utils._hex_format(value) == "0x1"
+
+
+def test_hex_format_starts_with_0x():
+    assert utils._hex_format(12345).startswith("0x")
+
+
+def test_hex_format_uses_lowercase():
+    result = utils._hex_format(0xABCDEF)
+    assert result == "0xabcdef"
+    assert result == result.lower()
+
+
+def test_hex_format_no_leading_zeros():
+    assert utils._hex_format(0x00000001) == "0x1"
+
+
+def test_hex_format_no_uppercase_x():
+    result = utils._hex_format(42)
+    assert result[:2] == "0x"
+    assert "0X" not in result
