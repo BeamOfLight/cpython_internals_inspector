@@ -7,5 +7,5 @@ __pycache__
 *.egg-info
 wheelhouse/
 pythoncapi_compat.h*
-rebuild.sh
 .coverage
+coverage.xml

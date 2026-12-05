@@ -2,16 +2,16 @@
 #include <Python.h>
 
 #include "_dict.h"
-
-/* ------------------------------------------------------------------ */
-/* Точка входа                                                        */
-/* ------------------------------------------------------------------ */
+#include "_set.h"
 
 static PyObject *
-cpython_internals_inspector_get_structure(PyObject *self, PyObject *obj)
+cii_get_structure(PyObject *self, PyObject *obj)
 {
     if (PyDict_Check(obj)) {
         return get_dict_structure(NULL, obj);
+    }
+    if (PyAnySet_Check(obj)) {
+        return get_set_structure(NULL, obj);
     }
     PyErr_Format(PyExc_TypeError,
                  "get_structure() does not support type '%s' yet",
@@ -20,22 +20,22 @@ cpython_internals_inspector_get_structure(PyObject *self, PyObject *obj)
 }
 
 
-static PyMethodDef cpython_internals_inspector_methods[] = {
-    {"get_structure", cpython_internals_inspector_get_structure, METH_O,
-     "Get dictionary structure."},
+static PyMethodDef cii_methods[] = {
+    {"get_structure", cii_get_structure, METH_O,
+     "Get object structure."},
     {NULL, NULL, 0, NULL}
 };
 
-static struct PyModuleDef cpython_internals_inspectormodule = {
+static struct PyModuleDef cii_module = {
     PyModuleDef_HEAD_INIT,
     "cpython_internals_inspector",
     "Memory layout analyzer for CPython objects.",
     -1,
-    cpython_internals_inspector_methods
+    cii_methods
 };
 
 PyMODINIT_FUNC
 PyInit__core(void)
 {
-    return PyModule_Create(&cpython_internals_inspectormodule);
+    return PyModule_Create(&cii_module);
 }
