@@ -9,3 +9,4 @@ wheelhouse/
 pythoncapi_compat.h*
 .coverage
 coverage.xml
+htmlcov

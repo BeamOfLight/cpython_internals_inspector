@@ -137,27 +137,6 @@ get_set_structure(PyObject *self, PyObject *obj)
         return NULL;
     }
 
-    /* type */
-    const char *type_str = "PySetObject *";
-    PyObject *v = PyUnicode_FromString(type_str);
-    if (v == NULL || PyDict_SetItemString(result, "type", v) < 0) {
-        Py_XDECREF(v);
-        goto error;
-    }
-    Py_DECREF(v);
-
-    /* set_type */
-    SET_FIELD_IN(result, PyFrozenSet_Check(obj), is_frozen, PyBool_FromLong);
-
-
-    
-    // v = PyBool_FromLong(is_frozen);
-    // if (v == NULL || PyDict_SetItemString(result, "is_frozen", v) < 0) {
-    //     Py_XDECREF(v);
-    //     goto error;
-    // }
-    // Py_DECREF(v);
-
     /* fill + type */
     SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t");
 

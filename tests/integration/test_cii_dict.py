@@ -20,7 +20,7 @@ def test_inspect_dict_returns_str():
 def test_inspect_dict_greeting():
     d = {"a": 1}
     out = inspect(d)
-    assert out.startswith("cpython_internals_inspector(dict)")
+    assert out.startswith("type: dict")
 
 
 def test_inspect_dict_contains_sections():
@@ -34,7 +34,7 @@ def test_inspect_dict_contains_sections():
 
 def test_inspect_empty_dict():
     out = inspect({})
-    assert "cpython_internals_inspector(dict)" in out
+    assert "type: dict" in out
     assert "PyDictObject *object" in out
 
 
@@ -83,7 +83,7 @@ def test_inspect_non_dict_raises():
 def test_integration_dict_lifecycle():
     d = {}
     out_empty = inspect(d)
-    assert "cpython_internals_inspector(dict)" in out_empty
+    assert "type: dict" in out_empty
 
     d["a"] = 1
     out_one = inspect(d)

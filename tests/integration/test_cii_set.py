@@ -4,7 +4,7 @@ from cpython_internals_inspector import inspect, show
 def test_integration_set_lifecycle():
     s = set()
     out_empty = inspect(s)
-    assert "cpython_internals_inspector(set)" in out_empty
+    assert "type: set" in out_empty
 
     s.add(1)
     out_one = inspect(s)

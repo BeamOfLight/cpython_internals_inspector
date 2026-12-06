@@ -1,14 +1,19 @@
 from typing import Any, Final, Iterable
 from collections.abc import Mapping
 from prettytable import PrettyTable
+from .structures.struct_base import CommonFields
 
 
 MAX_TABLE_VALUE_LEN: Final = 20
-GREETING: Final = "cpython_internals_inspector"
 
 
-def _get_greeting(obj: Any) -> str:
-    return f"{GREETING}({type(obj).__name__}): {repr(obj)}"
+def _get_greeting(structure: CommonFields) -> str:
+    parts = (
+        f"type: {structure['type_py']}",
+        f"ptr: {_ptr_format(structure['ptr'])}",
+        f"repr: {structure['repr']}",
+    )
+    return "\n".join(parts)
 
 
 def _cut_long_str(text: str, max_length: int = MAX_TABLE_VALUE_LEN) -> str:

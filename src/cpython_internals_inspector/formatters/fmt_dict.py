@@ -229,13 +229,13 @@ def _getstruct_dict_values_table(
 # ---------------------------------------------------------------------------
 
 
-def inspect_dict(obj: dict, structure: struct_dict.DictStructure) -> str:
+def inspect_dict(structure: struct_dict.DictStructure) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_structure()."""
     ma_keys = structure["ma_keys"]
     ma_values = structure.get("ma_values")
 
     parts = [
-        utils._get_greeting(obj),
+        utils._get_greeting(structure),
         str(_getstruct_dict_object_table(structure)),
         str(_getstruct_dict_keys_object_table(structure, ma_keys)),
         str(_getstruct_dict_key_indices_table(ma_keys)),
