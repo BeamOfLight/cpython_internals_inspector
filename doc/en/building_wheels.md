@@ -40,3 +40,8 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
   (`Include/internal/pycore_dict.h`), the wheel is tied to the exact
   CPython version it was built against. A wheel built for `cp313`
   will not load in `cp314` and vice versa.
+
+## See also
+
+[README](../../README.md) — project overview.
+[GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)

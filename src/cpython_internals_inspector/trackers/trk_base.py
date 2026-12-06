@@ -59,8 +59,8 @@ class BaseTracker(Generic[T]):
                     if stripped_key.endswith(("_ptr", "hash", "].me_value")):
                         old_value = _ptr_format(old_value)
                         new_value = _ptr_format(new_value)
-                    old_value = "NULL" if old_value is None else old_value
-                    new_value = "NULL" if new_value is None else new_value
+                    old_value = "NULL" if old_value is None else str(old_value)
+                    new_value = "NULL" if new_value is None else str(new_value)
 
                     parts.append(
                         f"  {stripped_key:{KEY_SLOT_WIDTH}} {old_value:>{VALUE_SLOT_WIDTH}} => {new_value}"

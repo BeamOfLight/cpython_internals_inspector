@@ -109,11 +109,11 @@ cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 
 +---+----------------+----------------+-------------+---------------+--------------------+
 ```
 
-## API
+## Документация
 
-- `inspect(obj)` — человекочитаемый отчёт.
-- `get_dict_structure(obj)` — словарь с данными о структуре.
-- `show(obj)` - print(inspect(obj))
+- [API](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/api.md)
+- [Поддерживаемые типы](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/supported_types.md)
+- [Локальная сборка wheel-файлов](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md).
 
 ## Разработка
 
@@ -122,10 +122,6 @@ uv sync --group dev
 pre-commit install
 pytest
 ```
-
-## Локальная сборка wheel-файлов
-
-См. [docs/ru/building_wheels.md](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md).
 
 ## Лицензия
 

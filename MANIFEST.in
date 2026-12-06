@@ -1,10 +1,11 @@
 # Исходники C-расширения
 include src/cpython_internals_inspector/_core.c
 include src/cpython_internals_inspector/_dict.c
+include src/cpython_internals_inspector/_set.c
 include src/cpython_internals_inspector/_utils.c
 include src/cpython_internals_inspector/_utils.h
 
-# Заголовок pythoncapi-compat (нужен для сборки под 3.13)
+# Заголовок pythoncapi-compat
 include src/cpython_internals_inspector/pythoncapi_compat.h
 
 # Конфигурация сборки
@@ -19,6 +20,9 @@ include CODE_OF_CONDUCT.md
 
 # Тесты (полезно включать в sdist, чтобы пользователи могли проверить сборку)
 recursive-include tests *.py
+
+# Документация
+recursive-include doc *.md
 
 # Исключить артефакты сборки и кеши
 global-exclude *.py[cod]
