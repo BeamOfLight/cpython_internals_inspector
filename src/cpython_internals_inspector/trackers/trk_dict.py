@@ -1,0 +1,29 @@
+from typing import Any, Hashable
+from .trk_base import BaseTracker
+
+
+class DictTracker(BaseTracker[dict[Any, Any]]):
+    def __getitem__(self, key):
+        return self._obj[key]
+
+    def __setitem__(self, key, value):
+        self._obj[key] = value
+        self._show_diff()
+
+    def __delitem__(self, key):
+        del self._obj[key]
+        self._show_diff()
+
+    def pop(self, key: Hashable) -> Any:
+        result = self._obj.pop(key)
+        self._show_diff()
+        return result
+
+    def popitem(self) -> tuple[Hashable, Any]:
+        result = self._obj.popitem()
+        self._show_diff()
+        return result
+
+    def clear(self) -> None:
+        self._obj.clear()
+        self._show_diff()
