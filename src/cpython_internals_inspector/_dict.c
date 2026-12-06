@@ -440,15 +440,8 @@ error:
 static int
 add_dict_object_fields(PyDictObject *mp, PyObject *result)
 {
-    PyObject *v = PyUnicode_FromString("PyDictObject *");
-    if (v == NULL || PyDict_SetItemString(result, "type", v) < 0) {
-        Py_XDECREF(v);
-        return -1;
-    }
-    Py_DECREF(v);
-
     /* ma_used + тип */
-    v = PyLong_FromSsize_t(mp->ma_used);
+    PyObject *v = PyLong_FromSsize_t(mp->ma_used);
     if (v == NULL || PyDict_SetItemString(result, "ma_used", v) < 0) {
         Py_XDECREF(v);
         return -1;

@@ -16,6 +16,9 @@ def structure_simple_set() -> dict:
     """SetStructure для set с двумя активными элементами."""
     return {
         "type": "PySetObject *",
+        "type_py": "set",
+        "repr": "{'a', 'b'}",
+        "ptr": 0x6000,
         "is_frozen": False,
         "fill": 2,
         "fill_type": "Py_ssize_t",
@@ -60,6 +63,9 @@ def structure_frozenset() -> dict:
     """SetStructure для frozenset с вычисленным хэшем."""
     return {
         "type": "PySetObject *",
+        "type_py": "frozenset",
+        "repr": "frozenset({'a', 'b'})",
+        "ptr": 0x6000,
         "is_frozen": True,
         "fill": 1,
         "fill_type": "Py_ssize_t",
@@ -97,7 +103,10 @@ def structure_frozenset() -> dict:
 def structure_empty_set() -> dict:
     """SetStructure для пустого set."""
     return {
+        "ptr": 0x6000,
+        "repr": "{'a', 'b'}",
         "type": "PySetObject *",
+        "type_py": "set",
         "is_frozen": False,
         "fill": 0,
         "fill_type": "Py_ssize_t",
@@ -250,51 +259,51 @@ def test_get_set_table_uses_smalltable_key(structure_simple_set):
 
 
 def test_inspect_set_returns_str(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
+    out = fmt_set.inspect_set(structure_simple_set)
     assert isinstance(out, str)
     assert out
 
 
 def test_inspect_set_contains_greeting(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
-    assert out.startswith("cpython_internals_inspector(set)")
+    out = fmt_set.inspect_set(structure_simple_set)
+    assert out.startswith("type: set")
 
 
 def test_inspect_set_contains_object_table(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
+    out = fmt_set.inspect_set(structure_simple_set)
     assert "PySetObject *object" in out
 
 
 def test_inspect_set_contains_smalltable_table(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
+    out = fmt_set.inspect_set(structure_simple_set)
     assert "setentry *smalltable" in out
 
 
 def test_inspect_set_contains_table_table(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
+    out = fmt_set.inspect_set(structure_simple_set)
     assert "setentry *table" in out
 
 
 def test_inspect_set_sections_count(structure_simple_set):
-    out = fmt_set.inspect_set({"a", "b"}, structure_simple_set)
+    out = fmt_set.inspect_set(structure_simple_set)
     parts = out.split("\n\n")
     # greeting + object table + smalltable + table = 4 части
     assert len(parts) == 4
 
 
 def test_inspect_frozenset_greeting(structure_frozenset):
-    out = fmt_set.inspect_set(frozenset({"x"}), structure_frozenset)
-    assert out.startswith("cpython_internals_inspector(frozenset)")
+    out = fmt_set.inspect_set(structure_frozenset)
+    assert out.startswith("type: frozenset")
 
 
 def test_inspect_frozenset_shows_hash(structure_frozenset):
-    out = fmt_set.inspect_set(frozenset({"x"}), structure_frozenset)
+    out = fmt_set.inspect_set(structure_frozenset)
     assert "0xdeadbeef" in out
 
 
 def test_inspect_empty_set(structure_empty_set):
-    out = fmt_set.inspect_set(set(), structure_empty_set)
-    assert "cpython_internals_inspector(set)" in out
+    out = fmt_set.inspect_set(structure_empty_set)
+    assert "type: set" in out
     assert "setentry *smalltable" in out
     assert "setentry *table" in out
     assert out.count("NULL") >= 16  # 8 + 8

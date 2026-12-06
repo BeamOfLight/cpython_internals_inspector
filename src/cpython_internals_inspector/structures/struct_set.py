@@ -1,6 +1,5 @@
-"""TypedDict-описания структуры PySetObject (результат get_set_structure)."""
-
 from typing import Any, TypedDict
+from .struct_base import CommonFields
 
 
 class SetEntry(TypedDict):
@@ -12,10 +11,9 @@ class SetEntry(TypedDict):
     key: Any  # реальный ключ или None
 
 
-class SetStructure(TypedDict):
+class SetStructure(CommonFields, TypedDict):
     """Результат get_set_structure()."""
 
-    type: str  # "PySetObject *" | "PySetObject *"
     fill: int
     fill_type: str  # "Py_ssize_t"
     used: int

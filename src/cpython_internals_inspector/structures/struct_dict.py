@@ -1,4 +1,5 @@
 from typing import Any, NotRequired, TypedDict
+from .struct_base import CommonFields
 
 
 class Entry(TypedDict):
@@ -66,10 +67,9 @@ class MaKeys(TypedDict):
     dk_entries_elem_type: str  # "PyDictKeyEntry" | "PyDictUnicodeEntry"
 
 
-class DictStructure(TypedDict):
+class DictStructure(CommonFields, TypedDict):
     """Результат get_dict_structure()."""
 
-    type: str  # "PyDictObject *"
     ma_used: int
     ma_used_type: str  # "Py_ssize_t"
     ma_keys_ptr: int | None

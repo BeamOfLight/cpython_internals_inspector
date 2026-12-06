@@ -3,20 +3,39 @@
 
 #include "_dict.h"
 #include "_set.h"
+#include "_utils.h"
 
 static PyObject *
 cii_get_structure(PyObject *self, PyObject *obj)
 {
+    PyObject *result = NULL;
+    const char *type_name = NULL;
+
     if (PyDict_Check(obj)) {
-        return get_dict_structure(NULL, obj);
+        result = get_dict_structure(NULL, obj);
+        type_name = "PyDictObject *";
     }
-    if (PyAnySet_Check(obj)) {
-        return get_set_structure(NULL, obj);
+    else if (PyAnySet_Check(obj)) {
+        result = get_set_structure(NULL, obj);
+        type_name = "PySetObject *";
     }
-    PyErr_Format(PyExc_TypeError,
-                 "get_structure() does not support type '%s' yet",
-                 Py_TYPE(obj)->tp_name);
-    return NULL;
+    else {
+        PyErr_Format(PyExc_TypeError,
+                     "get_structure() does not support type '%s' yet",
+                     Py_TYPE(obj)->tp_name);
+        return NULL;
+    }
+
+    if (result == NULL) {
+        return NULL;
+    }
+
+    if (add_common_fields(result, obj, type_name) < 0) {
+        Py_DECREF(result);
+        return NULL;
+    }
+
+    return result;
 }
 
 

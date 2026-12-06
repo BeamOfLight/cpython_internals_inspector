@@ -9,7 +9,9 @@
 #include "pythoncapi_compat.h"
 
 
+int add_common_fields(PyObject *result, PyObject *obj, const char *type_name);
 int set_ptr_field(PyObject *parent, void *ptr, const char *name);
+
 
 /* Вставляет значение поля в поддерево `parent` по ключу `#field`.
  * `parent` уже должен быть создан.

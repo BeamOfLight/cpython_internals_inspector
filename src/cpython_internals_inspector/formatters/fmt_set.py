@@ -104,10 +104,10 @@ def _get_set_table(
 # ---------------------------------------------------------------------------
 
 
-def inspect_set(obj: set | frozenset, structure: struct_set.SetStructure) -> str:
+def inspect_set(structure: struct_set.SetStructure) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_struct_seture()."""
     parts = [
-        utils._get_greeting(obj),
+        utils._get_greeting(structure),
         str(_get_set_object_table(structure)),
         str(_get_set_table(structure, is_smalltable=True)),
     ]

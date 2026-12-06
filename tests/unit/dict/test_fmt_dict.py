@@ -90,6 +90,9 @@ def keys_unicode() -> dict:
 def structure_general(keys_general) -> dict:
     return {
         "type": "PyDictObject *",
+        "type_py": "dict",
+        "ptr": 0x6000,
+        "repr": "{'a':1, 'b':2}",
         "ma_used": 2,
         "ma_used_type": "Py_ssize_t",
         "ma_keys_ptr": 0x5000,
@@ -413,8 +416,8 @@ def test_values_table_with_none_ptr():
 
 
 def test_inspect_dict_general(structure_general):
-    out = fmt_dict.inspect_dict({"a": 1, "b": 2}, structure_general)
-    assert "cpython_internals_inspector(dict)" in out
+    out = fmt_dict.inspect_dict(structure_general)
+    assert "type: dict" in out
     assert "PyDictObject *object" in out
     assert "PyDictKeysObject *ma_keys" in out
     assert "int8_t[] dk_indices" in out
@@ -439,7 +442,7 @@ def test_inspect_dict_split(structure_general):
         "values_ptr": 0x7000,
         "values_type": "PyObject *",
     }
-    out = fmt_dict.inspect_dict({"a": 1, "b": 2}, structure)
+    out = fmt_dict.inspect_dict(structure)
     assert "PyDictValues *ma_values" in out
     assert "PyObject *values" in out
 
@@ -450,7 +453,10 @@ def test_inspect_dict_empty(keys_general):
     keys["dk_nentries"] = 0
     keys["dk_indices"] = [-1] * 8
     structure = {
+        "ptr": 0x6000,
+        "repr": "{}",
         "type": "PyDictObject *",
+        "type_py": "dict",
         "ma_used": 0,
         "ma_used_type": "Py_ssize_t",
         "ma_keys_ptr": 0x5000,
@@ -459,13 +465,13 @@ def test_inspect_dict_empty(keys_general):
         "ma_values_type": "PyDictValues *",
         "ma_keys": keys,
     }
-    out = fmt_dict.inspect_dict({}, structure)
-    assert "cpython_internals_inspector(dict)" in out
+    out = fmt_dict.inspect_dict(structure)
+    assert "type: dict" in out
     assert "PyDictKeyEntry[] dk_entries" in out
 
 
 def test_inspect_dict_sections_count(structure_general):
-    out = fmt_dict.inspect_dict({"a": 1, "b": 2}, structure_general)
+    out = fmt_dict.inspect_dict(structure_general)
     parts = out.split("\n\n")
     # greeting + 4 таблицы (object, ma_keys, dk_indices, dk_entries)
     assert len(parts) == 5

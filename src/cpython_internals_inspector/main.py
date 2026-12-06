@@ -9,15 +9,12 @@ Inspectable: TypeAlias = frozenset[Any] | dict[Any, Any] | set[Any]
 
 def inspect(obj: Inspectable, /) -> str:
     """Показать расширенную информацию о внутреннем устройстве объекта."""
-    if isinstance(obj, (frozenset, dict, set)):
-        structure = get_structure(obj)
-    else:
-        raise TypeError(f"inspect() does not support type '{type(obj).__name__}' yet")
+    structure = get_structure(obj)
 
     if isinstance(obj, dict):
-        return inspect_dict(obj, structure)
+        return inspect_dict(structure)
     elif isinstance(obj, (frozenset, set)):
-        return inspect_set(obj, structure)
+        return inspect_set(structure)
 
 
 def show(obj: Inspectable, /) -> None:
