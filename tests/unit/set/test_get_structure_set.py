@@ -86,4 +86,4 @@ def test_get_structure_table_entry_fields():
 
 def test_get_structure_non_set_raises():
     with pytest.raises(TypeError):
-        get_structure([1, 2, 3])
+        get_structure(range(3))

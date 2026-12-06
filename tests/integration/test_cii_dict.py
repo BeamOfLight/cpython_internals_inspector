@@ -72,7 +72,7 @@ def test_inspect_split_dict():
 
 def test_inspect_non_dict_raises():
     with pytest.raises(TypeError):
-        inspect([1, 2, 3])
+        inspect(range(3))
 
 
 # ---------------------------------------------------------------------------

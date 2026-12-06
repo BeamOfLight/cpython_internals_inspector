@@ -128,7 +128,7 @@ def test_get_structure_ma_values_is_none_for_combined():
 
 def test_get_structure_non_dict_raises():
     with pytest.raises(TypeError):
-        get_structure([1, 2, 3])
+        get_structure(range(3))
 
 
 def test_get_structure_split_dict():

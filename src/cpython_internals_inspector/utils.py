@@ -1,7 +1,7 @@
 from typing import Any, Final, Iterable
 from collections.abc import Mapping
 from prettytable import PrettyTable
-from .structures.struct_base import CommonFields
+from .structures.struct_common import CommonFields
 
 
 MAX_TABLE_VALUE_LEN: Final = 20

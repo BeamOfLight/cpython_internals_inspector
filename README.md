@@ -26,7 +26,7 @@ dictionaries, sets, frozensets.
 |-------------------|:----:|:----:|:----:|:----:|:----:|
 | `dict`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `set`/`frozenset` |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
-| `list`            |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+| `list`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `tuple`           |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
 | `int`             |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
 
@@ -47,6 +47,10 @@ matching version (for `Include/internal`).
 import cpython_internals_inspector as cii
 
 cii.show(set("cat"))
+```
+
+Output:
+```
 cpython_internals_inspector(set): {'t', 'c', 'a'}
 
 +-------------------------------------------------------------------------------------------------------------+

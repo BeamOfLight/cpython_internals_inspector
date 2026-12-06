@@ -9,7 +9,7 @@ from cpython_internals_inspector.trackers.trk_dict import DictTracker
 def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: {"type_c": "PyDictObject *", "ma_used": 0},
+        lambda obj: {"type": "PyDictObject *", "ma_used": 0},
     )
 
 

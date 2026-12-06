@@ -7,7 +7,7 @@ from cpython_internals_inspector.trackers.trk_base import BaseTracker
 
 @pytest.fixture
 def fake_structure():
-    return {"type_c": "PyDictObject *", "ma_used": 0, "ma_keys": {}}
+    return {"type": "PyDictObject *", "ma_used": 0, "ma_keys": {}}
 
 
 @pytest.fixture
