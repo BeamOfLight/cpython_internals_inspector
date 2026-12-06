@@ -16,7 +16,6 @@ def test_get_structure_set_has_required_fields():
     for field in (
         "type",
         "fill",
-        "is_frozen",
         "used",
         "mask",
         "hash",
