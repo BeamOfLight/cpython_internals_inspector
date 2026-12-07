@@ -4,6 +4,7 @@ from .c._core import get_structure  # type: ignore[import-not-found,import-untyp
 from .trackers.trk_dict import DictTracker
 from .trackers.trk_list import ListTracker
 from .trackers.trk_set import SetTracker
+from .trackers.trk_tuple import TupleTracker
 from .main import inspect, show
 
 
@@ -14,4 +15,5 @@ __all__ = [
     "DictTracker",
     "ListTracker",
     "SetTracker",
+    "TupleTracker",
 ]
