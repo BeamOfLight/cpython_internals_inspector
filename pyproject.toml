@@ -49,7 +49,7 @@ where = ["src"]
 testpaths = ["tests"]
 
 [tool.cibuildwheel]
-before-build = "curl -L https://raw.githubusercontent.com/python/pythoncapi-compat/main/pythoncapi_compat.h -o {project}/src/cpython_internals_inspector/pythoncapi_compat.h"
+before-build = "curl -L https://raw.githubusercontent.com/python/pythoncapi-compat/main/pythoncapi_compat.h -o {project}/src/cpython_internals_inspector/c/pythoncapi_compat.h"
 build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
 skip = ["*-win32", "*-manylinux_i686", "*-musllinux*"]
 test-requires = ["pytest"]

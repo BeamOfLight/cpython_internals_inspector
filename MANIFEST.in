@@ -1,12 +1,18 @@
 # Исходники C-расширения
-include src/cpython_internals_inspector/_core.c
-include src/cpython_internals_inspector/_dict.c
-include src/cpython_internals_inspector/_set.c
-include src/cpython_internals_inspector/_utils.c
-include src/cpython_internals_inspector/_utils.h
+include src/cpython_internals_inspector/c/_core.c
+include src/cpython_internals_inspector/c/_dict.c
+include src/cpython_internals_inspector/c/_dict.h
+include src/cpython_internals_inspector/c/_list.c
+include src/cpython_internals_inspector/c/_list.h
+include src/cpython_internals_inspector/c/_set.c
+include src/cpython_internals_inspector/c/_set.h
+include src/cpython_internals_inspector/c/_tuple.c
+include src/cpython_internals_inspector/c/_tuple.h
+include src/cpython_internals_inspector/c/_utils.c
+include src/cpython_internals_inspector/c/_utils.h
 
 # Заголовок pythoncapi-compat
-include src/cpython_internals_inspector/pythoncapi_compat.h
+include src/cpython_internals_inspector/c/pythoncapi_compat.h
 
 # Конфигурация сборки
 include pyproject.toml

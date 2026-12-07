@@ -27,7 +27,7 @@ dictionaries, sets, frozensets.
 | `dict`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `set`/`frozenset` |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `list`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
-| `tuple`           |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+| `tuple`           |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `int`             |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
 
 ✅ — implemented, 🚧 — planned.

@@ -1,6 +1,6 @@
 from typing import Any, Final, Generic, TypeVar
 from deepdiff import DeepDiff
-from .._core import get_structure
+from ..c._core import get_structure
 from ..utils import _ptr_format
 from ..main import inspect, show, Inspectable
 
