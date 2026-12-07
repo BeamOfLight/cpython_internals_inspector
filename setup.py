@@ -35,13 +35,14 @@ cpython_include = download_cpython_headers(sys.version_info)
 internal_include = cpython_include / "internal"
 
 ext = Extension(
-    name="cpython_internals_inspector._core",
+    name="cpython_internals_inspector.c._core",
     sources=[
-        "src/cpython_internals_inspector/_core.c",
-        "src/cpython_internals_inspector/_dict.c",
-        "src/cpython_internals_inspector/_list.c",
-        "src/cpython_internals_inspector/_set.c",
-        "src/cpython_internals_inspector/_utils.c",
+        "src/cpython_internals_inspector/c/_core.c",
+        "src/cpython_internals_inspector/c/_dict.c",
+        "src/cpython_internals_inspector/c/_list.c",
+        "src/cpython_internals_inspector/c/_set.c",
+        "src/cpython_internals_inspector/c/_tuple.c",
+        "src/cpython_internals_inspector/c/_utils.c",
     ],
     include_dirs=[
         sysconfig.get_path("include"),

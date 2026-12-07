@@ -1,5 +1,5 @@
 from typing import Any, TypeAlias
-from ._core import get_structure  # type: ignore[import-not-found,import-untyped]
+from .c._core import get_structure  # type: ignore[import-not-found,import-untyped]
 from .formatters.fmt_dict import inspect_dict
 from .formatters.fmt_list import inspect_list
 from .formatters.fmt_set import inspect_set

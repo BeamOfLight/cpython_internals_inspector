@@ -5,9 +5,9 @@ set -e
 rm -rf ${SCRIPT_DIR}/build/*
 rm -f ${SCRIPT_DIR}/dist/*.whl
 
-[ -f src/cpython_internals_inspector/pythoncapi_compat.h ] || \
+[ -f src/cpython_internals_inspector/c/pythoncapi_compat.h ] || \
   curl -L https://raw.githubusercontent.com/python/pythoncapi-compat/main/pythoncapi_compat.h \
-       -o src/cpython_internals_inspector/pythoncapi_compat.h
+       -o src/cpython_internals_inspector/c/pythoncapi_compat.h
 
 source ${SCRIPT_DIR}/.venv/bin/activate
 uv build --wheel

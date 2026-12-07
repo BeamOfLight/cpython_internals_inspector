@@ -1,6 +1,6 @@
 """cpython-internals-inspector — диагностика внутреннего устройства объектов CPython."""
 
-from ._core import get_structure  # type: ignore[import-not-found,import-untyped]
+from .c._core import get_structure  # type: ignore[import-not-found,import-untyped]
 from .trackers.trk_dict import DictTracker
 from .trackers.trk_list import ListTracker
 from .trackers.trk_set import SetTracker

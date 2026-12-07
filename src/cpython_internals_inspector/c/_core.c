@@ -4,26 +4,30 @@
 #include "_dict.h"
 #include "_set.h"
 #include "_utils.h"
-
 #include "_list.h"
+#include "_tuple.h"
 
 static PyObject *
 cii_get_structure(PyObject *self, PyObject *obj)
 {
     PyObject *result = NULL;
-    const char *type_c = NULL;
+    const char *type_name = NULL;
 
     if (PyDict_Check(obj)) {
         result = get_dict_structure(NULL, obj);
-        type_c = "PyDictObject *";
+        type_name = "PyDictObject *";
     }
     else if (PyAnySet_Check(obj)) {
         result = get_set_structure(NULL, obj);
-        type_c = "PySetObject *";
+        type_name = "PySetObject *";
     }
     else if (PyList_Check(obj)) {
         result = get_list_structure(NULL, obj);
-        type_c = "PyListObject *";
+        type_name = "PyListObject *";
+    }
+    else if (PyTuple_Check(obj)) {
+        result = get_tuple_structure(NULL, obj);
+        type_name = "PyTupleObject *";
     }
     else {
         PyErr_Format(PyExc_TypeError,
@@ -36,7 +40,7 @@ cii_get_structure(PyObject *self, PyObject *obj)
         return NULL;
     }
 
-    if (add_common_fields(result, obj, type_c) < 0) {
+    if (add_common_fields(result, obj, type_name) < 0) {
         Py_DECREF(result);
         return NULL;
     }
