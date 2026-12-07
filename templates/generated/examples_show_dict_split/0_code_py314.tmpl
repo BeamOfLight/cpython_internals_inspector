@@ -1,0 +1,11 @@
+```python
+import cpython_internals_inspector as cii
+
+class MyClass:
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+obj = MyClass(1, 2)
+
+cii.show(vars(obj))
+```

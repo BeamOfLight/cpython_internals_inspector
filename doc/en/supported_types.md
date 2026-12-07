@@ -4,6 +4,10 @@
 
 ## Matrix
 
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/en/supported_types_header.tmpl -->
+<!-- docsub: include templates/static/common/supported_types_matrix.tmpl -->
+<!-- docsub: include templates/static/en/supported_types_footer.tmpl -->
 | Type              | 3.11 | 3.12 | 3.13 | 3.14 | 3.15 |
 |-------------------|:----:|:----:|:----:|:----:|:----:|
 | `dict`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
@@ -13,6 +17,7 @@
 | `int`             |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 
 ✅ — implemented, 🚧 — planned.
+<!-- docsub: end -->
 
 ## Limitations
 
@@ -51,7 +56,48 @@ For `set` and `frozenset`, `get_structure` returns a `SetStructure` with:
 Each `setentry` has `idx`, `hash`, `key_ptr`, and `key`. Empty and deleted
 slots have `key == None` and `key_ptr == None`.
 
+## `list`
+
+For `list`, `get_structure` returns a `ListStructure` with:
+
+- `ob_size` — number of items in the list.
+- `allocated` — number of slots allocated in `ob_item[]` (>= `ob_size`).
+- `ob_item` — array of `PyObject *` pointers with `allocated` slots;
+  only the first `ob_size` are in use.
+
+Each `ob_item` entry has `idx`, `ptr`, and `value`.
+
+## `tuple`
+
+For `tuple`, `get_structure` returns a `TupleStructure` with:
+
+- `ob_size` — number of items in the tuple.
+- `ob_item` — array of `PyObject *` pointers with `ob_size` slots.
+
+Unlike `list`, `tuple` has no separate `allocated` field: the size is
+fixed at creation.
+
+## `int`
+
+For `int`, `get_structure` returns an `IntStructure` with:
+
+- `ndigits` — number of digits in `ob_digit[]`.
+- `sign` — 0 for positive, 1 for zero, 2 for negative.
+- `digit_size` — size of one digit in bytes (`sizeof(digit)`).
+- `bits_per_digit` — number of bits per digit (`PyLong_SHIFT`).
+- `ob_digit` — array of digits (base `2**bits_per_digit`).
+- `layout` — internal layout marker: `"legacy (ob_size + ob_digit)"` for
+  3.11, `"compact (_PyLongValue with lv_tag)"` for 3.12+.
+
+The set of fields depends on the CPython version:
+
+- 3.11: `ob_size` (sign and digit count).
+- 3.12+: `lv_tag`, `lv_tag_sign_bits`, `lv_tag_digit_count`.
+
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
-[README](../../README.md) — project overview.
-[GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+- [README](../../README.md) — project overview.
+- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: end -->
