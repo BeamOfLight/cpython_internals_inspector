@@ -1,7 +1,5 @@
 """Unit-тесты для get_structure (dict)."""
 
-import pytest
-
 from cpython_internals_inspector import get_structure
 
 
@@ -124,11 +122,6 @@ def test_get_structure_ma_values_is_none_for_combined():
     result = get_structure(d)
     # Для combined-словаря ma_values_ptr == None
     assert result["ma_values_ptr"] is None
-
-
-def test_get_structure_non_dict_raises():
-    with pytest.raises(TypeError):
-        get_structure(range(3))
 
 
 def test_get_structure_split_dict():

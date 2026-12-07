@@ -6,6 +6,8 @@
 #include "_utils.h"
 #include "_list.h"
 #include "_tuple.h"
+#include "_int.h"
+
 
 static PyObject *
 cii_get_structure(PyObject *self, PyObject *obj)
@@ -28,6 +30,10 @@ cii_get_structure(PyObject *self, PyObject *obj)
     else if (PyTuple_Check(obj)) {
         result = get_tuple_structure(NULL, obj);
         type_name = "PyTupleObject *";
+    }
+    else if (PyLong_Check(obj)) {
+        result = get_int_structure(NULL, obj);
+        type_name = "PyLongObject *";
     }
     else {
         PyErr_Format(PyExc_TypeError,

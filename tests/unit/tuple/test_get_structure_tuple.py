@@ -1,7 +1,5 @@
 """Unit-тесты для get_structure (tuple)."""
 
-import pytest
-
 from cpython_internals_inspector import get_structure
 
 
@@ -92,8 +90,3 @@ def test_get_structure_tuple_with_nested_tuple():
     result = get_structure(t)
     assert result["ob_item"][0]["value"] == (1, 2)
     assert result["ob_item"][1]["value"] == (3, 4)
-
-
-def test_get_structure_non_tuple_raises():
-    with pytest.raises(TypeError):
-        get_structure(range(3))

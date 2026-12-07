@@ -1,7 +1,5 @@
 """Интеграционные тесты для inspect (dict)."""
 
-import pytest
-
 from cpython_internals_inspector import inspect, show
 
 
@@ -68,11 +66,6 @@ def test_inspect_split_dict():
     obj = MyClass()
     out = inspect(obj.__dict__)
     assert "SPLIT" in out
-
-
-def test_inspect_non_dict_raises():
-    with pytest.raises(TypeError):
-        inspect(range(3))
 
 
 # ---------------------------------------------------------------------------

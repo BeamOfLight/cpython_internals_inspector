@@ -4,8 +4,11 @@ from .formatters.fmt_dict import inspect_dict
 from .formatters.fmt_list import inspect_list
 from .formatters.fmt_set import inspect_set
 from .formatters.fmt_tuple import inspect_tuple
+from .formatters.fmt_int import inspect_int
 
-Inspectable = dict[Any, Any] | frozenset[Any] | list[Any] | set[Any] | tuple[Any, ...]
+Inspectable = (
+    dict[Any, Any] | frozenset[Any] | list[Any] | set[Any] | tuple[Any, ...] | int
+)
 
 
 def inspect(obj):
@@ -18,6 +21,8 @@ def inspect(obj):
         return inspect_list(structure)
     elif isinstance(obj, tuple):
         return inspect_tuple(structure)
+    elif isinstance(obj, int):
+        return inspect_int(structure)
 
 
 def show(obj: Inspectable, /) -> None:
