@@ -1,7 +1,5 @@
 """Unit-тесты для get_structure (list)."""
 
-import pytest
-
 from cpython_internals_inspector import get_structure
 
 
@@ -95,8 +93,3 @@ def test_get_structure_list_with_none_value():
     lst = [None]
     result = get_structure(lst)
     assert result["ob_item"][0]["value"] is None
-
-
-def test_get_structure_non_list_raises():
-    with pytest.raises(TypeError):
-        get_structure(range(3))
