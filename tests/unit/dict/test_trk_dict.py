@@ -48,6 +48,10 @@ class TestDictTrackerOperations:
         tracker = DictTracker({"a": 1, "b": 2})
         assert tracker.pop("a") == 1
 
+    def test_pop_returns_default_value(self, patched_get_structure):
+        tracker = DictTracker({"a": 1, "b": 2})
+        assert tracker.pop("c", "default") == "default"
+
     def test_pop_calls_show_diff(self, patched_get_structure, monkeypatch):
         tracker = DictTracker({"a": 1})
         calls = []
@@ -103,3 +107,136 @@ class TestDictTrackerDelegation:
             lambda obj: None,
         )
         tracker.show()
+
+
+# ---------------------------------------------------------------------------
+# setdefault
+# ---------------------------------------------------------------------------
+
+
+class TestDictTrackerSetdefault:
+    def test_setdefault_new_key_inserts(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        assert tracker.setdefault("b", 2) == 2
+        assert d == {"a": 1, "b": 2}
+
+    def test_setdefault_new_key_without_default(self, patched_get_structure):
+        d = {}
+        tracker = DictTracker(d)
+        assert tracker.setdefault("a") is None
+        assert d == {"a": None}
+
+    def test_setdefault_existing_key_returns_old(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        assert tracker.setdefault("a", 99) == 1
+        assert d == {"a": 1}
+
+    def test_setdefault_existing_key_does_not_change_value(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.setdefault("a", 99)
+        assert d["a"] == 1
+
+    def test_setdefault_calls_show_diff(self, patched_get_structure, monkeypatch):
+        tracker = DictTracker({"a": 1})
+        calls = []
+        monkeypatch.setattr(tracker, "_show_diff", lambda: calls.append(1))
+        tracker.setdefault("b", 2)
+        assert calls == [1]
+
+    def test_setdefault_existing_key_calls_show_diff(
+        self, patched_get_structure, monkeypatch
+    ):
+        tracker = DictTracker({"a": 1})
+        calls = []
+        monkeypatch.setattr(tracker, "_show_diff", lambda: calls.append(1))
+        tracker.setdefault("a", 99)
+        assert calls == [1]
+
+    def test_setdefault_with_none_default(self, patched_get_structure):
+        d = {}
+        tracker = DictTracker(d)
+        assert tracker.setdefault("a", None) is None
+        assert d == {"a": None}
+
+    def test_setdefault_returns_existing_none(self, patched_get_structure):
+        d = {"a": None}
+        tracker = DictTracker(d)
+        assert tracker.setdefault("a", 42) is None
+        assert d == {"a": None}
+
+
+# ---------------------------------------------------------------------------
+# update
+# ---------------------------------------------------------------------------
+
+
+class TestDictTrackerUpdate:
+    def test_update_with_dict(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update({"b": 2, "c": 3})
+        assert d == {"a": 1, "b": 2, "c": 3}
+
+    def test_update_with_kwargs(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update(b=2, c=3)
+        assert d == {"a": 1, "b": 2, "c": 3}
+
+    def test_update_with_dict_and_kwargs(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update({"b": 2}, c=3)
+        assert d == {"a": 1, "b": 2, "c": 3}
+
+    def test_update_with_iterable_of_pairs(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update([("b", 2), ("c", 3)])
+        assert d == {"a": 1, "b": 2, "c": 3}
+
+    def test_update_overwrites_existing(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update({"a": 10})
+        assert d == {"a": 10}
+
+    def test_update_empty(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update({})
+        assert d == {"a": 1}
+
+    def test_update_no_args(self, patched_get_structure):
+        d = {"a": 1}
+        tracker = DictTracker(d)
+        tracker.update()
+        assert d == {"a": 1}
+
+    def test_update_calls_show_diff(self, patched_get_structure, monkeypatch):
+        tracker = DictTracker({"a": 1})
+        calls = []
+        monkeypatch.setattr(tracker, "_show_diff", lambda: calls.append(1))
+        tracker.update({"b": 2})
+        assert calls == [1]
+
+    def test_update_empty_still_calls_show_diff(
+        self, patched_get_structure, monkeypatch
+    ):
+        tracker = DictTracker({"a": 1})
+        calls = []
+        monkeypatch.setattr(tracker, "_show_diff", lambda: calls.append(1))
+        tracker.update({})
+        assert calls == [1]
+
+    def test_update_with_kwargs_calls_show_diff(
+        self, patched_get_structure, monkeypatch
+    ):
+        tracker = DictTracker({"a": 1})
+        calls = []
+        monkeypatch.setattr(tracker, "_show_diff", lambda: calls.append(1))
+        tracker.update(b=2, c=3)
+        assert calls == [1]
