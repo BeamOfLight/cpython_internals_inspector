@@ -25,7 +25,7 @@
 |-------------------|:----:|:----:|:----:|:----:|:----:|
 | `dict`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `set`/`frozenset` |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
-| `list`            |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
+| `list`            |  ✅  |  ✅  |  ✅  |  ✅  |  ✅  |
 | `tuple`           |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
 | `int`             |  🚧  |  🚧  |  🚧  |  🚧  |  🚧  |
 
@@ -45,74 +45,55 @@ pip install cpython_internals_inspector
 ```python
 import cpython_internals_inspector as cii
 
-d = {'timmy': 'red', 'test': 'orange', 'barry': 'green', 'guido': 'blue'}
-del d['test']
-print(cii.inspect(d))
+cii.show(set("cat"))
 ```
 
 Вывод:
-
 ```
-cpython_internals_inspector(<class 'dict'>): {'timmy': 'red', 'barry': 'green', 'guido': 'blue'}
+cpython_internals_inspector(set): {'t', 'c', 'a'}
 
-+-----------------------------------------------------------------------------------------------------------+
-|                                            PyDictObject *object                                           |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| type               | field     | value          | comment                                                 |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| Py_ssize_t         | ma_used   | 3              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7007991c3e30 | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
-+--------------------+-----------+----------------+---------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------------+
+|                                             PySetObject *object                                             |
++------------+------------+--------------------+--------------------------------------------------------------+
+| type       | field      | value              | comment                                                      |
++------------+------------+--------------------+--------------------------------------------------------------+
+| Py_ssize_t | fill       | 3                  | Number of filled slots (active + dummy).                     |
+|            |            |                    | Resize is triggered when fill > mask/2.                      |
+| Py_ssize_t | used       | 3                  | Number of active entries (len of the set).                   |
+| Py_ssize_t | mask       | 0x7                | Mask for table index: idx = hash & mask.                     |
+| Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
+|            |            |                    | For a regular set this field is not used.                    |
+| Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
+| setentry * | table      | 0x7bcaa05a5c80     | Hash table with mask+1 entries. Entries are setentry         |
+|            |            |                    | {key, hash}. key == NULL means empty slot,                   |
+|            |            |                    | key == _PySet_Dummy means deleted slot.                      |
+| setentry[] | smalltable | 0x7bcaa05a5c80     | The table points to a fixed-size smalltable for small tables |
+|            |            |                    | or to additional malloc'ed memory for bigger tables.         |
+|            |            |                    | The table pointer is never NULL which saves us from repeated |
+|            |            |                    | runtime null-tests.                                          |
++------------+------------+--------------------+--------------------------------------------------------------+
 
-+------------------------------------------------------------------------------------------------------------------------+
-|                                               PyDictKeysObject *ma_keys                                                |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| type       | field               | value          | comment                                                            |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
-| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
-| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
-| uint8_t    | dk_kind             | 1              | Kind of keys: UNICODE                                              |
-| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
-| Py_ssize_t | dk_usable           | 1              | Number of usable entries in dk_entries.                            |
-| Py_ssize_t | dk_nentries         | 4              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7007991c3e50 | Actual hash table of dk_size entries. It holds indices             |
-|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
-|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-
-+---------------------+
-| int8_t[] dk_indices |
-+-------+-------------+
-| n_0   | slot_0      |
-+-------+-------------+
-| 0     | DUMMY       |
-| 1     | EMPTY       |
-| 2     | EMPTY       |
-| 3     | EMPTY       |
-| 4     | 3           |
-| 5     | 0           |
-| 6     | EMPTY       |
-| 7     | 2           |
-+-------+-------------+
-
-+----------------------------------------------------------------------------------------+
-|                            PyDictUnicodeEntry[] dk_entries                             |
-+---+----------------+----------------+-------------+---------------+--------------------+
-| n |     me_key     |    me_value    | comment_key | comment_value |    comment_hash    |
-+---+----------------+----------------+-------------+---------------+--------------------+
-| 0 | 0x7007991e3120 | 0x7007991e30c0 |    timmy    |      red      | 0xdf970f2ff963f46d |
-| 1 |                |                |             |               |                    |
-| 2 | 0x7007991e2fa0 | 0x7007991e2f40 |    barry    |     green     | 0x3eb53056a97f35df |
-| 3 | 0x7007991e2ee0 | 0x7007991e2e80 |    guido    |      blue     | 0x97fbe940913f02c0 |
-+---+----------------+----------------+-------------+---------------+--------------------+
++-------------------------------------------------+
+|               setentry *smalltable              |
++---+--------------------+----------+-------------+
+| n | hash               | key_ptr  | comment_key |
++---+--------------------+----------+-------------+
+| 0 | 0x0                | NULL     |             |
+| 1 | 0x0                | NULL     |             |
+| 2 | 0x2b9940655ba87e82 | 0xae8680 | t           |
+| 3 | 0xd54246211a246813 | 0xae8350 | c           |
+| 4 | 0x6ba06d08c0ab7424 | 0xae82f0 | a           |
+| 5 | 0x0                | NULL     |             |
+| 6 | 0x0                | NULL     |             |
+| 7 | 0x0                | NULL     |             |
++---+--------------------+----------+-------------+
 ```
 
 ## Документация
 
 - [API](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/api.md)
 - [Поддерживаемые типы](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/supported_types.md)
+- [Больше примеров](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/index.md)
 - [Локальная сборка wheel-файлов](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md).
 
 ## Разработка

@@ -1,5 +1,5 @@
 from typing import Any, TypedDict
-from .struct_base import CommonFields
+from .struct_common import CommonFields
 
 
 class SetEntry(TypedDict):

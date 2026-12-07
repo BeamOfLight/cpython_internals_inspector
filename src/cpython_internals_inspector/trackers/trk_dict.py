@@ -1,5 +1,9 @@
 from typing import Any, Hashable
+
 from .trk_base import BaseTracker
+
+
+_SENTINEL = object()
 
 
 class DictTracker(BaseTracker[dict[Any, Any]]):
@@ -14,8 +18,20 @@ class DictTracker(BaseTracker[dict[Any, Any]]):
         del self._obj[key]
         self._show_diff()
 
-    def pop(self, key: Hashable) -> Any:
-        result = self._obj.pop(key)
+    def setdefault(self, key: Hashable, default: Any = None) -> Any:
+        result = self._obj.setdefault(key, default)
+        self._show_diff()
+        return result
+
+    def update(self, *args, **kwargs) -> None:
+        self._obj.update(*args, **kwargs)
+        self._show_diff()
+
+    def pop(self, key: Hashable, default: Any = _SENTINEL) -> Any:
+        if default is _SENTINEL:
+            result = self._obj.pop(key)
+        else:
+            result = self._obj.pop(key, default)
         self._show_diff()
         return result
 

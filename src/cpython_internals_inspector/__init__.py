@@ -2,8 +2,16 @@
 
 from ._core import get_structure  # type: ignore[import-not-found,import-untyped]
 from .trackers.trk_dict import DictTracker
+from .trackers.trk_list import ListTracker
 from .trackers.trk_set import SetTracker
 from .main import inspect, show
 
 
-__all__ = ["inspect", "get_structure", "show", "DictTracker", "SetTracker"]
+__all__ = [
+    "inspect",
+    "get_structure",
+    "show",
+    "DictTracker",
+    "ListTracker",
+    "SetTracker",
+]
