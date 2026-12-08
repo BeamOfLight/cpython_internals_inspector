@@ -18,18 +18,18 @@ def test_get_structure_int_returns_dict():
 def test_get_structure_int_has_common_fields():
     result = get_structure(42)
     for field in (
-        "_info_type",
-        "_info_type_py",
-        "_info_repr",
-        "_info_ptr",
-        "_info_ndigits",
-        "_info_sign",
-        "_info_digit_size",
         "_info_bits_per_digit",
-        "_info_ptr_ob_digit",
-        "_info_type_ob_digit",
-        "ob_digit",
+        "_info_digit_size",
         "_info_layout",
+        "_info_ndigits",
+        "_info_ptr_ob_digit",
+        "_info_ptr",
+        "_info_repr",
+        "_info_sign",
+        "_info_type_ob_digit",
+        "_info_type_py",
+        "_info_type",
+        "ob_digit",
     ):
         assert field in result, f"missing field: {field}"
 

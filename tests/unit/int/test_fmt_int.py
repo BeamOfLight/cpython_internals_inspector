@@ -15,20 +15,20 @@ from cpython_internals_inspector.formatters import fmt_int
 def structure_int_311() -> dict:
     """IntStructure для Python 3.11 (legacy layout с ob_size)."""
     return {
+        "_info_bits_per_digit": 30,
+        "_info_digit_size": 4,
+        "_info_layout": "legacy (ob_size + ob_digit)",
+        "_info_ndigits": 1,
+        "_info_ptr_ob_digit": 0xA000,
+        "_info_ptr": 0x9000,
+        "_info_repr": "42",
+        "_info_sign": 0,
+        "_info_type_ob_digit": "digit *",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "int",
+        "_info_type": "PyLongObject *",
         "ob_digit": [42],
         "ob_size": 1,
-        "_info_type": "PyLongObject *",
-        "_info_type_py": "int",
-        "_info_repr": "42",
-        "_info_ptr": 0x9000,
-        "_info_ndigits": 1,
-        "_info_sign": 0,
-        "_info_digit_size": 4,
-        "_info_bits_per_digit": 30,
-        "_info_ptr_ob_digit": 0xA000,
-        "_info_type_ob_digit": "digit *",
-        "_info_layout": "legacy (ob_size + ob_digit)",
-        "_info_type_ob_size": "Py_ssize_t",
     }
 
 
@@ -36,22 +36,22 @@ def structure_int_311() -> dict:
 def structure_int_312() -> dict:
     """IntStructure для Python 3.12+ (compact layout с lv_tag)."""
     return {
-        "ob_digit": [42],
-        "lv_tag": 8,
-        "_info_type": "PyLongObject *",
-        "_info_type_py": "int",
-        "_info_repr": "42",
-        "_info_ptr": 0x9000,
-        "_info_ndigits": 1,
-        "_info_sign": 0,
-        "_info_digit_size": 4,
         "_info_bits_per_digit": 30,
-        "_info_ptr_ob_digit": 0xA000,
-        "_info_type_ob_digit": "digit *",
+        "_info_digit_size": 4,
         "_info_layout": "compact (_PyLongValue with lv_tag)",
-        "_info_type_lv_tag": "uintptr_t",
-        "_info_lv_tag_sign_bits": 0,
         "_info_lv_tag_digit_count": 1,
+        "_info_lv_tag_sign_bits": 0,
+        "_info_ndigits": 1,
+        "_info_ptr_ob_digit": 0xA000,
+        "_info_ptr": 0x9000,
+        "_info_repr": "42",
+        "_info_sign": 0,
+        "_info_type_lv_tag": "uintptr_t",
+        "_info_type_ob_digit": "digit *",
+        "_info_type_py": "int",
+        "_info_type": "PyLongObject *",
+        "lv_tag": 8,
+        "ob_digit": [42],
     }
 
 
@@ -59,22 +59,22 @@ def structure_int_312() -> dict:
 def structure_zero() -> dict:
     """IntStructure для нуля (одна цифра 0)."""
     return {
-        "ob_digit": [0],
-        "lv_tag": 1,
-        "_info_type": "PyLongObject *",
-        "_info_type_py": "int",
-        "_info_repr": "0",
-        "_info_ptr": 0x9000,
-        "_info_ndigits": 0,
-        "_info_sign": 1,
-        "_info_digit_size": 4,
         "_info_bits_per_digit": 30,
-        "_info_ptr_ob_digit": 0xA000,
-        "_info_type_ob_digit": "digit *",
+        "_info_digit_size": 4,
         "_info_layout": "compact (_PyLongValue with lv_tag)",
-        "_info_type_lv_tag": "uintptr_t",
-        "_info_lv_tag_sign_bits": 1,
         "_info_lv_tag_digit_count": 0,
+        "_info_lv_tag_sign_bits": 1,
+        "_info_ndigits": 0,
+        "_info_ptr_ob_digit": 0xA000,
+        "_info_ptr": 0x9000,
+        "_info_repr": "0",
+        "_info_sign": 1,
+        "_info_type_lv_tag": "uintptr_t",
+        "_info_type_ob_digit": "digit *",
+        "_info_type_py": "int",
+        "_info_type": "PyLongObject *",
+        "lv_tag": 1,
+        "ob_digit": [0],
     }
 
 

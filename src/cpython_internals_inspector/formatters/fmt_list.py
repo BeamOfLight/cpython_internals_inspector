@@ -1,7 +1,5 @@
 """Форматирование данных, полученных из get_list_structure()."""
 
-from collections.abc import Mapping
-
 from prettytable import PrettyTable
 
 from ..structures import struct_list
@@ -38,19 +36,11 @@ def _get_list_object_table(structure: struct_list.ListStructure) -> PrettyTable:
     return table
 
 
-def _format_list_item_value(item: Mapping[str, object]) -> str:
-    """Элемент ob_item[]: NULL — пусто, иначе repr значения."""
-    value = item.get("value")
-    if value is None:
-        return "NULL"
-    return utils._cut_long_str(utils._format_value(value))
-
-
 def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
     table = PrettyTable(
-        title=f"{structure['ob_item_type']}ob_item",
+        title=f"{structure['_info_type_ob_item']}ob_item",
         align="l",
-        field_names=("n", "_info_ptr", "comment_value"),
+        field_names=("n", "value", "comment_value"),
     )
 
     for idx in range(structure["allocated"]):
@@ -58,18 +48,15 @@ def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
             table.add_row([idx, utils._hex_format(None), ""])
             continue
 
-        item = structure["ob_item"][idx]
-        if item.get("value") is None:
-            ptr = utils._hex_format(item.get("_info_ptr"))
-            table.add_row([idx, ptr, ""])
-        else:
-            table.add_row(
-                [
-                    idx,
-                    utils._hex_format(item.get("_info_ptr")),
-                    _format_list_item_value(item),
-                ]
-            )
+        ptr = structure["ob_item"][idx]
+        value = structure["_info_values_ob_item"][idx]
+        table.add_row(
+            [
+                idx,
+                utils._hex_format(ptr),
+                utils._format_value(value),
+            ]
+        )
 
     return table
 

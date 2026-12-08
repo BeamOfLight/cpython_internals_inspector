@@ -8,12 +8,12 @@ from .struct_common import CommonFields
 class TupleStructure(CommonFields, TypedDict):
     """Результат get_tuple_structure()."""
 
-    ob_size: int
     _info_type_ob_size: str  # "Py_ssize_t"
     _info_ptr_ob_item: int | None
     _info_type_ob_item: str  # "PyObject **"
     _info_values_ob_item: list[Any]
     ob_item: list[int]
+    ob_size: int
 
     # Python 3.14+
     ob_hash: NotRequired[int]

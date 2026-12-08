@@ -66,7 +66,7 @@ def test_get_structure_tuple_ob_item_length():
 
 
 @pytest.mark.parametrize(
-    "t",
+    "obj",
     [
         (10, 20, 30),
         ("a", "b"),
@@ -74,6 +74,6 @@ def test_get_structure_tuple_ob_item_length():
         ((1, 2), (3, 4)),
     ],
 )
-def test_get_structure_tuple_info_values_ob_item(t):
-    result = get_structure(t)
-    assert result["_info_values_ob_item"] == list(t)
+def test_get_structure_tuple_info_values_ob_item(obj):
+    result = get_structure(obj)
+    assert result["_info_values_ob_item"] == list(obj)

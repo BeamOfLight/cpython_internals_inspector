@@ -10,13 +10,13 @@ from cpython_internals_inspector.formatters import fmt_tuple
 def structure_simple_tuple() -> dict:
     """TupleStructure для кортежа (10, 20, 30)."""
     return {
-        "_info_type": "PyTupleObject *",
-        "_info_type_py": "tuple",
-        "_info_repr": "(10, 20, 30)",
-        "_info_ptr": 0x7000,
-        "_info_type_ob_size": "Py_ssize_t",
         "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "(10, 20, 30)",
         "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
         "_info_values_ob_item": [10, 20, 30],
         "ob_item": [0x1000, 0x2000, 0x3000],
         "ob_size": 3,
@@ -26,13 +26,13 @@ def structure_simple_tuple() -> dict:
 @pytest.fixture
 def structure_empty_tuple() -> dict:
     return {
-        "_info_type": "PyTupleObject *",
-        "_info_type_py": "tuple",
-        "_info_repr": "()",
-        "_info_ptr": 0x7000,
-        "_info_type_ob_size": "Py_ssize_t",
         "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "()",
         "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
         "_info_values_ob_item": [10, 20, 30],
         "ob_item": [],
         "ob_size": 0,
@@ -42,13 +42,13 @@ def structure_empty_tuple() -> dict:
 @pytest.fixture
 def structure_tuple_with_none() -> dict:
     return {
-        "_info_type": "PyTupleObject *",
-        "_info_type_py": "tuple",
-        "_info_repr": "(None,)",
-        "_info_ptr": 0x7000,
-        "_info_type_ob_size": "Py_ssize_t",
         "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "(None,)",
         "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
         "_info_values_ob_item": [None],
         "ob_item": [None],
         "ob_size": 1,
