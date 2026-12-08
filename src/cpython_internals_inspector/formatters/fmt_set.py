@@ -17,7 +17,7 @@ def _get_set_object_table(structure: struct_set.SetStructure) -> PrettyTable:
     src["hash"] = utils._hex_format(src["hash"])
     src["mask"] = utils._hex_format(src["mask"])
     table = utils.create_base_structure_table(
-        title=f"{structure['type']}object",
+        title=f"{structure['_info_type']}object",
         src=src,
         fields=("fill", "used", "mask", "hash", "finger", "table", "smalltable"),
         comments={

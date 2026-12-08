@@ -15,10 +15,10 @@ from cpython_internals_inspector.formatters import fmt_int
 def structure_int_311() -> dict:
     """IntStructure для Python 3.11 (legacy layout с ob_size)."""
     return {
-        "type": "PyLongObject *",
-        "type_py": "int",
-        "repr": "42",
-        "ptr": 0x9000,
+        "_info_type": "PyLongObject *",
+        "_info_type_py": "int",
+        "_info_repr": "42",
+        "_info_ptr": 0x9000,
         "ndigits": 1,
         "sign": 0,
         "digit_size": 4,
@@ -36,10 +36,10 @@ def structure_int_311() -> dict:
 def structure_int_312() -> dict:
     """IntStructure для Python 3.12+ (compact layout с lv_tag)."""
     return {
-        "type": "PyLongObject *",
-        "type_py": "int",
-        "repr": "42",
-        "ptr": 0x9000,
+        "_info_type": "PyLongObject *",
+        "_info_type_py": "int",
+        "_info_repr": "42",
+        "_info_ptr": 0x9000,
         "ndigits": 1,
         "sign": 0,
         "digit_size": 4,
@@ -59,10 +59,10 @@ def structure_int_312() -> dict:
 def structure_zero() -> dict:
     """IntStructure для нуля (одна цифра 0)."""
     return {
-        "type": "PyLongObject *",
-        "type_py": "int",
-        "repr": "0",
-        "ptr": 0x9000,
+        "_info_type": "PyLongObject *",
+        "_info_type_py": "int",
+        "_info_repr": "0",
+        "_info_ptr": 0x9000,
         "ndigits": 0,
         "sign": 1,
         "digit_size": 4,

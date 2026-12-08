@@ -18,10 +18,10 @@ def test_get_structure_int_returns_dict():
 def test_get_structure_int_has_common_fields():
     result = get_structure(42)
     for field in (
-        "type",
-        "type_py",
-        "repr",
-        "ptr",
+        "_info_type",
+        "_info_type_py",
+        "_info_repr",
+        "_info_ptr",
         "ndigits",
         "sign",
         "digit_size",
@@ -36,17 +36,17 @@ def test_get_structure_int_has_common_fields():
 
 def test_get_structure_int_type_c():
     result = get_structure(42)
-    assert result["type"] == "PyLongObject *"
+    assert result["_info_type"] == "PyLongObject *"
 
 
 def test_get_structure_int_type_py():
     result = get_structure(42)
-    assert result["type_py"] == "int"
+    assert result["_info_type_py"] == "int"
 
 
 def test_get_structure_int_repr():
     result = get_structure(42)
-    assert result["repr"] == "42"
+    assert result["_info_repr"] == "42"
 
 
 def test_get_structure_int_zero():

@@ -20,7 +20,7 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
         fields.append("lv_tag")
 
     table = utils.create_base_structure_table(
-        title=f"{structure['type']}object",
+        title=f"{structure['_info_type']}object",
         src=src,
         fields=fields,
         comments={

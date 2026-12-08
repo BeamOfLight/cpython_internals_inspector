@@ -15,10 +15,10 @@ from cpython_internals_inspector.formatters import fmt_list
 def structure_simple_list() -> dict:
     """ListStructure для списка [10, 20, 30] с allocated=4."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[10, 20, 30]",
-        "ptr": 0x7000,
+        "_info_type": "PyListObject *",
+        "_info_type_py": "list",
+        "_info_repr": "[10, 20, 30]",
+        "_info_ptr": 0x7000,
         "ob_size": 3,
         "ob_size_type": "Py_ssize_t",
         "allocated": 4,
@@ -26,9 +26,9 @@ def structure_simple_list() -> dict:
         "ob_item_ptr": 0x8000,
         "ob_item_type": "PyObject **",
         "ob_item": [
-            {"idx": 0, "ptr": 0x1000, "value": 10},
-            {"idx": 1, "ptr": 0x2000, "value": 20},
-            {"idx": 2, "ptr": 0x3000, "value": 30},
+            {"idx": 0, "_info_ptr": 0x1000, "value": 10},
+            {"idx": 1, "_info_ptr": 0x2000, "value": 20},
+            {"idx": 2, "_info_ptr": 0x3000, "value": 30},
         ],
     }
 
@@ -37,10 +37,10 @@ def structure_simple_list() -> dict:
 def structure_empty_list() -> dict:
     """ListStructure для пустого списка."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[]",
-        "ptr": 0x7000,
+        "_info_type": "PyListObject *",
+        "_info_type_py": "list",
+        "_info_repr": "[]",
+        "_info_ptr": 0x7000,
         "ob_size": 0,
         "ob_size_type": "Py_ssize_t",
         "allocated": 0,
@@ -55,10 +55,10 @@ def structure_empty_list() -> dict:
 def structure_list_with_none() -> dict:
     """ListStructure с None-значением в ob_item."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[None]",
-        "ptr": 0x7000,
+        "_info_type": "PyListObject *",
+        "_info_type_py": "list",
+        "_info_repr": "[None]",
+        "_info_ptr": 0x7000,
         "ob_size": 1,
         "ob_size_type": "Py_ssize_t",
         "allocated": 1,
@@ -66,7 +66,7 @@ def structure_list_with_none() -> dict:
         "ob_item_ptr": 0x8000,
         "ob_item_type": "PyObject **",
         "ob_item": [
-            {"idx": 0, "ptr": None, "value": None},
+            {"idx": 0, "_info_ptr": None, "value": None},
         ],
     }
 

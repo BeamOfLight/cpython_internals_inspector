@@ -15,10 +15,10 @@ from cpython_internals_inspector.formatters import fmt_set
 def structure_simple_set() -> dict:
     """SetStructure для set с двумя активными элементами."""
     return {
-        "type": "PySetObject *",
-        "type_py": "set",
-        "repr": "{'a', 'b'}",
-        "ptr": 0x6000,
+        "_info_type": "PySetObject *",
+        "_info_type_py": "set",
+        "_info_repr": "{'a', 'b'}",
+        "_info_ptr": 0x6000,
         "fill": 2,
         "fill_type": "Py_ssize_t",
         "used": 2,
@@ -61,10 +61,10 @@ def structure_simple_set() -> dict:
 def structure_frozenset() -> dict:
     """SetStructure для frozenset с вычисленным хэшем."""
     return {
-        "type": "PySetObject *",
-        "type_py": "frozenset",
-        "repr": "frozenset({'a', 'b'})",
-        "ptr": 0x6000,
+        "_info_type": "PySetObject *",
+        "_info_type_py": "frozenset",
+        "_info_repr": "frozenset({'a', 'b'})",
+        "_info_ptr": 0x6000,
         "fill": 1,
         "fill_type": "Py_ssize_t",
         "used": 1,
@@ -101,10 +101,10 @@ def structure_frozenset() -> dict:
 def structure_empty_set() -> dict:
     """SetStructure для пустого set."""
     return {
-        "ptr": 0x6000,
-        "repr": "{'a', 'b'}",
-        "type": "PySetObject *",
-        "type_py": "set",
+        "_info_ptr": 0x6000,
+        "_info_repr": "{'a', 'b'}",
+        "_info_type": "PySetObject *",
+        "_info_type_py": "set",
         "fill": 0,
         "fill_type": "Py_ssize_t",
         "used": 0,

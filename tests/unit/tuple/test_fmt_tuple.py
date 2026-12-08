@@ -10,18 +10,18 @@ from cpython_internals_inspector.formatters import fmt_tuple
 def structure_simple_tuple() -> dict:
     """TupleStructure для кортежа (10, 20, 30)."""
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "(10, 20, 30)",
-        "ptr": 0x7000,
+        "_info_type": "PyTupleObject *",
+        "_info_type_py": "tuple",
+        "_info_repr": "(10, 20, 30)",
+        "_info_ptr": 0x7000,
         "ob_size": 3,
         "ob_size_type": "Py_ssize_t",
         "ob_item_ptr": 0x8000,
         "ob_item_type": "PyObject **",
         "ob_item": [
-            {"idx": 0, "ptr": 0x1000, "value": 10},
-            {"idx": 1, "ptr": 0x2000, "value": 20},
-            {"idx": 2, "ptr": 0x3000, "value": 30},
+            {"idx": 0, "_info_ptr": 0x1000, "value": 10},
+            {"idx": 1, "_info_ptr": 0x2000, "value": 20},
+            {"idx": 2, "_info_ptr": 0x3000, "value": 30},
         ],
     }
 
@@ -29,10 +29,10 @@ def structure_simple_tuple() -> dict:
 @pytest.fixture
 def structure_empty_tuple() -> dict:
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "()",
-        "ptr": 0x7000,
+        "_info_type": "PyTupleObject *",
+        "_info_type_py": "tuple",
+        "_info_repr": "()",
+        "_info_ptr": 0x7000,
         "ob_size": 0,
         "ob_size_type": "Py_ssize_t",
         "ob_item_ptr": 0x8000,
@@ -44,16 +44,16 @@ def structure_empty_tuple() -> dict:
 @pytest.fixture
 def structure_tuple_with_none() -> dict:
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "(None,)",
-        "ptr": 0x7000,
+        "_info_type": "PyTupleObject *",
+        "_info_type_py": "tuple",
+        "_info_repr": "(None,)",
+        "_info_ptr": 0x7000,
         "ob_size": 1,
         "ob_size_type": "Py_ssize_t",
         "ob_item_ptr": 0x8000,
         "ob_item_type": "PyObject **",
         "ob_item": [
-            {"idx": 0, "ptr": None, "value": None},
+            {"idx": 0, "_info_ptr": None, "value": None},
         ],
     }
 

@@ -44,7 +44,7 @@ def _format_index_slot(val: int) -> str:
 
 def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> PrettyTable:
     table = utils.create_base_structure_table(
-        title=f"{structure['type']}object",
+        title=f"{structure['_info_type']}object",
         src=structure,
         fields=("ma_used", "ma_keys", "ma_values"),
         comments={

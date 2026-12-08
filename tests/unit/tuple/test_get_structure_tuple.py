@@ -13,10 +13,10 @@ def test_get_structure_tuple_has_required_fields():
     t = (1, 2, 3)
     result = get_structure(t)
     for field in (
-        "type",
-        "type_py",
-        "repr",
-        "ptr",
+        "_info_type",
+        "_info_type_py",
+        "_info_repr",
+        "_info_ptr",
         "ob_size",
         "ob_size_type",
         "ob_item_ptr",
@@ -29,19 +29,19 @@ def test_get_structure_tuple_has_required_fields():
 def test_get_structure_tuple_type_c():
     t = (1, 2)
     result = get_structure(t)
-    assert result["type"] == "PyTupleObject *"
+    assert result["_info_type"] == "PyTupleObject *"
 
 
 def test_get_structure_tuple_type_py():
     t = (1, 2)
     result = get_structure(t)
-    assert result["type_py"] == "tuple"
+    assert result["_info_type_py"] == "tuple"
 
 
 def test_get_structure_tuple_repr():
     t = (1, 2)
     result = get_structure(t)
-    assert result["repr"] == "(1, 2)"
+    assert result["_info_repr"] == "(1, 2)"
 
 
 def test_get_structure_tuple_ob_size():
@@ -68,7 +68,7 @@ def test_get_structure_tuple_ob_item_entries():
     result = get_structure(t)
     for i, entry in enumerate(result["ob_item"]):
         assert entry["value"] == t[i]
-        assert "ptr" in entry
+        assert "_info_ptr" in entry
 
 
 def test_get_structure_tuple_ob_item_values():

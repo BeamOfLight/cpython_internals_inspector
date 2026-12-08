@@ -89,10 +89,10 @@ def keys_unicode() -> dict:
 @pytest.fixture
 def structure_general(keys_general) -> dict:
     return {
-        "type": "PyDictObject *",
-        "type_py": "dict",
-        "ptr": 0x6000,
-        "repr": "{'a':1, 'b':2}",
+        "_info_type": "PyDictObject *",
+        "_info_type_py": "dict",
+        "_info_ptr": 0x6000,
+        "_info_repr": "{'a':1, 'b':2}",
         "ma_used": 2,
         "ma_used_type": "Py_ssize_t",
         "ma_keys_ptr": 0x5000,
@@ -453,10 +453,10 @@ def test_inspect_dict_empty(keys_general):
     keys["dk_nentries"] = 0
     keys["dk_indices"] = [-1] * 8
     structure = {
-        "ptr": 0x6000,
-        "repr": "{}",
-        "type": "PyDictObject *",
-        "type_py": "dict",
+        "_info_ptr": 0x6000,
+        "_info_repr": "{}",
+        "_info_type": "PyDictObject *",
+        "_info_type_py": "dict",
         "ma_used": 0,
         "ma_used_type": "Py_ssize_t",
         "ma_keys_ptr": 0x5000,

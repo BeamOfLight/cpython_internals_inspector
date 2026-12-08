@@ -16,7 +16,7 @@ from .. import utils
 def _get_list_object_table(structure: struct_list.ListStructure) -> PrettyTable:
     src = dict(structure)
     table = utils.create_base_structure_table(
-        title=f"{structure['type']}object",
+        title=f"{structure['_info_type']}object",
         src=src,
         fields=("ob_size", "allocated", "ob_item"),
         comments={
@@ -50,7 +50,7 @@ def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
     table = PrettyTable(
         title=f"{structure['ob_item_type']}ob_item",
         align="l",
-        field_names=("n", "ptr", "comment_value"),
+        field_names=("n", "_info_ptr", "comment_value"),
     )
 
     for idx in range(structure["allocated"]):
@@ -60,13 +60,13 @@ def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
 
         item = structure["ob_item"][idx]
         if item.get("value") is None:
-            ptr = utils._hex_format(item.get("ptr"))
+            ptr = utils._hex_format(item.get("_info_ptr"))
             table.add_row([idx, ptr, ""])
         else:
             table.add_row(
                 [
                     idx,
-                    utils._hex_format(item.get("ptr")),
+                    utils._hex_format(item.get("_info_ptr")),
                     _format_list_item_value(item),
                 ]
             )

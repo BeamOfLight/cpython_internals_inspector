@@ -18,7 +18,7 @@ def test_get_structure_has_required_fields():
     d = {"a": 1}
     result = get_structure(d)
     for field in (
-        "type",
+        "_info_type",
         "ma_used",
         "ma_used_type",
         "ma_keys_ptr",
@@ -33,7 +33,7 @@ def test_get_structure_has_required_fields():
 def test_get_structure_type_is_pydictobject():
     d = {"a": 1}
     result = get_structure(d)
-    assert result["type"] == "PyDictObject *"
+    assert result["_info_type"] == "PyDictObject *"
 
 
 def test_get_structure_ma_used():

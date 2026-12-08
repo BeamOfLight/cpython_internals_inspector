@@ -9,7 +9,7 @@ from cpython_internals_inspector.trackers.trk_int import IntTracker
 def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: {"type": "PyLongObject *", "ndigits": 0},
+        lambda obj: {"_info_type": "PyLongObject *", "ndigits": 0},
     )
 
 

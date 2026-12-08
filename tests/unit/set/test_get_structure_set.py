@@ -13,7 +13,7 @@ def test_get_structure_set_has_required_fields():
     s = {1, 2, 3}
     result = get_structure(s)
     for field in (
-        "type",
+        "_info_type",
         "fill",
         "used",
         "mask",

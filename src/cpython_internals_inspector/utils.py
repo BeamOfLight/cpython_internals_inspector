@@ -9,9 +9,9 @@ MAX_TABLE_VALUE_LEN: Final = 20
 
 def _get_greeting(structure: CommonFields) -> str:
     parts = (
-        f"type: {structure['type_py']}",
-        f"ptr: {_ptr_format(structure['ptr'])}",
-        f"repr: {structure['repr']}",
+        f"type: {structure['_info_type_py']}",
+        f"ptr: {_ptr_format(structure['_info_ptr'])}",
+        f"repr: {structure['_info_repr']}",
     )
     return "\n".join(parts)
 
@@ -55,7 +55,7 @@ def create_base_structure_table(
     comments: dict[str, str],
 ) -> PrettyTable:
     table = PrettyTable(
-        title=title, align="l", field_names=("type", "field", "value", "comment")
+        title=title, align="l", field_names=("_info_type", "field", "value", "comment")
     )
 
     for field in fields:

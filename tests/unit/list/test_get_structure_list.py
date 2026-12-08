@@ -13,10 +13,10 @@ def test_get_structure_list_has_required_fields():
     lst = [1, 2, 3]
     result = get_structure(lst)
     for field in (
-        "type",
-        "type_py",
-        "repr",
-        "ptr",
+        "_info_type",
+        "_info_type_py",
+        "_info_repr",
+        "_info_ptr",
         "ob_size",
         "ob_size_type",
         "allocated",
@@ -31,19 +31,19 @@ def test_get_structure_list_has_required_fields():
 def test_get_structure_list_type_c():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["type"] == "PyListObject *"
+    assert result["_info_type"] == "PyListObject *"
 
 
 def test_get_structure_list_type_py():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["type_py"] == "list"
+    assert result["_info_type_py"] == "list"
 
 
 def test_get_structure_list_repr():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["repr"] == "[1, 2]"
+    assert result["_info_repr"] == "[1, 2]"
 
 
 def test_get_structure_list_ob_size():
@@ -79,7 +79,7 @@ def test_get_structure_list_ob_item_entries():
     result = get_structure(lst)
     for i, entry in enumerate(result["ob_item"]):
         assert entry["value"] == lst[i]
-        assert "ptr" in entry
+        assert "_info_ptr" in entry
 
 
 def test_get_structure_list_ob_item_values():

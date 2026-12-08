@@ -60,7 +60,7 @@ def test_field_names_are_fixed():
         fields=["a"],
         comments={},
     )
-    assert list(table.field_names) == ["type", "field", "value", "comment"]
+    assert list(table.field_names) == ["_info_type", "field", "value", "comment"]
 
 
 def test_alignment_is_left():
@@ -70,7 +70,7 @@ def test_alignment_is_left():
         fields=["a"],
         comments={},
     )
-    assert table.align["type"] == "l"
+    assert table.align["_info_type"] == "l"
     assert table.align["field"] == "l"
     assert table.align["value"] == "l"
     assert table.align["comment"] == "l"

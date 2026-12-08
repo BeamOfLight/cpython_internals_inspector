@@ -16,7 +16,7 @@ build_tuple_item_dict(PyObject *item)
 
     /* ptr + value */
     if (item != NULL) {
-        if (set_ptr_field(entry, item, "ptr") < 0) {
+        if (set_ptr_field(entry, item, "_info_ptr") < 0) {
             Py_DECREF(entry);
             return NULL;
         }
@@ -27,7 +27,7 @@ build_tuple_item_dict(PyObject *item)
     } else {
         /* Для валидного кортежа item не должен быть NULL,
          * но защитная ветка не вредит. */
-        if (PyDict_SetItemString(entry, "ptr", Py_None) < 0 ||
+        if (PyDict_SetItemString(entry, "_info_ptr", Py_None) < 0 ||
             PyDict_SetItemString(entry, "value", Py_None) < 0) {
             Py_DECREF(entry);
             return NULL;
