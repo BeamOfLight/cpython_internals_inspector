@@ -7,21 +7,12 @@
 
 /* Создаёт словарь с данными из одного элемента ob_item. */
 static PyObject *
-build_tuple_item_dict(PyObject *item, Py_ssize_t idx)
+build_tuple_item_dict(PyObject *item)
 {
     PyObject *entry = PyDict_New();
     if (entry == NULL) {
         return NULL;
     }
-
-    /* idx */
-    PyObject *v = PyLong_FromSsize_t(idx);
-    if (v == NULL || PyDict_SetItemString(entry, "idx", v) < 0) {
-        Py_XDECREF(v);
-        Py_DECREF(entry);
-        return NULL;
-    }
-    Py_DECREF(v);
 
     /* ptr + value */
     if (item != NULL) {
@@ -66,7 +57,7 @@ build_tuple_items_list(PyTupleObject *tuple)
     Py_ssize_t size = PyTuple_GET_SIZE((PyObject *)tuple);
     for (Py_ssize_t i = 0; i < size; i++) {
         PyObject *item = PyTuple_GET_ITEM((PyObject *)tuple, i);
-        PyObject *entry = build_tuple_item_dict(item, i);
+        PyObject *entry = build_tuple_item_dict(item);
         if (entry == NULL) {
             Py_DECREF(result);
             return NULL;

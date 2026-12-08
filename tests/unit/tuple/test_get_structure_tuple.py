@@ -67,7 +67,6 @@ def test_get_structure_tuple_ob_item_entries():
     t = (10, 20, 30)
     result = get_structure(t)
     for i, entry in enumerate(result["ob_item"]):
-        assert entry["idx"] == i
         assert entry["value"] == t[i]
         assert "ptr" in entry
 

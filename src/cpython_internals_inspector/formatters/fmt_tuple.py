@@ -48,8 +48,7 @@ def _get_tuple_items_table(structure: struct_tuple.TupleStructure) -> PrettyTabl
         field_names=("n", "ptr", "comment_value"),
     )
 
-    for item in structure["ob_item"]:
-        idx = item["idx"]
+    for idx, item in enumerate(structure["ob_item"]):
         if item.get("value") is None:
             ptr = utils._hex_format(item.get("ptr"))
             table.add_row([idx, ptr, ""])
