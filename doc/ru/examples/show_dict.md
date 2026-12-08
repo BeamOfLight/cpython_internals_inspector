@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_dict.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_dict.md)
+[English](../../en/examples/show_dict.md) | [Русский](show_dict.md)
 
 # Примеры со словарями
 
@@ -260,5 +260,4 @@ repr: {'a': 1, 'b': 2}
 
 - [Документация](../index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

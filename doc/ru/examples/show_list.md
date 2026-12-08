@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_list.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_list.md)
+[English](../../en/examples/show_list.md) | [Русский](show_list.md)
 
 # Примеры со списком
 
@@ -51,5 +51,4 @@ repr: [1, 2, 3]
 
 - [Документация](../index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

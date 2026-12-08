@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_set.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_set.md)
+[English](show_set.md) | [Русский](../../ru/examples/show_set.md)
 
 # Set examples
 
@@ -124,5 +124,4 @@ repr: frozenset({'c', 'a', 't'})
 
 - [Index](../index.md) — documentation index.
 - [README](../../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

@@ -1,6 +1,6 @@
-[English](api.md) | [Русский](../ru/api.md)
-
 # API
+
+[English](api.md) | [Русский](../ru/api.md)
 
 ## Overview
 
@@ -222,6 +222,6 @@ Inspectable = (
 <!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
+- [Index](index.md) — documentation index.
 - [README](../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

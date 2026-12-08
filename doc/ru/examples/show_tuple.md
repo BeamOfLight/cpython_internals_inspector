@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_tuple.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_tuple.md)
+[English](../../en/examples/show_tuple.md) | [Русский](show_tuple.md)
 
 # Примеры с кортежами
 
@@ -49,5 +49,4 @@ repr: (1, 2, 3)
 
 - [Документация](../index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

@@ -1,6 +1,6 @@
-[English](../en/supported_types.md) | [Русский](supported_types.md)
-
 # Поддерживаемые типы
+
+[English](../en/supported_types.md) | [Русский](supported_types.md)
 
 ## Матрица
 
@@ -102,6 +102,6 @@
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
+- [Документация](index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

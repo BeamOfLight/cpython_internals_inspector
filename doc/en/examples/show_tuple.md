@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_tuple.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_tuple.md)
+[English](show_tuple.md) | [Русский](../../ru/examples/show_tuple.md)
 
 # Tuple examples
 
@@ -49,5 +49,4 @@ repr: (1, 2, 3)
 
 - [Index](../index.md) — documentation index.
 - [README](../../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

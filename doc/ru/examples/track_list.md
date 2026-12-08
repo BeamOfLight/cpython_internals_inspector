@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/track_list.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/track_list.md)
+[English](../../en/examples/track_list.md) | [Русский](track_list.md)
 
 # Примеры с трекером для списков - ListTracker
 
@@ -124,5 +124,4 @@ Iterable item removed:
 
 - [Документация](../index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

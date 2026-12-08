@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_set.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_set.md)
+[English](../../en/examples/show_set.md) | [Русский](show_set.md)
 
 # Примеры с множествами
 
@@ -124,5 +124,4 @@ repr: frozenset({'c', 'a', 't'})
 
 - [Index](../index.md) — documentation index.
 - [README](../../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

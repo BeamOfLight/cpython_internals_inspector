@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/show_dict.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/show_dict.md)
+[English](show_dict.md) | [Русский](../../ru/examples/show_dict.md)
 
 # Dictionary examples
 
@@ -260,5 +260,4 @@ repr: {'a': 1, 'b': 2}
 
 - [Index](../index.md) — documentation index.
 - [README](../../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

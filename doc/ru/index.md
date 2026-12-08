@@ -1,10 +1,6 @@
-
-### 📄 `doc/ru/index.md`
-
-```markdown
-[English](../en/index.md) | [Русский](index.md)
-
 # cpython_internals_inspector — документация
+
+[English](../en/index.md) | [Русский](index.md)
 
 Инструмент для просмотра внутреннего устройства объектов CPython:
 словарей, множеств и (в будущем) списков, кортежей и целых чисел.
@@ -12,8 +8,10 @@
 ## Содержание
 
 - [API](api.md) — публичные функции и трекеры.
-- [Поддерживаемые типы](supported_types.md) — матрица типов и поддержка версий.
 - [Локальная сборка wheel-файлов](building_wheels.md).
+- [Поддерживаемые типы](supported_types.md) — матрица типов и поддержка версий.
+- [Разработка](development.md) — подготовка окружения.
+
 
 ## Быстрый старт
 
@@ -26,4 +24,8 @@ cii.show(d)
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
+## См. также
+
+- [Документация](index.md)
+- [README](../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->

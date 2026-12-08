@@ -1,6 +1,6 @@
 # Building wheels locally
 
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/building_wheels.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md)
+[English](building_wheels.md) | [Русский](../ru/building_wheels.md)
 
 To build a wheel for a specific Python version locally, use `cibuildwheel`.
 This is the same tool used in CI, so the result matches what gets published.
@@ -45,6 +45,6 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
 <!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
+- [Index](index.md) — documentation index.
 - [README](../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

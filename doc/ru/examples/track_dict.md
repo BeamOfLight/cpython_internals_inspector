@@ -1,4 +1,4 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/track_dict.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/track_dict.md)
+[English](../../en/examples/track_dict.md) | [Русский](track_dict.md)
 
 # Примеры с трекером для словарей - DictTracker
 
@@ -207,5 +207,4 @@ Iterable item removed:
 
 - [Документация](../index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

@@ -106,18 +106,7 @@ repr: {'c', 't', 'a'}
 
 ## Документация
 
-- [API](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/api.md)
-- [Поддерживаемые типы](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/supported_types.md)
-- [Больше примеров](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/index.md)
-- [Локальная сборка wheel-файлов](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md).
-
-## Разработка
-
-```bash
-uv sync --group dev
-pre-commit install
-pytest
-```
+[Документация](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/index.md)
 
 ## Лицензия
 

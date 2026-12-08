@@ -1,6 +1,6 @@
 # Локальная сборка
 
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/building_wheels.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/building_wheels.md)
+[English](../en/building_wheels.md) | [Русский](building_wheels.md)
 
 Для локальной сборки wheel-пакета под конкретную версию Python используйте `cibuildwheel`. Это тот же инструмент, что применяется в CI, поэтому результат будет соответствовать тому, что в итоге публикуется.
 
@@ -40,6 +40,6 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
+- [Документация](index.md)
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->
