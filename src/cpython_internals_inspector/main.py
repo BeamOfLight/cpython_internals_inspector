@@ -30,7 +30,7 @@ def show(obj: Inspectable, /) -> None:
     print(inspect(obj))
 
 
-def compare(obj1, obj2) -> None:
+def compare(obj1: Inspectable, obj2: Inspectable, /) -> None:
     """Сравнить внутренние структуры двух объектов и отобразить diff.
 
     Оба объекта должны быть одного типа. Если типы разные, DeepDiff

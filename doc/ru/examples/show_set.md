@@ -18,8 +18,8 @@ cii.show(set("cat"))
 <!-- docsub: include templates/generated/examples_show_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x7c43eb770c80
-repr: {'a', 'c', 't'}
+ptr: 0x726980c11b60
+repr: {'c', 'a', 't'}
 
 +-------------------------------------------------------------------------------------------------------------+
 |                                             PySetObject *object                                             |
@@ -33,10 +33,10 @@ repr: {'a', 'c', 't'}
 | Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                    | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x7c43eb770cc0     | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x726980c11ba0     | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                    | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x7c43eb770cc0     | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x726980c11ba0     | The table points to a fixed-size smalltable for small tables |
 |            |            |                    | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                    | The table pointer is never NULL which saves us from repeated |
 |            |            |                    | runtime null-tests.                                          |
@@ -47,12 +47,12 @@ repr: {'a', 'c', 't'}
 +---+--------------------+----------+-------------+
 | n | hash               | key_ptr  | comment_key |
 +---+--------------------+----------+-------------+
-| 0 | 0x0                | NULL     |             |
-| 1 | 0x650034703a503201 | 0xae82f0 | a           |
-| 2 | 0xbd0ece668301af22 | 0xae8350 | c           |
+| 0 | 0x73cd875e3d76ba10 | 0xae8350 | c           |
+| 1 | 0x728f32f616784f69 | 0xae82f0 | a           |
+| 2 | 0x0                | NULL     |             |
 | 3 | 0x0                | NULL     |             |
 | 4 | 0x0                | NULL     |             |
-| 5 | 0xce39aba7f14bf885 | 0xae8680 | t           |
+| 5 | 0x1ab2fd6c0f1680f5 | 0xae8680 | t           |
 | 6 | 0x0                | NULL     |             |
 | 7 | 0x0                | NULL     |             |
 +---+--------------------+----------+-------------+
@@ -76,8 +76,8 @@ cii.show(frozenset("cat"))
 <!-- docsub: include templates/generated/examples_show_frozenset/0_out_py314.tmpl -->
 ```
 type: frozenset
-ptr: 0x7f473e074c80
-repr: frozenset({'c', 'a', 't'})
+ptr: 0x7eb36310db60
+repr: frozenset({'a', 't', 'c'})
 
 +-------------------------------------------------------------------------------------------------------------+
 |                                             PySetObject *object                                             |
@@ -91,10 +91,10 @@ repr: frozenset({'c', 'a', 't'})
 | Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                    | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x7f473e074cc0     | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x7eb36310dba0     | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                    | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x7f473e074cc0     | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x7eb36310dba0     | The table points to a fixed-size smalltable for small tables |
 |            |            |                    | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                    | The table pointer is never NULL which saves us from repeated |
 |            |            |                    | runtime null-tests.                                          |
@@ -105,14 +105,14 @@ repr: frozenset({'c', 'a', 't'})
 +---+--------------------+----------+-------------+
 | n | hash               | key_ptr  | comment_key |
 +---+--------------------+----------+-------------+
-| 0 | 0x37bed1700cb3c780 | 0xae8350 | c           |
+| 0 | 0x0                | NULL     |             |
 | 1 | 0x0                | NULL     |             |
 | 2 | 0x0                | NULL     |             |
-| 3 | 0x0                | NULL     |             |
+| 3 | 0x4c20b2c9ffe6ab53 | 0xae82f0 | a           |
 | 4 | 0x0                | NULL     |             |
-| 5 | 0x2770a692e0cf6a9d | 0xae82f0 | a           |
+| 5 | 0x478e0cd605ed2aed | 0xae8680 | t           |
 | 6 | 0x0                | NULL     |             |
-| 7 | 0xf646f91cac19a77  | 0xae8680 | t           |
+| 7 | 0x410d890090c8092f | 0xae8350 | c           |
 +---+--------------------+----------+-------------+
 
 ```

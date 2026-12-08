@@ -41,7 +41,7 @@ l.show()
 <!-- docsub: include templates/generated/examples_track_list/1_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x70071ea99f80
+ptr: 0x7a123c39a000
 repr: [1, 2, 3, 4]
 
 +----------------------------------------------------------------------------------------------------------+
@@ -52,7 +52,7 @@ repr: [1, 2, 3, 4]
 | Py_ssize_t  | ob_size   | 4              | Number of items in the list (len of the list).                |
 | Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[]. ob_size <= allocated. |
 |             |           |                | Resize is triggered when ob_size == allocated.                |
-| PyObject ** | ob_item   | 0x70071e510cf0 | Array of PyObject * pointers with allocated slots.            |
+| PyObject ** | ob_item   | 0x7a123b5613f0 | Array of PyObject * pointers with allocated slots.            |
 |             |           |                | Only the first ob_size slots are in use; the rest are NULL.   |
 +-------------+-----------+----------------+---------------------------------------------------------------+
 
@@ -109,7 +109,7 @@ Values changed:
   ob_size                                           3 => 0
   allocated                                         4 => 0
   repr                                      [1, 2, 3] => []
-  ob_item_ptr                          0x70071e510cf0 => NULL
+  ob_item_ptr                          0x7a123b5613f0 => NULL
 Iterable item removed:
   ob_item[0]                     {'ptr': 11370096, 'value': 1}
   ob_item[1]                     {'ptr': 11370128, 'value': 2}

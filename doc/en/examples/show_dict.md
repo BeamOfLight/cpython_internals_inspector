@@ -18,7 +18,7 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7b490b59ed00
+ptr: 0x7b4b16e9ac80
 repr: {1: 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -27,7 +27,7 @@ repr: {1: 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7b490a2f1610 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7b4b15c5d610 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -43,7 +43,7 @@ repr: {1: 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7b490a2f1630 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7b4b15c5d630 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
@@ -90,7 +90,7 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x797118e229c0
+ptr: 0x759649826a00
 repr: {'a': 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -99,7 +99,7 @@ repr: {'a': 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x797118e4ad30 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7596486ed230 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -115,7 +115,7 @@ repr: {'a': 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x797118e4ad50 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7596486ed250 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
@@ -127,10 +127,10 @@ repr: {'a': 1}
 +-------+-------------+
 | 0     | EMPTY       |
 | 1     | EMPTY       |
-| 2     | 0           |
+| 2     | EMPTY       |
 | 3     | EMPTY       |
 | 4     | EMPTY       |
-| 5     | EMPTY       |
+| 5     | 0           |
 | 6     | EMPTY       |
 | 7     | EMPTY       |
 +-------+-------------+
@@ -140,7 +140,7 @@ repr: {'a': 1}
 +---+----------+----------+-------------+---------------+--------------------+
 | n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
 +---+----------+----------+-------------+---------------+--------------------+
-| 0 | 0xae82f0 | 0xad7e70 |      a      |       1       | 0xc8e41c36f61fcb7a |
+| 0 | 0xae82f0 | 0xad7e70 |      a      |       1       | 0x21467700a6c7559d |
 +---+----------+----------+-------------+---------------+--------------------+
 
 ```
@@ -168,7 +168,7 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7ce19549ac80
+ptr: 0x78545479ec40
 repr: {'a': 1, 'b': 2}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -177,8 +177,8 @@ repr: {'a': 1, 'b': 2}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 2              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x3ada5720     | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | 0x7ce1943de7c0 | Per-instance values for split dicts, NULL for combined. |
+| PyDictKeysObject * | ma_keys   | 0x3c9bd5d0     | Shared keys/indices/entries table.                      |
+| PyDictValues *     | ma_values | 0x785454640300 | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
 +---------------------------------------------------------------------------------------------------------------------+
@@ -193,7 +193,7 @@ repr: {'a': 1, 'b': 2}
 | uint32_t   | dk_version          | 0          | Version number. Reset to 0 by any modification to keys.             |
 | Py_ssize_t | dk_usable           | 27         | Number of usable entries in dk_entries.                             |
 | Py_ssize_t | dk_nentries         | 2          | Number of used entries in dk_entries.                               |
-| char[]     | dk_indices          | 0x3ada5740 | Actual hash table of dk_size entries. It holds indices              |
+| char[]     | dk_indices          | 0x3c9bd5f0 | Actual hash table of dk_size entries. It holds indices              |
 |            |                     |            | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                  |
 |            |                     |            | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows     |
 +------------+---------------------+------------+---------------------------------------------------------------------+
@@ -208,16 +208,16 @@ repr: {'a': 1, 'b': 2}
 | 2   | EMPTY  | 18  | EMPTY  | 34  | EMPTY  | 50  | EMPTY  |
 | 3   | EMPTY  | 19  | EMPTY  | 35  | EMPTY  | 51  | EMPTY  |
 | 4   | EMPTY  | 20  | EMPTY  | 36  | EMPTY  | 52  | EMPTY  |
-| 5   | EMPTY  | 21  | EMPTY  | 37  | 0      | 53  | EMPTY  |
-| 6   | EMPTY  | 22  | EMPTY  | 38  | EMPTY  | 54  | EMPTY  |
+| 5   | EMPTY  | 21  | EMPTY  | 37  | EMPTY  | 53  | EMPTY  |
+| 6   | EMPTY  | 22  | 0      | 38  | EMPTY  | 54  | EMPTY  |
 | 7   | EMPTY  | 23  | EMPTY  | 39  | EMPTY  | 55  | EMPTY  |
 | 8   | EMPTY  | 24  | EMPTY  | 40  | EMPTY  | 56  | EMPTY  |
 | 9   | EMPTY  | 25  | EMPTY  | 41  | EMPTY  | 57  | EMPTY  |
-| 10  | EMPTY  | 26  | EMPTY  | 42  | EMPTY  | 58  | EMPTY  |
+| 10  | EMPTY  | 26  | 1      | 42  | EMPTY  | 58  | EMPTY  |
 | 11  | EMPTY  | 27  | EMPTY  | 43  | EMPTY  | 59  | EMPTY  |
 | 12  | EMPTY  | 28  | EMPTY  | 44  | EMPTY  | 60  | EMPTY  |
 | 13  | EMPTY  | 29  | EMPTY  | 45  | EMPTY  | 61  | EMPTY  |
-| 14  | EMPTY  | 30  | EMPTY  | 46  | 1      | 62  | EMPTY  |
+| 14  | EMPTY  | 30  | EMPTY  | 46  | EMPTY  | 62  | EMPTY  |
 | 15  | EMPTY  | 31  | EMPTY  | 47  | EMPTY  | 63  | EMPTY  |
 +-----+--------+-----+--------+-----+--------+-----+--------+
 
@@ -226,8 +226,8 @@ repr: {'a': 1, 'b': 2}
 +---+----------+----------+-------------+---------------+--------------------+
 | n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
 +---+----------+----------+-------------+---------------+--------------------+
-| 0 | 0xae82f0 |   NULL   |      a      |               | 0x2ff53c986f40e25  |
-| 1 | 0xae8320 |   NULL   |      b      |               | 0x8e668885e79d25ee |
+| 0 | 0xae82f0 |   NULL   |      a      |               | 0xbc5cd5782169b616 |
+| 1 | 0xae8320 |   NULL   |      b      |               | 0x19a9bd9e056e725a |
 +---+----------+----------+-------------+---------------+--------------------+
 
 +-------------------------------------------------------------------------------------------------+
@@ -239,7 +239,7 @@ repr: {'a': 1, 'b': 2}
 | uint8_t    | size     | 2              | Number of values actually in use (<= capacity).        |
 | uint8_t    | embedded | 1              | 1 if values[] is inline in this block, 0 if separate.  |
 | uint8_t    | valid    | 1              | 1 if the values array is in a consistent state.        |
-| PyObject * | values   | 0x7ce1943de7c8 | Flexible array of value pointers (values[0..size-1]).  |
+| PyObject * | values   | 0x785454640308 | Flexible array of value pointers (values[0..size-1]).  |
 +------------+----------+----------------+--------------------------------------------------------+
 
 +------------------------------+

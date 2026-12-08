@@ -4,11 +4,17 @@
 
 ## Быстрый старт
 
+### Функция show
+
 - [dict](show_dict.md)
 - [int](show_int.md)
 - [list](show_list.md)
 - [set/frozenset](show_set.md)
 - [tuple](show_tuple.md)
+
+### Функция compare
+
+- [compare](compare.md)
 
 ## Трекеры
 

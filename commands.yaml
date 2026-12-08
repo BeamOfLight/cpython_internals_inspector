@@ -7,6 +7,11 @@ groups:
     python_versions: ["3.14"]
     steps:
       - - "cii.show(set(\"cat\"))"
+  examples_compare:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.compare(1, 100)"
+      - - "cii.compare((1,2),(1,2,3))"
   examples_show_dict_unicode:
     python_versions: ["3.14"]
     steps:

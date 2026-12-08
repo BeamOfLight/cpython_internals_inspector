@@ -16,7 +16,7 @@ cii.show([1,2,3])
 <!-- docsub: include templates/generated/examples_show_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7c2000499f80
+ptr: 0x734442d9df80
 repr: [1, 2, 3]
 
 +----------------------------------------------------------------------------------------------------------+
@@ -27,7 +27,7 @@ repr: [1, 2, 3]
 | Py_ssize_t  | ob_size   | 3              | Number of items in the list (len of the list).                |
 | Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[]. ob_size <= allocated. |
 |             |           |                | Resize is triggered when ob_size == allocated.                |
-| PyObject ** | ob_item   | 0x7c1ffff6ccd0 | Array of PyObject * pointers with allocated slots.            |
+| PyObject ** | ob_item   | 0x734441e393d0 | Array of PyObject * pointers with allocated slots.            |
 |             |           |                | Only the first ob_size slots are in use; the rest are NULL.   |
 +-------------+-----------+----------------+---------------------------------------------------------------+
 

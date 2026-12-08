@@ -21,13 +21,13 @@ Output:
 Values changed:
   fill                                              3 => 4
   used                                              3 => 4
-  table[3].hash                                   0x0 => 0x7c6fdf17648be675
-  smalltable[3].hash                              0x0 => 0x7c6fdf17648be675
-  repr                                {'a', 'b', 'c'} => {'d', 'a', 'b', 'c'}
-  table[3].key_ptr                               NULL => 0xae8380
-  table[3].key                                   NULL => d
-  smalltable[3].key_ptr                          NULL => 0xae8380
-  smalltable[3].key                              NULL => d
+  table[6].hash                                   0x0 => 0xd947b3f164736a47
+  smalltable[6].hash                              0x0 => 0xd947b3f164736a47
+  repr                                {'c', 'b', 'a'} => {'c', 'b', 'd', 'a'}
+  table[6].key_ptr                               NULL => 0xae8380
+  table[6].key                                   NULL => d
+  smalltable[6].key_ptr                          NULL => 0xae8380
+  smalltable[6].key                              NULL => d
 
 ```
 <!-- docsub: end #code -->
@@ -46,8 +46,8 @@ Output:
 <!-- docsub: include templates/generated/examples_track_set/1_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x72ea6eb70c80
-repr: {'d', 'a', 'b', 'c'}
+ptr: 0x72c498011b60
+repr: {'c', 'b', 'd', 'a'}
 
 +-------------------------------------------------------------------------------------------------------------+
 |                                             PySetObject *object                                             |
@@ -61,10 +61,10 @@ repr: {'d', 'a', 'b', 'c'}
 | Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                    | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x72ea6eb70cc0     | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x72c498011ba0     | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                    | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x72ea6eb70cc0     | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x72c498011ba0     | The table points to a fixed-size smalltable for small tables |
 |            |            |                    | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                    | The table pointer is never NULL which saves us from repeated |
 |            |            |                    | runtime null-tests.                                          |
@@ -76,13 +76,13 @@ repr: {'d', 'a', 'b', 'c'}
 | n | hash               | key_ptr  | comment_key |
 +---+--------------------+----------+-------------+
 | 0 | 0x0                | NULL     |             |
-| 1 | 0x0                | NULL     |             |
-| 2 | 0x0                | NULL     |             |
-| 3 | 0x7c6fdf17648be675 | 0xae8380 | d           |
-| 4 | 0x27c1bcb55dff92c4 | 0xae82f0 | a           |
-| 5 | 0x18fd0786fcdfedcd | 0xae8320 | b           |
-| 6 | 0x789c336dc8eaad1e | 0xae8350 | c           |
-| 7 | 0x0                | NULL     |             |
+| 1 | 0xa765c209fca8ba31 | 0xae8350 | c           |
+| 2 | 0x21ad9169e973c4d7 | 0xae8320 | b           |
+| 3 | 0x0                | NULL     |             |
+| 4 | 0x0                | NULL     |             |
+| 5 | 0x0                | NULL     |             |
+| 6 | 0xd947b3f164736a47 | 0xae8380 | d           |
+| 7 | 0x1f7a9f0d703f495f | 0xae82f0 | a           |
 +---+--------------------+----------+-------------+
 
 ```
@@ -103,14 +103,14 @@ Output:
 ```
 Values changed:
   used                                              4 => 3
-  finger                                            0 => 4
-  table[3].hash                    0x7c6fdf17648be675 => 0xffffffffffffffff
-  smalltable[3].hash               0x7c6fdf17648be675 => 0xffffffffffffffff
-  repr                           {'d', 'a', 'b', 'c'} => {'a', 'b', 'c'}
-  table[3].key_ptr                           0xae8380 => NULL
-  table[3].key                                      d => NULL
-  smalltable[3].key_ptr                      0xae8380 => NULL
-  smalltable[3].key                                 d => NULL
+  finger                                            0 => 2
+  table[1].hash                    0xa765c209fca8ba31 => 0xffffffffffffffff
+  smalltable[1].hash               0xa765c209fca8ba31 => 0xffffffffffffffff
+  repr                           {'c', 'b', 'd', 'a'} => {'b', 'd', 'a'}
+  table[1].key_ptr                           0xae8350 => NULL
+  table[1].key                                      c => NULL
+  smalltable[1].key_ptr                      0xae8350 => NULL
+  smalltable[1].key                                 c => NULL
 
 ```
 <!-- docsub: end #code -->
@@ -131,27 +131,27 @@ Output:
 Values changed:
   fill                                              4 => 0
   used                                              3 => 0
-  table[3].hash                    0xffffffffffffffff => 0x0
-  table[4].hash                    0x27c1bcb55dff92c4 => 0x0
-  table[5].hash                    0x18fd0786fcdfedcd => 0x0
-  table[6].hash                    0x789c336dc8eaad1e => 0x0
-  smalltable[3].hash               0xffffffffffffffff => 0x0
-  smalltable[4].hash               0x27c1bcb55dff92c4 => 0x0
-  smalltable[5].hash               0x18fd0786fcdfedcd => 0x0
-  smalltable[6].hash               0x789c336dc8eaad1e => 0x0
-  repr                                {'a', 'b', 'c'} => set()
-  table[4].key_ptr                           0xae82f0 => NULL
-  table[4].key                                      a => NULL
-  table[5].key_ptr                           0xae8320 => NULL
-  table[5].key                                      b => NULL
-  table[6].key_ptr                           0xae8350 => NULL
-  table[6].key                                      c => NULL
-  smalltable[4].key_ptr                      0xae82f0 => NULL
-  smalltable[4].key                                 a => NULL
-  smalltable[5].key_ptr                      0xae8320 => NULL
-  smalltable[5].key                                 b => NULL
-  smalltable[6].key_ptr                      0xae8350 => NULL
-  smalltable[6].key                                 c => NULL
+  table[1].hash                    0xffffffffffffffff => 0x0
+  table[2].hash                    0x21ad9169e973c4d7 => 0x0
+  table[6].hash                    0xd947b3f164736a47 => 0x0
+  table[7].hash                    0x1f7a9f0d703f495f => 0x0
+  smalltable[1].hash               0xffffffffffffffff => 0x0
+  smalltable[2].hash               0x21ad9169e973c4d7 => 0x0
+  smalltable[6].hash               0xd947b3f164736a47 => 0x0
+  smalltable[7].hash               0x1f7a9f0d703f495f => 0x0
+  repr                                {'b', 'd', 'a'} => set()
+  table[2].key_ptr                           0xae8320 => NULL
+  table[2].key                                      b => NULL
+  table[6].key_ptr                           0xae8380 => NULL
+  table[6].key                                      d => NULL
+  table[7].key_ptr                           0xae82f0 => NULL
+  table[7].key                                      a => NULL
+  smalltable[2].key_ptr                      0xae8320 => NULL
+  smalltable[2].key                                 b => NULL
+  smalltable[6].key_ptr                      0xae8380 => NULL
+  smalltable[6].key                                 d => NULL
+  smalltable[7].key_ptr                      0xae82f0 => NULL
+  smalltable[7].key                                 a => NULL
 
 ```
 <!-- docsub: end #code -->

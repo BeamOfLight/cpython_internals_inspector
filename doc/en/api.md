@@ -4,21 +4,24 @@
 
 ## Overview
 
-The package exposes three public functions and three tracker classes:
+The package exposes four public functions and three tracker classes:
 
 | Name | Kind | Description |
 |------|------|-------------|
 | `inspect(obj)` | function | Returns a human-readable report as a string. |
 | `show(obj)` | function | Prints the report to stdout. |
+| `compare(obj1, obj2)` | function | Prints the diff between two objects of the same type. |
 | `get_structure(obj)` | function | Returns the raw structure as a dict. |
 | `DictTracker` | class | Tracks changes to a `dict`. |
 | `ListTracker` | class | Tracks changes to a `list`. |
 | `SetTracker` | class | Tracks changes to a `set`. |
 
-> **`inspect` vs `show`:** `inspect(obj)` **returns** a string and does not
-> print anything. `show(obj)` **prints** the report to stdout and returns
-> `None`. Use `inspect` when you need the text programmatically, and `show`
-> for quick interactive inspection.
+> **`inspect` vs `show` vs `compare`:** `inspect(obj)` **returns** a string
+> and does not print anything. `show(obj)` **prints** the report to stdout
+> and returns `None`. `compare(obj1, obj2)` **prints** the diff between two
+> objects of the same type and returns `None`. Use `inspect` when you need
+> the text programmatically, `show` for quick interactive inspection, and
+> `compare` to see what changed between two states.
 
 ## `inspect(obj) -> str`
 
@@ -39,6 +42,26 @@ Print the report to stdout. Equivalent to `print(inspect(obj))`.
 ```python
 cii.show({"a": 1, "b": 2})
 ```
+
+## `compare(obj1, obj2) -> None`
+
+Print the diff between the internal structures of two objects of the same
+type. Both objects must have the same Python type; otherwise `TypeError`
+is raised.
+
+```python
+cii.compare({"a": 1}, {"a": 1, "b": 2})
+```
+
+The output uses the same formatting as the diff printed by trackers
+(`DictTracker`, `ListTracker`, `SetTracker`): sections like
+`Values changed:`, `Iterable item added:`, `Dictionary item added:`,
+`Iterable item removed:`. If the objects are identical, nothing is printed
+(the diff is empty).
+
+Raises `TypeError` if:
+- the two objects have different Python types;
+- either object type is not supported (see [Supported types](supported_types.md)).
 
 ## `get_structure(obj) -> dict`
 
@@ -216,7 +239,8 @@ Inspectable = (
 )
 ```
 
-`inspect`, `show`, and `get_structure` accept any object of this type.
+`inspect`, `show`, `compare`, and `get_structure` accept objects of this
+type.
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also.tmpl -->
