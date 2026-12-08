@@ -13,7 +13,7 @@ from .. import utils
 
 def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
     src = dict(structure)
-    fields = ["ndigits", "ob_digit"]
+    fields = ["ob_digit"]
     if "ob_size" in structure:
         fields.append("ob_size")
     if "lv_tag" in structure:
@@ -30,11 +30,11 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
                     "The least significant digit is ob_digit[0].",
                     "",
                     "Size of one digit in bytes (sizeof(digit))."
-                    f"digit_size: {structure['digit_size']}",
+                    f"digit_size: {structure['_info_digit_size']}",
                     "",
                     "Number of bits per digit (PyLong_SHIFT). ",
                     "30 on most platforms, 15 on some.",
-                    f"bits_per_digit: {structure['bits_per_digit']}",
+                    f"bits_per_digit: {structure['_info_bits_per_digit']}",
                 ]
             ),
             "ob_size": "\n".join(
@@ -43,10 +43,10 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
                     "Internal layout of PyLongObject: 'legacy (ob_size + ob_digit)'",
                     "",
                     "Sign: 0 — positive, 1 — zero, 2 — negative.",
-                    f"sign: {structure.get('sign')}",
+                    f"sign: {structure.get('_info_sign')}",
                     "",
                     "Number of digits in ob_digit[].",
-                    f"ndigits: {structure.get('ndigits')}",
+                    f"ndigits: {structure.get('_info_ndigits')}",
                 ]
             ),
             "lv_tag": "\n".join(
@@ -58,10 +58,10 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
                     "",
                     "Sign bits extracted from lv_tag (lv_tag & 3).",
                     "0 — positive, 1 — zero, 2 — negative.",
-                    f"lv_tag_sign_bits: {structure.get('lv_tag_sign_bits')}",
+                    f"lv_tag_sign_bits: {structure.get('_info_lv_tag_sign_bits')}",
                     "",
                     "Digit count extracted from lv_tag (lv_tag >> 3).",
-                    f"lv_tag_digit_count: {structure.get('lv_tag_digit_count')}",
+                    f"lv_tag_digit_count: {structure.get('_info_lv_tag_digit_count')}",
                 ]
             ),
         },
@@ -71,13 +71,13 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
 
 def _get_int_digits_table(structure: struct_int.IntStructure) -> PrettyTable:
     table = PrettyTable(
-        title=f"{structure['ob_digit_type']}ob_digit",
+        title=f"{structure['_info_type_ob_digit']}ob_digit",
         align="l",
         field_names=("n", "digit"),
     )
 
-    for item in structure["ob_digit"]:
-        table.add_row([item["idx"], item["digit"]])
+    for idx, digit in enumerate(structure["ob_digit"]):
+        table.add_row([idx, digit])
 
     return table
 

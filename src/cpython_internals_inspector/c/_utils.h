@@ -32,7 +32,7 @@ int set_ptr_field(PyObject *parent, void *ptr, const char *name);
         SET_FIELD_IN((parent), (expr), field, conv);                         \
         PyObject *_t = PyUnicode_FromString(type_str);                       \
         if (_t == NULL ||                                                    \
-            PyDict_SetItemString((parent), #field "_type", _t) < 0) {        \
+            PyDict_SetItemString((parent), "_info_type_" #field, _t) < 0) {  \
             Py_XDECREF(_t);                                                  \
             goto error;                                                      \
         }                                                                    \

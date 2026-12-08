@@ -55,19 +55,21 @@ def create_base_structure_table(
     comments: dict[str, str],
 ) -> PrettyTable:
     table = PrettyTable(
-        title=title, align="l", field_names=("_info_type", "field", "value", "comment")
+        title=title, align="l", field_names=("type", "field", "value", "comment")
     )
 
     for field in fields:
-        if f"{field}_type" not in src:
+        if f"_info_type_{field}" not in src:
             continue
 
-        if f"{field}_ptr" in src:
-            value = _ptr_format(src[f"{field}_ptr"])
+        if f"_info_ptr_{field}" in src:
+            value = _ptr_format(src[f"_info_ptr_{field}"])
         elif field in src:
             value = str(src[field])
         else:
             continue
 
-        table.add_row([src[f"{field}_type"], field, value, comments.get(field, "")])
+        table.add_row(
+            [src[f"_info_type_{field}"], field, value, comments.get(field, "")]
+        )
     return table
