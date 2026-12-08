@@ -5,6 +5,7 @@ from .formatters.fmt_list import inspect_list
 from .formatters.fmt_set import inspect_set
 from .formatters.fmt_tuple import inspect_tuple
 from .formatters.fmt_int import inspect_int
+from .trackers.diff import compare_states
 
 Inspectable = (
     dict[Any, Any] | frozenset[Any] | list[Any] | set[Any] | tuple[Any, ...] | int
@@ -27,3 +28,18 @@ def inspect(obj):
 
 def show(obj: Inspectable, /) -> None:
     print(inspect(obj))
+
+
+def compare(obj1, obj2) -> None:
+    """Сравнить внутренние структуры двух объектов и отобразить diff.
+
+    Оба объекта должны быть одного типа. Если типы разные, DeepDiff
+    покажет разницу в type/type_py, но это обычно не то, что нужно,
+    поэтому проверяем явно.
+    """
+    if type(obj1) is not type(obj2):
+        raise TypeError(
+            f"compare() expects objects of the same type: "
+            f"{type(obj1).__name__} vs {type(obj2).__name__}"
+        )
+    print(compare_states(get_structure(obj1), get_structure(obj2))[0])

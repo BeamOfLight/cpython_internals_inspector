@@ -1,4 +1,7 @@
-from cpython_internals_inspector import inspect, show
+"""Интеграционные тесты (set)."""
+
+import pytest
+from cpython_internals_inspector import inspect, show, compare
 
 
 def test_integration_set_lifecycle():
@@ -57,3 +60,29 @@ def test_integration_frozenset_hash_cached():
 
 def test_show_with_set():
     show(set())
+
+
+def test_compare_empty_sets():
+    compare(set(), set())
+
+
+def test_compare_with_set():
+    compare(set("a"), set("abc"))
+
+
+def test_compare_incorrect_input_with_set():
+    with pytest.raises(TypeError):
+        compare(set([1]), [1])
+
+
+def test_compare_empty_frozensets():
+    compare(frozenset(), frozenset())
+
+
+def test_compare_with_frozenset():
+    compare(frozenset("a"), frozenset("abc"))
+
+
+def test_compare_incorrect_input_with_frozenset():
+    with pytest.raises(TypeError):
+        compare(set("a"), frozenset("abc"))
