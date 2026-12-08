@@ -21,7 +21,10 @@ d = {"a": 1, "b": 2}
 cii.show(d)
 ```
 
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
-[README](../../README.md) — project overview.
-[GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+- [README](../../README.md) — project overview.
+- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: end -->

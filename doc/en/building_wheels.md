@@ -41,7 +41,10 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
   CPython version it was built against. A wheel built for `cp313`
   will not load in `cp314` and vice versa.
 
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
-[README](../../README.md) — project overview.
-[GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+- [README](../../README.md) — project overview.
+- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: end -->

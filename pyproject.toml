@@ -33,6 +33,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "cibuildwheel",
+    "docsub",
 ]
 
 [project.urls]

@@ -36,7 +36,10 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
 - Селектор `CIBW_BUILD` переопределяет любые настройки `build` в файле `pyproject.toml`, поэтому собирается только запрошенная версия.
 - Поскольку проект использует внутренние заголовочные файлы CPython (`Include/internal/pycore_dict.h`), собранный пакет (wheel) оказывается привязанным к конкретной версии CPython, для которой он был создан. Пакет, собранный для `cp313`, не будет работать в `cp314`, и наоборот.
 
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
-[README](../../README.ru.md) — обзор проекта.
-[Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
+- [README](../../README.ru.md) — обзор проекта.
+- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: end -->

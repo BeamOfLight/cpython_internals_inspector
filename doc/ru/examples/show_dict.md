@@ -2,77 +2,24 @@
 
 # Примеры со словарями
 
-## Unicode-режим
-```python
-import cpython_internals_inspector as cii
-
-cii.show(dict(a=1))
-```
-
-Вывод:
-```
-cpython_internals_inspector(dict): {'a': 1}
-
-+-----------------------------------------------------------------------------------------------------------+
-|                                            PyDictObject *object                                           |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| type               | field     | value          | comment                                                 |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7bca9f5470b0 | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-
-+------------------------------------------------------------------------------------------------------------------------+
-|                                               PyDictKeysObject *ma_keys                                                |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| type       | field               | value          | comment                                                            |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
-| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
-| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
-| uint8_t    | dk_kind             | 1              | Kind of keys: UNICODE                                              |
-| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
-| Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
-| Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7bca9f5470d0 | Actual hash table of dk_size entries. It holds indices             |
-|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
-|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-
-+---------------------+
-| int8_t[] dk_indices |
-+-------+-------------+
-| n_0   | slot_0      |
-+-------+-------------+
-| 0     | EMPTY       |
-| 1     | EMPTY       |
-| 2     | EMPTY       |
-| 3     | EMPTY       |
-| 4     | 0           |
-| 5     | EMPTY       |
-| 6     | EMPTY       |
-| 7     | EMPTY       |
-+-------+-------------+
-
-+----------------------------------------------------------------------------+
-|                      PyDictUnicodeEntry[] dk_entries                       |
-+---+----------+----------+-------------+---------------+--------------------+
-| n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
-+---+----------+----------+-------------+---------------+--------------------+
-| 0 | 0xae82f0 | 0xad7e70 |      a      |       1       | 0x6ba06d08c0ab7424 |
-+---+----------+----------+-------------+---------------+--------------------+
-```
-
 ## General-режим
+
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_general/0_code_py314.tmpl -->
 ```python
 import cpython_internals_inspector as cii
+
 cii.show({1:1})
 ```
+<!-- docsub: end #code -->
 
 Вывод:
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
-cpython_internals_inspector(dict): {1: 1}
+type: dict
+ptr: 0x7b490b59ed00
+repr: {1: 1}
 
 +-----------------------------------------------------------------------------------------------------------+
 |                                            PyDictObject *object                                           |
@@ -80,7 +27,7 @@ cpython_internals_inspector(dict): {1: 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7bca9f522e70 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7b490a2f1610 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -96,7 +43,7 @@ cpython_internals_inspector(dict): {1: 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7bca9f522e90 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7b490a2f1630 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
@@ -123,9 +70,86 @@ cpython_internals_inspector(dict): {1: 1}
 +---+------+----------+----------+-------------+---------------+
 | 0 | 0x1  | 0xad7e70 | 0xad7e70 |      1      |       1       |
 +---+------+----------+----------+-------------+---------------+
+
 ```
+<!-- docsub: end #code -->
+
+## Unicode-режим
+
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_unicode/0_code_py314.tmpl -->
+```python
+import cpython_internals_inspector as cii
+
+cii.show(dict(a=1))
+```
+<!-- docsub: end #code -->
+
+Вывод:
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
+```
+type: dict
+ptr: 0x797118e229c0
+repr: {'a': 1}
+
++-----------------------------------------------------------------------------------------------------------+
+|                                            PyDictObject *object                                           |
++--------------------+-----------+----------------+---------------------------------------------------------+
+| type               | field     | value          | comment                                                 |
++--------------------+-----------+----------------+---------------------------------------------------------+
+| Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
+| PyDictKeysObject * | ma_keys   | 0x797118e4ad30 | Shared keys/indices/entries table.                      |
+| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
++--------------------+-----------+----------------+---------------------------------------------------------+
+
++------------------------------------------------------------------------------------------------------------------------+
+|                                               PyDictKeysObject *ma_keys                                                |
++------------+---------------------+----------------+--------------------------------------------------------------------+
+| type       | field               | value          | comment                                                            |
++------------+---------------------+----------------+--------------------------------------------------------------------+
+| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
+| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
+| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
+| uint8_t    | dk_kind             | 1              | Kind of keys: UNICODE                                              |
+| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
+| Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
+| Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
+| char[]     | dk_indices          | 0x797118e4ad50 | Actual hash table of dk_size entries. It holds indices             |
+|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
+|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
++------------+---------------------+----------------+--------------------------------------------------------------------+
+
++---------------------+
+| int8_t[] dk_indices |
++-------+-------------+
+| n_0   | slot_0      |
++-------+-------------+
+| 0     | EMPTY       |
+| 1     | EMPTY       |
+| 2     | 0           |
+| 3     | EMPTY       |
+| 4     | EMPTY       |
+| 5     | EMPTY       |
+| 6     | EMPTY       |
+| 7     | EMPTY       |
++-------+-------------+
+
++----------------------------------------------------------------------------+
+|                      PyDictUnicodeEntry[] dk_entries                       |
++---+----------+----------+-------------+---------------+--------------------+
+| n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
++---+----------+----------+-------------+---------------+--------------------+
+| 0 | 0xae82f0 | 0xad7e70 |      a      |       1       | 0xc8e41c36f61fcb7a |
++---+----------+----------+-------------+---------------+--------------------+
+
+```
+<!-- docsub: end #code -->
 
 ## Split-режим
+
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_split/0_code_py314.tmpl -->
 ```python
 import cpython_internals_inspector as cii
 
@@ -134,12 +158,18 @@ class MyClass:
         self.a = a
         self.b = b
 obj = MyClass(1, 2)
+
 cii.show(vars(obj))
 ```
+<!-- docsub: end #code -->
 
 Вывод:
+<!-- docsub: begin #code -->
+<!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
-cpython_internals_inspector(dict): {'a': 1, 'b': 2}
+type: dict
+ptr: 0x7ce19549ac80
+repr: {'a': 1, 'b': 2}
 
 +-----------------------------------------------------------------------------------------------------------+
 |                                            PyDictObject *object                                           |
@@ -147,8 +177,8 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 2              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x1541d5b0     | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | 0x7bca9f7ffb70 | Per-instance values for split dicts, NULL for combined. |
+| PyDictKeysObject * | ma_keys   | 0x3ada5720     | Shared keys/indices/entries table.                      |
+| PyDictValues *     | ma_values | 0x7ce1943de7c0 | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
 +---------------------------------------------------------------------------------------------------------------------+
@@ -163,7 +193,7 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | uint32_t   | dk_version          | 0          | Version number. Reset to 0 by any modification to keys.             |
 | Py_ssize_t | dk_usable           | 27         | Number of usable entries in dk_entries.                             |
 | Py_ssize_t | dk_nentries         | 2          | Number of used entries in dk_entries.                               |
-| char[]     | dk_indices          | 0x1541d5d0 | Actual hash table of dk_size entries. It holds indices              |
+| char[]     | dk_indices          | 0x3ada5740 | Actual hash table of dk_size entries. It holds indices              |
 |            |                     |            | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                  |
 |            |                     |            | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows     |
 +------------+---------------------+------------+---------------------------------------------------------------------+
@@ -176,9 +206,9 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | 0   | EMPTY  | 16  | EMPTY  | 32  | EMPTY  | 48  | EMPTY  |
 | 1   | EMPTY  | 17  | EMPTY  | 33  | EMPTY  | 49  | EMPTY  |
 | 2   | EMPTY  | 18  | EMPTY  | 34  | EMPTY  | 50  | EMPTY  |
-| 3   | 1      | 19  | EMPTY  | 35  | EMPTY  | 51  | EMPTY  |
-| 4   | EMPTY  | 20  | EMPTY  | 36  | 0      | 52  | EMPTY  |
-| 5   | EMPTY  | 21  | EMPTY  | 37  | EMPTY  | 53  | EMPTY  |
+| 3   | EMPTY  | 19  | EMPTY  | 35  | EMPTY  | 51  | EMPTY  |
+| 4   | EMPTY  | 20  | EMPTY  | 36  | EMPTY  | 52  | EMPTY  |
+| 5   | EMPTY  | 21  | EMPTY  | 37  | 0      | 53  | EMPTY  |
 | 6   | EMPTY  | 22  | EMPTY  | 38  | EMPTY  | 54  | EMPTY  |
 | 7   | EMPTY  | 23  | EMPTY  | 39  | EMPTY  | 55  | EMPTY  |
 | 8   | EMPTY  | 24  | EMPTY  | 40  | EMPTY  | 56  | EMPTY  |
@@ -187,7 +217,7 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | 11  | EMPTY  | 27  | EMPTY  | 43  | EMPTY  | 59  | EMPTY  |
 | 12  | EMPTY  | 28  | EMPTY  | 44  | EMPTY  | 60  | EMPTY  |
 | 13  | EMPTY  | 29  | EMPTY  | 45  | EMPTY  | 61  | EMPTY  |
-| 14  | EMPTY  | 30  | EMPTY  | 46  | EMPTY  | 62  | EMPTY  |
+| 14  | EMPTY  | 30  | EMPTY  | 46  | 1      | 62  | EMPTY  |
 | 15  | EMPTY  | 31  | EMPTY  | 47  | EMPTY  | 63  | EMPTY  |
 +-----+--------+-----+--------+-----+--------+-----+--------+
 
@@ -196,8 +226,8 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 +---+----------+----------+-------------+---------------+--------------------+
 | n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
 +---+----------+----------+-------------+---------------+--------------------+
-| 0 | 0xae82f0 |   NULL   |      a      |               | 0x6ba06d08c0ab7424 |
-| 1 | 0xae8320 |   NULL   |      b      |               | 0xbd09eec8a502b583 |
+| 0 | 0xae82f0 |   NULL   |      a      |               | 0x2ff53c986f40e25  |
+| 1 | 0xae8320 |   NULL   |      b      |               | 0x8e668885e79d25ee |
 +---+----------+----------+-------------+---------------+--------------------+
 
 +-------------------------------------------------------------------------------------------------+
@@ -209,7 +239,7 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | uint8_t    | size     | 2              | Number of values actually in use (<= capacity).        |
 | uint8_t    | embedded | 1              | 1 if values[] is inline in this block, 0 if separate.  |
 | uint8_t    | valid    | 1              | 1 if the values array is in a consistent state.        |
-| PyObject * | values   | 0x7bca9f7ffb78 | Flexible array of value pointers (values[0..size-1]).  |
+| PyObject * | values   | 0x7ce1943de7c8 | Flexible array of value pointers (values[0..size-1]).  |
 +------------+----------+----------------+--------------------------------------------------------+
 
 +------------------------------+
@@ -220,9 +250,15 @@ cpython_internals_inspector(dict): {'a': 1, 'b': 2}
 | 0 | 0xad7e70 |       1       |
 | 1 | 0xad7e90 |       2       |
 +---+----------+---------------+
-```
 
+```
+<!-- docsub: end #code -->
+
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/ru/see_also_examples.tmpl -->
 ## См. также
 
-[README](../../README.ru.md) — обзор проекта.
-[Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
+- [Документация](../index.md)
+- [README](../../README.ru.md) — обзор проекта.
+- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: end -->

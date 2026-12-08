@@ -1,0 +1,72 @@
+common_commands:
+  - "import cpython_internals_inspector as cii"
+  - ""
+
+groups:
+  title_example:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(set(\"cat\"))"
+  examples_show_dict_unicode:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(dict(a=1))"
+  examples_show_dict_general:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show({1:1})"
+  examples_show_dict_split:
+    python_versions: ["3.14"]
+    steps:
+      - - |
+          class MyClass:
+              def __init__(self, a, b):
+                  self.a = a
+                  self.b = b
+          obj = MyClass(1, 2)
+        - "cii.show(vars(obj))"
+  examples_show_frozenset:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(frozenset(\"cat\"))"
+  examples_show_int:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(100)"
+  examples_show_list:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show([1,2,3])"
+  examples_show_set:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(set(\"cat\"))"
+  examples_show_tuple:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show((1,2,3))"
+  examples_track_dict:
+    python_versions: ["3.14"]
+    steps:
+      - - "d = cii.DictTracker(dict(one=1))"
+        - "d[\"tmp\"] = 2"
+      - - "d[1] = 1"
+      - - "d.show()"
+      - - "d.pop(\"tmp\")"
+      - - "d.clear()"
+  examples_track_list:
+    python_versions: ["3.14"]
+    steps:
+      - - "l = cii.ListTracker([1,2,3])"
+        - "l.append(4)"
+      - - "l.show()"
+      - - "l.pop()"
+      - - "l.clear()"
+  examples_track_set:
+    python_versions: ["3.14"]
+    steps:
+      - - "s = cii.SetTracker(set(\"abc\"))"
+        - "s.add(\"d\")"
+      - - "s.show()"
+      - - "s.pop()"
+      - - "s.clear()"

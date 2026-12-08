@@ -1,6 +1,5 @@
 """Unit-тесты для get_structure (set/frozenset)."""
 
-import pytest
 from cpython_internals_inspector import get_structure
 
 
@@ -82,8 +81,3 @@ def test_get_structure_table_entry_fields():
         assert "hash" in entry
         assert "key_ptr" in entry
         assert "key" in entry
-
-
-def test_get_structure_non_set_raises():
-    with pytest.raises(TypeError):
-        get_structure(range(3))

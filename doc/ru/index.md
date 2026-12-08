@@ -24,7 +24,6 @@ d = {"a": 1, "b": 2}
 cii.show(d)
 ```
 
-## См. также
-
-[README](../../README.ru.md) — обзор проекта.
-[Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/ru/see_also.tmpl -->
+<!-- docsub: end -->
