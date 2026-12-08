@@ -69,7 +69,7 @@ class TestListTrackerOperations:
     def test_pop_returns_element(self, patched_get_structure):
         tracker = ListTracker([1, 2, 3])
         assert tracker.pop() == 3
-        assert tracker.get_object() == [1, 2]
+        assert tracker.object == [1, 2]
 
     def test_pop_with_index(self, patched_get_structure):
         tracker = ListTracker([1, 2, 3])
@@ -175,8 +175,8 @@ class TestListTrackerOperations:
 class TestListTrackerDelegation:
     def test_get_state_exists(self, patched_get_structure):
         tracker = ListTracker([1])
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = ListTracker([1])

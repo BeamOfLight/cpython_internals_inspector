@@ -63,7 +63,7 @@ Output:
 <!-- docsub: include templates/generated/title_example/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x76fc4f770c80
+ptr: 0x727f24278040
 repr: {'c', 't', 'a'}
 
 +-------------------------------------------------------------------------------------------------------------+
@@ -78,10 +78,10 @@ repr: {'c', 't', 'a'}
 | Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                    | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x76fc4f770cc0     | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x727f24278080     | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                    | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x76fc4f770cc0     | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x727f24278080     | The table points to a fixed-size smalltable for small tables |
 |            |            |                    | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                    | The table pointer is never NULL which saves us from repeated |
 |            |            |                    | runtime null-tests.                                          |
@@ -92,14 +92,14 @@ repr: {'c', 't', 'a'}
 +---+--------------------+----------+-------------+
 | n | hash               | key_ptr  | comment_key |
 +---+--------------------+----------+-------------+
-| 0 | 0x307a27e2e3c2bcc0 | 0xae8350 | c           |
-| 1 | 0x0                | NULL     |             |
-| 2 | 0x0                | NULL     |             |
+| 0 | 0x0                | NULL     |             |
+| 1 | 0xbe56f2f3706f72d9 | 0xae8350 | c           |
+| 2 | 0xc703e1a5ac0640d2 | 0xae8680 | t           |
 | 3 | 0x0                | NULL     |             |
 | 4 | 0x0                | NULL     |             |
-| 5 | 0x0                | NULL     |             |
-| 6 | 0x70469dacb59842de | 0xae8680 | t           |
-| 7 | 0x87d6556669659977 | 0xae82f0 | a           |
+| 5 | 0x5a6323da3b21bb85 | 0xae82f0 | a           |
+| 6 | 0x0                | NULL     |             |
+| 7 | 0x0                | NULL     |             |
 +---+--------------------+----------+-------------+
 
 ```
@@ -107,18 +107,7 @@ repr: {'c', 't', 'a'}
 
 ## Documentation
 
-- [API](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/api.md)
-- [Supported types](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/supported_types.md)
-- [More examples](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/index.md).
-- [Building wheels locally](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/building_wheels.md).
-
-## Development
-
-```bash
-uv sync --group dev
-pre-commit install
-pytest
-```
+[Documentation](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/index.md)
 
 ## License
 

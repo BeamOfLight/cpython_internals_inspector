@@ -1,14 +1,20 @@
-[English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/en/examples/index.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/doc/ru/examples/index.md)
+[English](index.md) | [Русский](../../ru/examples/index.md)
 
 # Examples
 
 ## Quick start
+
+### Show
 
 - [dict](show_dict.md)
 - [int](show_int.md)
 - [list](show_list.md)
 - [set/frozenset](show_set.md)
 - [tuple](show_tuple.md)
+
+### Compare
+
+- [compare](compare.md)
 
 ## Trackers
 
@@ -24,5 +30,4 @@
 
 - [Index](../index.md) — documentation index.
 - [README](../../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

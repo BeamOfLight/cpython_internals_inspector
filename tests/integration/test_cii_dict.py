@@ -1,6 +1,7 @@
-"""Интеграционные тесты для inspect (dict)."""
+"""Интеграционные тесты (dict)."""
 
-from cpython_internals_inspector import inspect, show
+import pytest
+from cpython_internals_inspector import inspect, show, compare
 
 
 # ---------------------------------------------------------------------------
@@ -121,3 +122,16 @@ def test_integration_dict_with_mixed_types():
 
 def test_show_with_dict():
     show({})
+
+
+def test_compare_empty_dicts():
+    compare({}, {})
+
+
+def test_compare():
+    compare({1: 1}, {1: 1, 2: 2})
+
+
+def test_compare_incorrect_input():
+    with pytest.raises(TypeError):
+        compare({1: 1}, 1)

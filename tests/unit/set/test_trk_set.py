@@ -106,7 +106,7 @@ class TestSetTrackerPop:
     def test_pop_returns_element(self, patched_get_structure):
         tracker = SetTracker({1})
         assert tracker.pop() == 1
-        assert tracker.get_object() == set()
+        assert tracker.object == set()
 
     def test_pop_calls_show_diff(self, patched_get_structure, monkeypatch):
         tracker = SetTracker({1})
@@ -271,8 +271,8 @@ class TestSetTrackerSymmetricDifferenceUpdate:
 class TestSetTrackerDelegation:
     def test_get_state_exists(self, patched_get_structure):
         tracker = SetTracker({1})
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = SetTracker({1})

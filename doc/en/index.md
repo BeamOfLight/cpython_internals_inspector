@@ -1,6 +1,6 @@
-[English](index.md) | [Русский](../ru/index.md)
-
 # cpython_internals_inspector — documentation
+
+[English](index.md) | [Русский](../ru/index.md)
 
 A tool for inspecting the internal layout of CPython objects:
 dictionaries, sets, and (in future) lists, tuples, and integers.
@@ -8,9 +8,10 @@ dictionaries, sets, and (in future) lists, tuples, and integers.
 ## Contents
 
 - [API](api.md) — public functions and trackers.
-- [Supported types](supported_types.md) — type matrix and version support.
-- [Examples](examples/index.md) — more examples.
 - [Building wheels locally](building_wheels.md).
+- [Developemnt](development.md) — environment preparation.
+- [Examples](examples/index.md) — more examples.
+- [Supported types](supported_types.md) — type matrix and version support.
 
 ## Quick start
 
@@ -25,6 +26,6 @@ cii.show(d)
 <!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
+- [Index](index.md) — documentation index.
 - [README](../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x7b490b59ed00
+ptr: 0x7b4b16e9ac80
 repr: {1: 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -9,7 +9,7 @@ repr: {1: 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7b490a2f1610 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7b4b15c5d610 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -25,7 +25,7 @@ repr: {1: 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7b490a2f1630 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7b4b15c5d630 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+

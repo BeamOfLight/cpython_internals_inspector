@@ -1,6 +1,7 @@
+# Supported types
+
 [English](supported_types.md) | [Русский](../ru/supported_types.md)
 
-# Supported types
 
 ## Matrix
 
@@ -98,6 +99,6 @@ The set of fields depends on the CPython version:
 <!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
+- [Index](index.md) — documentation index.
 - [README](../../README.md) — project overview.
-- [GitHub repository.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

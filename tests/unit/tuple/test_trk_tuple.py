@@ -17,12 +17,12 @@ class TestTupleTrackerBasics:
     def test_get_object(self, patched_get_structure):
         t = (1, 2, 3)
         tracker = TupleTracker(t)
-        assert tracker.get_object() is t
+        assert tracker.object is t
 
     def test_get_state_exists(self, patched_get_structure):
         tracker = TupleTracker((1,))
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = TupleTracker((1,))

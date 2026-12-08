@@ -16,12 +16,12 @@ def patched_get_structure(monkeypatch):
 class TestIntTrackerBasics:
     def test_get_object(self, patched_get_structure):
         tracker = IntTracker(42)
-        assert tracker.get_object() == 42
+        assert tracker.object == 42
 
     def test_get_state_exists(self, patched_get_structure):
         tracker = IntTracker(42)
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = IntTracker(42)

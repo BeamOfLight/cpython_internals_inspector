@@ -1,4 +1,7 @@
-from cpython_internals_inspector import inspect, show
+"""Интеграционные тесты (list)."""
+
+import pytest
+from cpython_internals_inspector import inspect, show, compare
 
 
 def test_integration_list_lifecycle():
@@ -96,3 +99,16 @@ def test_integration_list_with_dict():
 def test_show_with_list():
     show([])
     show([1, 2, 3])
+
+
+def test_compare_empty_lists():
+    compare([], [])
+
+
+def test_compare():
+    compare([1], [1, 2])
+
+
+def test_compare_incorrect_input():
+    with pytest.raises(TypeError):
+        compare({1: 1}, [1])

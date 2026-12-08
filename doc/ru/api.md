@@ -1,24 +1,27 @@
-[English](../en/api.md) | [Русский](api.md)
-
 # API
+
+[English](../en/api.md) | [Русский](api.md)
 
 ## Обзор
 
-Пакет предоставляет три публичные функции и три класса-трекера:
+Пакет предоставляет четыре публичные функции и три класса-трекера:
 
 | Имя | Тип | Описание |
 |-----|-----|----------|
 | `inspect(obj)` | функция | Возвращает человекочитаемый отчёт строкой. |
 | `show(obj)` | функция | Печатает отчёт в stdout. |
+| `compare(obj1, obj2)` | функция | Печатает diff двух объектов одного типа. |
 | `get_structure(obj)` | функция | Возвращает «сырую» структуру в виде словаря. |
 | `DictTracker` | класс | Отслеживает изменения в `dict`. |
 | `ListTracker` | класс | Отслеживает изменения в `list`. |
 | `SetTracker` | класс | Отслеживает изменения в `set`. |
 
-> **`inspect` vs `show`:** `inspect(obj)` **возвращает** строку и ничего не
-> печатает. `show(obj)` **печатает** отчёт в stdout и возвращает `None`.
-> Используйте `inspect`, когда нужен текст программно, и `show` для
-> быстрого интерактивного просмотра.
+> **`inspect` vs `show` vs `compare`:** `inspect(obj)` **возвращает**
+> строку и ничего не печатает. `show(obj)` **печатает** отчёт в stdout и
+> возвращает `None`. `compare(obj1, obj2)` **печатает** diff двух
+> объектов одного типа и возвращает `None`. Используйте `inspect`, когда
+> нужен текст программно, `show` для быстрого интерактивного просмотра, и
+> `compare`, чтобы увидеть, что изменилось между двумя состояниями.
 
 ## `inspect(obj) -> str`
 
@@ -39,6 +42,25 @@ cii.inspect({"a": 1, "b": 2})
 ```python
 cii.show({"a": 1, "b": 2})
 ```
+
+## `compare(obj1, obj2) -> None`
+
+Напечатать diff внутренних структур двух объектов одного типа. Оба
+объекта должны иметь одинаковый Python-тип; иначе бросается `TypeError`.
+
+```python
+cii.compare({"a": 1}, {"a": 1, "b": 2})
+```
+
+Вывод использует то же форматирование, что и diff трекеров
+(`DictTracker`, `ListTracker`, `SetTracker`): секции `Values changed:`,
+`Iterable item added:`, `Dictionary item added:`, `Iterable item removed:`.
+Если объекты идентичны, ничего не печатается (diff пуст).
+
+Бросает `TypeError`, если:
+- у объектов разные Python-типы;
+- тип хотя бы одного объекта не поддерживается (см.
+  [Поддерживаемые типы](supported_types.md)).
 
 ## `get_structure(obj) -> dict`
 
@@ -129,8 +151,8 @@ tracker.pop("b")
 | `tracker.setdefault(key, default)` | Установить default и напечатать diff. |
 | `tracker.update(*args, **kwargs)` | Обновить и напечатать diff. |
 | `tracker.clear()` | Очистить словарь и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 
@@ -164,8 +186,8 @@ tracker.pop()
 | `tracker.sort(*, key=None, reverse=False)` | Отсортировать и напечатать diff. |
 | `tracker.reverse()` | Развернуть и напечатать diff. |
 | `tracker.clear()` | Очистить список и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 
@@ -197,8 +219,8 @@ tracker.pop()
 | `tracker.difference_update(*others)` | Вычесть на месте и напечатать diff. |
 | `tracker.symmetric_difference_update(other)` | Симметричная разность на месте и напечатать diff. |
 | `tracker.clear()` | Очистить множество и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 
@@ -215,12 +237,13 @@ Inspectable = (
 )
 ```
 
-`inspect`, `show` и `get_structure` принимают любой объект этого типа.
+`inspect`, `show`, `compare` и `get_structure` принимают объекты этого
+типа.
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
+- [Индекс](index.md) — оглавление документации.
 - [README](../../README.ru.md) — обзор проекта.
-- [Репозиторий на GitHub.](https://github.com/BeamOfLight/cpython_internals_inspector)
 <!-- docsub: end -->

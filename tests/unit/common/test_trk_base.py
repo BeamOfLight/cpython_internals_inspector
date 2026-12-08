@@ -6,34 +6,49 @@ from cpython_internals_inspector.trackers.trk_base import BaseTracker
 
 
 @pytest.fixture
-def fake_structure():
-    return {"type": "PyDictObject *", "ma_used": 0, "ma_keys": {}}
-
-
-@pytest.fixture
-def patched_get_structure(monkeypatch, fake_structure):
+def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: fake_structure,
+        lambda obj: {"type": "PyDictObject *", "ma_used": 0},
     )
 
 
-# ---------------------------------------------------------------------------
-# Базовые методы: только наличие и тип результата
-# ---------------------------------------------------------------------------
+class TestBaseTrackerInit:
+    def test_wrong_type_raises(self, patched_get_structure):
+        with pytest.raises(TypeError):
+            BaseTracker([1, 2, 3])  # BaseTracker ожидает dict
+
+    def test_correct_type_ok(self, patched_get_structure):
+        tracker = BaseTracker({"a": 1})
+        assert tracker.object == {"a": 1}
+
+    def test_get_structure_called_once(self, patched_get_structure, monkeypatch):
+        calls = []
+
+        def fake_get_structure(obj):
+            calls.append(obj)
+            return {"type": "PyDictObject *"}
+
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.get_structure",
+            fake_get_structure,
+        )
+        BaseTracker({"a": 1})
+        assert len(calls) == 1
 
 
-class TestBaseTrackerMethods:
-    def test_get_object_returns_same_object(self, patched_get_structure):
+class TestBaseTrackerProperties:
+    def test_object_returns_wrapped(self, patched_get_structure):
         d = {"a": 1}
         tracker = BaseTracker(d)
-        assert tracker.get_object() is d
+        assert tracker.object is d
 
-    def test_get_state_exists(self, patched_get_structure):
+    def test_state_returns_structure(self, patched_get_structure):
         tracker = BaseTracker({"a": 1})
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert tracker.state == {"type": "PyDictObject *", "ma_used": 0}
 
+
+class TestBaseTrackerDelegation:
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = BaseTracker({"a": 1})
         assert hasattr(tracker, "inspect")
@@ -53,120 +68,60 @@ class TestBaseTrackerMethods:
         tracker.show()
 
 
-# ---------------------------------------------------------------------------
-# _get_stripped_key
-# ---------------------------------------------------------------------------
+class TestBaseTrackerShowDiff:
+    def test_show_diff_updates_state(self, patched_get_structure, monkeypatch):
+        new_state = {"type": "PyDictObject *", "ma_used": 1}
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.get_structure",
+            lambda obj: new_state,
+        )
+        tracker = BaseTracker({"a": 1})
+        tracker._state = {"type": "PyDictObject *", "ma_used": 0}
+        tracker._show_diff()
+        assert tracker.state == new_state
 
+    def test_show_diff_sets_last_diff(self, patched_get_structure, monkeypatch):
+        new_state = {"type": "PyDictObject *", "ma_used": 1}
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.get_structure",
+            lambda obj: new_state,
+        )
+        tracker = BaseTracker({"a": 1})
+        tracker._state = {"type": "PyDictObject *", "ma_used": 0}
+        tracker._show_diff()
+        assert isinstance(tracker._last_diff, dict)
+        assert "values_changed" in tracker._last_diff
 
-class TestGetStrippedKey:
-    @pytest.mark.parametrize(
-        "raw,expected",
-        [
-            ("root['ma_used']", "ma_used"),
-            ("root['ma_keys']['dk_kind']", "ma_keys.dk_kind"),
-            (
-                "root['ma_keys']['dk_entries'][0]['me_value']",
-                "ma_keys.dk_entries[0].me_value",
-            ),
-            ("root['ma_keys']['dk_indices'][5]", "ma_keys.dk_indices[5]"),
-            ("root['ma_values']['values'][2]['ptr']", "ma_values.values[2].ptr"),
-            ("root['a']", "a"),
-            ("root['a']['b']['c']", "a.b.c"),
-        ],
-    )
-    def test_strip_key(self, raw, expected):
-        assert BaseTracker._get_stripped_key(raw) == expected
+    def test_show_diff_prints(self, patched_get_structure, monkeypatch, capsys):
+        new_state = {"type": "PyDictObject *", "ma_used": 1}
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.get_structure",
+            lambda obj: new_state,
+        )
+        tracker = BaseTracker({"a": 1})
+        tracker._state = {"type": "PyDictObject *", "ma_used": 0}
+        tracker._show_diff()
+        captured = capsys.readouterr()
+        assert "Values changed:" in captured.out
 
+    def test_show_diff_uses_compare_states(self, patched_get_structure, monkeypatch):
+        calls = []
 
-# ---------------------------------------------------------------------------
-# _parse_last_diff
-# ---------------------------------------------------------------------------
+        def fake_compare_states(old, new):
+            calls.append((old, new))
+            return ("formatted", {"raw": True})
 
-
-class TestParseLastDiff:
-    def _tracker(self, patched_get_structure):
-        return BaseTracker({"a": 1})
-
-    def test_empty_diff(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {}
-        assert t._parse_last_diff() == ""
-
-    def test_values_changed(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "values_changed": {
-                "root['ma_used']": {"old_value": 1, "new_value": 2},
-            },
-        }
-        result = t._parse_last_diff()
-        assert "Values changed:" in result
-        assert "ma_used" in result
-
-    def test_type_changes(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "type_changes": {
-                "root['dk_kind']": {"old_value": 1, "new_value": "u"},
-            },
-        }
-        assert "Values changed:" in t._parse_last_diff()
-
-    def test_ptr_formatted_as_hex(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "values_changed": {
-                "root['ma_keys']['dk_entries'][0]['me_value']": {
-                    "old_value": 0x1000,
-                    "new_value": 0x2000,
-                },
-            },
-        }
-        result = t._parse_last_diff()
-        assert "0x1000" in result
-        assert "0x2000" in result
-
-    def test_hash_formatted_as_hex(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "values_changed": {
-                "root['hash']": {"old_value": 0xDEADBEEF, "new_value": 0xCAFE},
-            },
-        }
-        result = t._parse_last_diff()
-        assert "0xdeadbeef" in result
-        assert "0xcafe" in result
-
-    def test_none_formatted_as_null(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "values_changed": {
-                "root['ma_values_ptr']": {"old_value": None, "new_value": 0x5000},
-            },
-        }
-        assert "NULL" in t._parse_last_diff()
-
-    def test_iterable_item_added(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "iterable_item_added": {
-                "root['dk_entries'][0]": {"key": "a"},
-            },
-        }
-        assert "Iterable item added:" in t._parse_last_diff()
-
-    def test_dictionary_item_added(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {"dictionary_item_added": ["root['new']"]}
-        result = t._parse_last_diff()
-        assert "Dictionary item added:" in result
-        assert "new" in result
-
-    def test_iterable_item_removed(self, patched_get_structure):
-        t = self._tracker(patched_get_structure)
-        t._last_diff = {
-            "iterable_item_removed": {
-                "root['dk_entries'][1]": {"key": "b"},
-            },
-        }
-        assert "Iterable item removed:" in t._parse_last_diff()
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.compare_states",
+            fake_compare_states,
+        )
+        new_state = {"type": "PyDictObject *", "ma_used": 1}
+        monkeypatch.setattr(
+            "cpython_internals_inspector.trackers.trk_base.get_structure",
+            lambda obj: new_state,
+        )
+        tracker = BaseTracker({"a": 1})
+        tracker._state = {"type": "PyDictObject *", "ma_used": 0}
+        tracker._show_diff()
+        assert len(calls) == 1
+        assert tracker._last_diff == {"raw": True}
