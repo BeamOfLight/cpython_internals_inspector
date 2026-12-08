@@ -16,7 +16,13 @@ _HEX_KEY_SUFFIXES: Final = ("_ptr", "hash", "].me_value")
 
 
 class BaseTracker(Generic[T]):
+    _target_type: type[Inspectable] = dict
+
     def __init__(self, obj: T):
+        if not isinstance(obj, self._target_type):
+            raise TypeError(
+                f"Expected type: {self._target_type}. Current type: {type(obj)}"
+            )
         self._obj = obj
         self._state = get_structure(obj)
         self._last_diff: dict[str, Any] = {}

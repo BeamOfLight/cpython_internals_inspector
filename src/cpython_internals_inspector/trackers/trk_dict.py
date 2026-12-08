@@ -7,6 +7,8 @@ _SENTINEL = object()
 
 
 class DictTracker(BaseTracker[dict[Any, Any]]):
+    _target_type = dict
+
     def __getitem__(self, key):
         return self._obj[key]
 

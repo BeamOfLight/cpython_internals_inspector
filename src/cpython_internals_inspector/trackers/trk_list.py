@@ -4,6 +4,8 @@ from .trk_base import BaseTracker
 
 
 class ListTracker(BaseTracker[list[Any]]):
+    _target_type = list
+
     def append(self, object: Any) -> None:
         self._obj.append(object)
         self._show_diff()

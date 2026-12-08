@@ -57,6 +57,10 @@ class TestBaseTrackerMethods:
         )
         tracker.show()
 
+    def test_tracker_incorrect_type(self, patched_get_structure):
+        with pytest.raises(TypeError):
+            BaseTracker(1)
+
 
 # ---------------------------------------------------------------------------
 # _get_stripped_key

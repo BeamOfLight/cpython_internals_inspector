@@ -4,6 +4,8 @@ from .trk_base import BaseTracker
 
 
 class SetTracker(BaseTracker[set[Any]]):
+    _target_type = set
+
     def add(self, object: Hashable) -> None:
         self._obj.add(object)
         self._show_diff()
