@@ -2,75 +2,72 @@
 #include "_utils.h"
 
 /* ------------------------------------------------------------------ */
-/* Построение элемента ob_item[]                                       */
+/* Построение ob_item и __info_values_ob_item                          */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт словарь с данными из одного элемента ob_item. */
-static PyObject *
-build_tuple_item_dict(PyObject *item)
-{
-    PyObject *entry = PyDict_New();
-    if (entry == NULL) {
-        return NULL;
-    }
-
-    /* ptr + value */
-    if (item != NULL) {
-        if (set_ptr_field(entry, item, "_info_ptr") < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-        if (PyDict_SetItemString(entry, "value", item) < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-    } else {
-        /* Для валидного кортежа item не должен быть NULL,
-         * но защитная ветка не вредит. */
-        if (PyDict_SetItemString(entry, "_info_ptr", Py_None) < 0 ||
-            PyDict_SetItemString(entry, "value", Py_None) < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-    }
-
-    return entry;
-}
-
-/* ------------------------------------------------------------------ */
-/* Построение ob_item                                                  */
-/* ------------------------------------------------------------------ */
-
-/* Создаёт список записей из ob_item[].
- * tuple — указатель на PyTupleObject
+/* Создаёт два параллельных списка из ob_item[]:
+ *   ptrs   — адреса элементов (PyObject *)
+ *   values — сами значения элементов
  *
- * Возвращает новый список словарей или NULL при ошибке.
+ * Оба списка имеют длину ob_size. Если элемент NULL (что для валидного
+ * кортежа невозможно), в ptrs кладётся Py_None, в values — Py_None.
+ *
+ * Возвращает 0 при успехе, -1 при ошибке. При ошибке оба списка
+ * освобождаются, а *ptrs и *values остаются NULL.
  */
-static PyObject *
-build_tuple_items_list(PyTupleObject *tuple)
+static int
+build_tuple_items_lists(
+    PyTupleObject *tuple,
+    PyObject **ptrs,
+    PyObject **values)
 {
-    PyObject *result = PyList_New(0);
-    if (result == NULL) {
-        return NULL;
+    Py_ssize_t size = PyTuple_GET_SIZE((PyObject *)tuple);
+
+    PyObject *ptrs_list = PyList_New(size);
+    if (ptrs_list == NULL) {
+        return -1;
+    }
+    PyObject *values_list = PyList_New(size);
+    if (values_list == NULL) {
+        Py_DECREF(ptrs_list);
+        return -1;
     }
 
-    Py_ssize_t size = PyTuple_GET_SIZE((PyObject *)tuple);
     for (Py_ssize_t i = 0; i < size; i++) {
         PyObject *item = PyTuple_GET_ITEM((PyObject *)tuple, i);
-        PyObject *entry = build_tuple_item_dict(item);
-        if (entry == NULL) {
-            Py_DECREF(result);
-            return NULL;
+
+        PyObject *ptr_item;
+        PyObject *value_item;
+        if (item != NULL) {
+            ptr_item = PyLong_FromVoidPtr((void *)item);
+            value_item = item;
+            Py_INCREF(value_item);
+        } else {
+            ptr_item = Py_None;
+            Py_INCREF(ptr_item);
+            value_item = Py_None;
+            Py_INCREF(value_item);
         }
-        if (PyList_Append(result, entry) < 0) {
-            Py_DECREF(entry);
-            Py_DECREF(result);
-            return NULL;
+
+        if (ptr_item == NULL) {
+            Py_DECREF(values_list);
+            Py_DECREF(ptrs_list);
+            return -1;
         }
-        Py_DECREF(entry);
+        /* PyList_SET_ITEM крадёт ссылку, DECREF не нужен */
+        PyList_SET_ITEM(ptrs_list, i, ptr_item);
+
+        if (value_item == NULL) {
+            Py_DECREF(values_list);
+            Py_DECREF(ptrs_list);
+            return -1;
+        }
+        PyList_SET_ITEM(values_list, i, value_item);
     }
 
-    return result;
+    *ptrs = ptrs_list;
+    *values = values_list;
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -92,26 +89,41 @@ get_tuple_structure(PyObject *self, PyObject *obj)
         return NULL;
     }
 
+#if PY_VERSION_HEX >= 0x030E0000  /* Python 3.14+ */
+    /* ob_hash: кэш хэша кортежа (3.14+). -1 означает "не вычислен". */
+    SET_FIELD_WITH_TYPE(result, tuple->ob_hash, ob_hash,
+                        PyLong_FromSsize_t, "Py_hash_t");
+#endif
+
     /* ob_size + type */
     SET_FIELD_WITH_TYPE(result, PyTuple_GET_SIZE(obj), ob_size,
                         PyLong_FromSsize_t, "Py_ssize_t");
 
     /* ob_item_ptr + type */
-    if (set_ptr_field(result, tuple->ob_item, "ob_item_ptr") < 0) {
+    if (set_ptr_field(result, tuple->ob_item, "_info_ptr_ob_item") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "PyObject **", ob_item_type, PyUnicode_FromString);
+    SET_FIELD_IN(result, "PyObject **", _info_type_ob_item, PyUnicode_FromString);
 
-    /* ob_item */
-    PyObject *items_list = build_tuple_items_list(tuple);
-    if (items_list == NULL) {
+    /* ob_item: список адресов + __info_values_ob_item: список значений */
+    PyObject *ptrs_list = NULL;
+    PyObject *values_list = NULL;
+    if (build_tuple_items_lists(tuple, &ptrs_list, &values_list) < 0) {
         goto error;
     }
-    if (PyDict_SetItemString(result, "ob_item", items_list) < 0) {
-        Py_DECREF(items_list);
+
+    if (PyDict_SetItemString(result, "ob_item", ptrs_list) < 0) {
+        Py_DECREF(ptrs_list);
+        Py_DECREF(values_list);
         goto error;
     }
-    Py_DECREF(items_list);
+    Py_DECREF(ptrs_list);
+
+    if (PyDict_SetItemString(result, "_info_values_ob_item", values_list) < 0) {
+        Py_DECREF(values_list);
+        goto error;
+    }
+    Py_DECREF(values_list);
 
     return result;
 

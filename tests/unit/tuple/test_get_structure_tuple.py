@@ -1,5 +1,6 @@
 """Unit-тесты для get_structure (tuple)."""
 
+import pytest
 from cpython_internals_inspector import get_structure
 
 
@@ -17,11 +18,12 @@ def test_get_structure_tuple_has_required_fields():
         "_info_type_py",
         "_info_repr",
         "_info_ptr",
-        "ob_size",
-        "ob_size_type",
-        "ob_item_ptr",
-        "ob_item_type",
+        "_info_type_ob_size",
+        "_info_ptr_ob_item",
+        "_info_type_ob_item",
+        "_info_values_ob_item",
         "ob_item",
+        "ob_size",
     ):
         assert field in result, f"missing field: {field}"
 
@@ -63,29 +65,15 @@ def test_get_structure_tuple_ob_item_length():
     assert len(result["ob_item"]) == result["ob_size"]
 
 
-def test_get_structure_tuple_ob_item_entries():
-    t = (10, 20, 30)
+@pytest.mark.parametrize(
+    "t",
+    [
+        (10, 20, 30),
+        ("a", "b"),
+        (None,),
+        ((1, 2), (3, 4)),
+    ],
+)
+def test_get_structure_tuple_info_values_ob_item(t):
     result = get_structure(t)
-    for i, entry in enumerate(result["ob_item"]):
-        assert entry["value"] == t[i]
-        assert "_info_ptr" in entry
-
-
-def test_get_structure_tuple_ob_item_values():
-    t = ("a", "b")
-    result = get_structure(t)
-    values = [e["value"] for e in result["ob_item"]]
-    assert values == ["a", "b"]
-
-
-def test_get_structure_tuple_with_none_value():
-    t = (None,)
-    result = get_structure(t)
-    assert result["ob_item"][0]["value"] is None
-
-
-def test_get_structure_tuple_with_nested_tuple():
-    t = ((1, 2), (3, 4))
-    result = get_structure(t)
-    assert result["ob_item"][0]["value"] == (1, 2)
-    assert result["ob_item"][1]["value"] == (3, 4)
+    assert result["_info_values_ob_item"] == list(t)
