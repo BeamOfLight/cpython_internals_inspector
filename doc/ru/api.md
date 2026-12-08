@@ -129,8 +129,8 @@ tracker.pop("b")
 | `tracker.setdefault(key, default)` | Установить default и напечатать diff. |
 | `tracker.update(*args, **kwargs)` | Обновить и напечатать diff. |
 | `tracker.clear()` | Очистить словарь и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 
@@ -164,8 +164,8 @@ tracker.pop()
 | `tracker.sort(*, key=None, reverse=False)` | Отсортировать и напечатать diff. |
 | `tracker.reverse()` | Развернуть и напечатать diff. |
 | `tracker.clear()` | Очистить список и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 
@@ -197,8 +197,8 @@ tracker.pop()
 | `tracker.difference_update(*others)` | Вычесть на месте и напечатать diff. |
 | `tracker.symmetric_difference_update(other)` | Симметричная разность на месте и напечатать diff. |
 | `tracker.clear()` | Очистить множество и напечатать diff. |
-| `tracker.get_object()` | Вернуть обёрнутый объект. |
-| `tracker.get_state()` | Вернуть последнюю снятую структуру. |
+| `tracker.object` | Вернуть обёрнутый объект. |
+| `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
 

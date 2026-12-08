@@ -30,10 +30,12 @@ class BaseTracker(Generic[T]):
             .replace("]['", "].")
         )
 
-    def get_object(self) -> T:
+    @property
+    def object(self) -> T:
         return self._obj
 
-    def get_state(self) -> dict:
+    @property
+    def state(self) -> dict:
         return self._state
 
     def inspect(self) -> str:

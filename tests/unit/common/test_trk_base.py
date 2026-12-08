@@ -27,12 +27,17 @@ class TestBaseTrackerMethods:
     def test_get_object_returns_same_object(self, patched_get_structure):
         d = {"a": 1}
         tracker = BaseTracker(d)
-        assert tracker.get_object() is d
+        assert tracker.object is d
 
     def test_get_state_exists(self, patched_get_structure):
         tracker = BaseTracker({"a": 1})
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
+
+    def test_get_object_exists(self, patched_get_structure):
+        tracker = BaseTracker({"a": 1})
+        assert hasattr(tracker, "object")
+        assert tracker.object is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = BaseTracker({"a": 1})

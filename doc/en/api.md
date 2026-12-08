@@ -130,8 +130,8 @@ Supported operations:
 | `tracker.setdefault(key, default)` | Set default and print the diff. |
 | `tracker.update(*args, **kwargs)` | Update and print the diff. |
 | `tracker.clear()` | Clear the dict and print the diff. |
-| `tracker.get_object()` | Return the wrapped object. |
-| `tracker.get_state()` | Return the last captured structure. |
+| `tracker.object` | Return the wrapped object. |
+| `tracker.state` | Return the last captured structure. |
 | `tracker.inspect()` | Return the `inspect()` report for the wrapped object. |
 | `tracker.show()` | Print the `show()` report for the wrapped object. |
 
@@ -165,8 +165,8 @@ Supported operations:
 | `tracker.sort(*, key=None, reverse=False)` | Sort and print the diff. |
 | `tracker.reverse()` | Reverse and print the diff. |
 | `tracker.clear()` | Clear the list and print the diff. |
-| `tracker.get_object()` | Return the wrapped object. |
-| `tracker.get_state()` | Return the last captured structure. |
+| `tracker.object` | Return the wrapped object. |
+| `tracker.state` | Return the last captured structure. |
 | `tracker.inspect()` | Return the `inspect()` report for the wrapped object. |
 | `tracker.show()` | Print the `show()` report for the wrapped object. |
 
@@ -198,8 +198,8 @@ Supported operations:
 | `tracker.difference_update(*others)` | Subtract in place and print the diff. |
 | `tracker.symmetric_difference_update(other)` | Symmetric difference in place and print the diff. |
 | `tracker.clear()` | Clear the set and print the diff. |
-| `tracker.get_object()` | Return the wrapped object. |
-| `tracker.get_state()` | Return the last captured structure. |
+| `tracker.object` | Return the wrapped object. |
+| `tracker.state` | Return the last captured structure. |
 | `tracker.inspect()` | Return the `inspect()` report for the wrapped object. |
 | `tracker.show()` | Print the `show()` report for the wrapped object. |
 

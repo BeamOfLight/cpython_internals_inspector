@@ -87,8 +87,8 @@ class TestDictTrackerOperations:
 class TestDictTrackerDelegation:
     def test_get_state_exists(self, patched_get_structure):
         tracker = DictTracker({"a": 1})
-        assert hasattr(tracker, "get_state")
-        assert tracker.get_state() is not None
+        assert hasattr(tracker, "state")
+        assert tracker.state is not None
 
     def test_inspect_exists(self, patched_get_structure, monkeypatch):
         tracker = DictTracker({"a": 1})
