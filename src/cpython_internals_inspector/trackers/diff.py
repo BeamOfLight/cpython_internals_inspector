@@ -11,11 +11,14 @@ from deepdiff import DeepDiff
 from ..utils import _ptr_format
 
 
-_KEY_SLOT_WIDTH: Final = 30
-_VALUE_SLOT_WIDTH: Final = 20
+_KEY_SLOT_WIDTH: Final = 45
+_VALUE_SLOT_WIDTH: Final = 15
 
+# Ключи, значения которых нужно форматировать как строки
+_STR_KEY_SUBSTR: Final = "_info_values_"
 # Ключи, значения которых нужно форматировать как hex-адреса
-_HEX_KEY_SUFFIXES: Final = ("_ptr", "hash", "].me_value")
+_HEX_KEY_SUBSTRS: Final = ("_info_ptr_", "ob_item[")
+_HEX_KEY_SUFFIXES: Final = ("_ptr", "hash", "].me_key", "].me_value")
 
 
 def get_stripped_key(key: str) -> str:
@@ -35,8 +38,19 @@ def format_diff_value(key: str, value: Any) -> str:
     """Отформатировать значение для вывода в diff."""
     if value is None:
         return "NULL"
-    if key.endswith(_HEX_KEY_SUFFIXES):
+    if _STR_KEY_SUBSTR in key:
+        return str(value)
+
+    hex_mode = key.endswith(_HEX_KEY_SUFFIXES)
+    if not hex_mode:
+        for key_substr in _HEX_KEY_SUBSTRS:
+            if key_substr in key:
+                hex_mode = True
+                break
+
+    if hex_mode:
         return _ptr_format(value)
+
     return str(value)
 
 
