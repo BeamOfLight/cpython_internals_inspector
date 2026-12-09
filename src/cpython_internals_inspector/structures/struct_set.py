@@ -5,29 +5,30 @@ from .struct_common import CommonFields
 class SetEntry(TypedDict):
     """Одна ячейка table[] (setentry)."""
 
-    idx: int
     hash: int
-    key_ptr: int | None  # адрес ключа или None для пустого/удалённого слота
-    key: Any  # реальный ключ или None
+    key: int  # адрес ключа или None для пустого/удалённого слота
 
 
 class SetStructure(CommonFields, TypedDict):
     """Результат get_set_structure()."""
 
+    _info_ptr_smalltable: int | None
+    _info_ptr_table: int | None
+    _info_size_smalltable: int  # 8
+    _info_type_fill: str  # "Py_ssize_t"
+    _info_type_finger: str  # "Py_ssize_t"
+    _info_type_hash: str  # "Py_hash_t"
+    _info_type_mask: str  # "Py_ssize_t"
+    _info_type_smalltable: str  # "setentry[]"
+    _info_type_table: str  # "setentry *"
+    _info_type_used: str  # "Py_ssize_t"
+    _info_values_smalltable: list[Any]
+    _info_values_table: list[Any]
     fill: int
-    fill_type: str  # "Py_ssize_t"
-    used: int
-    used_type: str  # "Py_ssize_t"
-    mask: int
-    mask_type: str  # "Py_ssize_t"
-    hash: int
-    hash_type: str  # "Py_hash_t"
     finger: int
-    finger_type: str  # "Py_ssize_t"
-    table_ptr: int | None
-    table_type: str  # "setentry *"
-    table: list[SetEntry]
-    smalltable_ptr: int | None
-    smalltable_size: int  # 8
-    smalltable_type: str  # "setentry[]"
+    hash: int
+    mask: int
     smalltable: list[SetEntry]
+    table: list[SetEntry]
+    used: int
+    # weakreflist: list[int]

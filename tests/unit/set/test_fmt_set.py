@@ -15,45 +15,47 @@ from cpython_internals_inspector.formatters import fmt_set
 def structure_simple_set() -> dict:
     """SetStructure для set с двумя активными элементами."""
     return {
-        "_info_type": "PySetObject *",
-        "_info_type_py": "set",
-        "_info_repr": "{'a', 'b'}",
+        "_info_ptr_smalltable": 0x6000,
+        "_info_ptr_table": 0x5000,
         "_info_ptr": 0x6000,
+        "_info_repr": "{'a', 'b'}",
+        "_info_size_smalltable": 8,
+        "_info_type_fill": "Py_ssize_t",
+        "_info_type_finger": "Py_ssize_t",
+        "_info_type_hash": "Py_hash_t",
+        "_info_type_mask": "Py_ssize_t",
+        "_info_type_py": "set",
+        "_info_type_smalltable": "setentry[]",
+        "_info_type_table": "setentry *",
+        "_info_type_used": "Py_ssize_t",
+        "_info_type": "PySetObject *",
+        "_info_values_smalltable": ["a", "b", None, None, None, None, None, None],
+        "_info_values_table": ["a", "b", None, None, None, None, None, None],
         "fill": 2,
-        "fill_type": "Py_ssize_t",
-        "used": 2,
-        "used_type": "Py_ssize_t",
-        "mask": 7,
-        "mask_type": "Py_ssize_t",
-        "hash": -1,
-        "hash_type": "Py_hash_t",
         "finger": 0,
-        "finger_type": "Py_ssize_t",
-        "table_ptr": 0x5000,
-        "table_type": "setentry *",
-        "table": [
-            {"idx": 0, "hash": 0x1111, "key_ptr": 0x2000, "key": "a"},
-            {"idx": 1, "hash": 0x2222, "key_ptr": 0x2001, "key": "b"},
-            {"idx": 2, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 3, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 4, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 5, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 6, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 7, "hash": 0, "key_ptr": None, "key": None},
-        ],
-        "smalltable_ptr": 0x6000,
-        "smalltable_size": 8,
-        "smalltable_type": "setentry[]",
+        "hash": -1,
+        "mask": 7,
         "smalltable": [
-            {"idx": 0, "hash": 0x1111, "key_ptr": 0x2000, "key": "a"},
-            {"idx": 1, "hash": 0x2222, "key_ptr": 0x2001, "key": "b"},
-            {"idx": 2, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 3, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 4, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 5, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 6, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 7, "hash": 0, "key_ptr": None, "key": None},
+            {"hash": 0x1111, "key": 0x2000},
+            {"hash": 0x2222, "key": 0x2001},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
         ],
+        "table": [
+            {"hash": 0x1111, "key": 0x2000},
+            {"hash": 0x2222, "key": 0x2001},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+        ],
+        "used": 2,
     }
 
 
@@ -61,39 +63,47 @@ def structure_simple_set() -> dict:
 def structure_frozenset() -> dict:
     """SetStructure для frozenset с вычисленным хэшем."""
     return {
-        "_info_type": "PySetObject *",
-        "_info_type_py": "frozenset",
-        "_info_repr": "frozenset({'a', 'b'})",
+        "_info_ptr_smalltable": 0x6000,
+        "_info_ptr_table": 0x5000,
         "_info_ptr": 0x6000,
-        "fill": 1,
-        "fill_type": "Py_ssize_t",
-        "used": 1,
-        "used_type": "Py_ssize_t",
-        "mask": 7,
-        "mask_type": "Py_ssize_t",
-        "hash": 0xDEADBEEF,
-        "hash_type": "Py_hash_t",
+        "_info_repr": "frozenset({'a', 'b'})",
+        "_info_size_smalltable": 8,
+        "_info_type_fill": "Py_ssize_t",
+        "_info_type_finger": "Py_ssize_t",
+        "_info_type_hash": "Py_hash_t",
+        "_info_type_mask": "Py_ssize_t",
+        "_info_type_py": "frozenset",
+        "_info_type_smalltable": "setentry[]",
+        "_info_type_table": "setentry *",
+        "_info_type_used": "Py_ssize_t",
+        "_info_type": "PySetObject *",
+        "_info_values_smalltable": ["a", "b", None, None, None, None, None, None],
+        "_info_values_table": ["a", "b", None, None, None, None, None, None],
+        "fill": 2,
         "finger": 0,
-        "finger_type": "Py_ssize_t",
-        "table_ptr": 0x5000,
-        "table_type": "setentry *",
-        "table": [
-            {"idx": 0, "hash": 0xABCD, "key_ptr": 0x3000, "key": "x"},
-            {"idx": 1, "hash": 0, "key_ptr": None, "key": None},
-        ],
-        "smalltable_ptr": 0x6000,
-        "smalltable_size": 8,
-        "smalltable_type": "setentry[]",
+        "hash": 0xDEADBEEF,
+        "mask": 7,
         "smalltable": [
-            {"idx": 0, "hash": 0xABCD, "key_ptr": 0x3000, "key": "x"},
-            {"idx": 1, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 2, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 3, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 4, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 5, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 6, "hash": 0, "key_ptr": None, "key": None},
-            {"idx": 7, "hash": 0, "key_ptr": None, "key": None},
+            {"hash": 0x1111, "key": 0x2000},
+            {"hash": 0x2222, "key": 0x2001},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
         ],
+        "table": [
+            {"hash": 0x1111, "key": 0x2000},
+            {"hash": 0x2222, "key": 0x2001},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+            {"hash": 0, "key": None},
+        ],
+        "used": 2,
     }
 
 
@@ -101,31 +111,29 @@ def structure_frozenset() -> dict:
 def structure_empty_set() -> dict:
     """SetStructure для пустого set."""
     return {
+        "_info_ptr_smalltable": 0x6000,
+        "_info_ptr_table": 0x5000,
         "_info_ptr": 0x6000,
-        "_info_repr": "{'a', 'b'}",
-        "_info_type": "PySetObject *",
+        "_info_repr": "set()",
+        "_info_size_smalltable": 8,
+        "_info_type_fill": "Py_ssize_t",
+        "_info_type_finger": "Py_ssize_t",
+        "_info_type_hash": "Py_hash_t",
+        "_info_type_mask": "Py_ssize_t",
         "_info_type_py": "set",
-        "fill": 0,
-        "fill_type": "Py_ssize_t",
-        "used": 0,
-        "used_type": "Py_ssize_t",
-        "mask": 7,
-        "mask_type": "Py_ssize_t",
-        "hash": -1,
-        "hash_type": "Py_hash_t",
+        "_info_type_smalltable": "setentry[]",
+        "_info_type_table": "setentry *",
+        "_info_type_used": "Py_ssize_t",
+        "_info_type": "PySetObject *",
+        "_info_values_smalltable": [None] * 8,
+        "_info_values_table": [None] * 8,
+        "fill": 2,
         "finger": 0,
-        "finger_type": "Py_ssize_t",
-        "table_ptr": 0x5000,
-        "table_type": "setentry *",
-        "table": [
-            {"idx": i, "hash": 0, "key_ptr": None, "key": None} for i in range(8)
-        ],
-        "smalltable_ptr": 0x6000,
-        "smalltable_size": 8,
-        "smalltable_type": "setentry[]",
-        "smalltable": [
-            {"idx": i, "hash": 0, "key_ptr": None, "key": None} for i in range(8)
-        ],
+        "hash": -1,
+        "mask": 7,
+        "smalltable": [{"hash": 0, "key": None} for i in range(8)],
+        "table": [{"hash": 0, "key": None} for i in range(8)],
+        "used": 2,
     }
 
 
@@ -171,38 +179,6 @@ def test_get_set_object_table_does_not_mutate_source(structure_simple_set):
     fmt_set._get_set_object_table(structure_simple_set)
     assert structure_simple_set["hash"] == original_hash
     assert structure_simple_set["mask"] == original_mask
-
-
-# ---------------------------------------------------------------------------
-# _format_setentry_key
-# ---------------------------------------------------------------------------
-
-
-def test_format_setentry_key_str():
-    assert fmt_set._format_setentry_key({"key": "hello"}) == "hello"
-
-
-def test_format_setentry_key_int():
-    assert fmt_set._format_setentry_key({"key": 42}) == "42"
-
-
-def test_format_setentry_key_none():
-    assert fmt_set._format_setentry_key({"key": None}) == "NULL"
-
-
-def test_format_setentry_key_missing():
-    assert fmt_set._format_setentry_key({}) == "NULL"
-
-
-def test_format_setentry_key_long_str_truncated():
-    result = fmt_set._format_setentry_key({"key": "x" * 100})
-    assert len(result) <= 20
-    assert result.endswith("...")
-
-
-def test_format_setentry_key_tuple():
-    result = fmt_set._format_setentry_key({"key": (1, 2, 3)})
-    assert result == "(1, 2, 3)"
 
 
 # ---------------------------------------------------------------------------

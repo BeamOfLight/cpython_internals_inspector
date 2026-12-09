@@ -22,9 +22,9 @@ def _cut_long_str(text: str, max_length: int = MAX_TABLE_VALUE_LEN) -> str:
     return text
 
 
-def _format_value(value: Any) -> str:
+def _format_value(value: Any, default: str = "") -> str:
     if value is None:
-        return ""
+        return default
     if isinstance(value, str):
         return value
     return repr(value)
