@@ -244,7 +244,7 @@ def test_key_indices_table_basic(keys_general):
     assert "int8_t[] dk_indices" in text
     assert "EMPTY" in text
     assert "n_0" in text
-    assert "slot_0" in text
+    assert "ix_0" in text
 
 
 def test_key_indices_table_uses_labels(keys_general):

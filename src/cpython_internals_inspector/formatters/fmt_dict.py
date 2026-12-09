@@ -90,7 +90,7 @@ def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
     table = PrettyTable(title=f"{dk_indices_elem_type}[] dk_indices")
     headers: list[str] = []
     for c in range(columns_cnt):
-        headers += [f"n_{c}", f"slot_{c}"]
+        headers += [f"n_{c}", f"ix_{c}"]
     table.field_names = headers
     table.align = "l"
 

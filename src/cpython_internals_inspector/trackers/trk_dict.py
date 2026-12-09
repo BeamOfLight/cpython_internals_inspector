@@ -1,6 +1,7 @@
 from typing import Any, Hashable
 
 from .trk_base import BaseTracker
+from .probing import emulate_probing
 
 
 _SENTINEL = object()
@@ -10,7 +11,13 @@ class DictTracker(BaseTracker[dict[Any, Any]]):
     _target_type = dict
 
     def __getitem__(self, key):
-        return self._obj[key]
+        print(emulate_probing(key, self.state))
+        res = None
+        try:
+            res = self._obj[key]
+        except KeyError as exc:
+            print(exc)
+        return res
 
     def __setitem__(self, key, value):
         self._obj[key] = value
