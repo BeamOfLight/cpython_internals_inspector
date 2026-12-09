@@ -36,7 +36,7 @@ def test_ptr_format(ptr: Any, expected_result: str):
 def test_returns_prettytable():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
@@ -46,7 +46,7 @@ def test_returns_prettytable():
 def test_title_is_set():
     table = utils.create_base_structure_table(
         title="MyTitle",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
@@ -56,21 +56,21 @@ def test_title_is_set():
 def test_field_names_are_fixed():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
-    assert list(table.field_names) == ["_info_type", "field", "value", "comment"]
+    assert list(table.field_names) == ["type", "field", "value", "comment"]
 
 
 def test_alignment_is_left():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
-    assert table.align["_info_type"] == "l"
+    assert table.align["type"] == "l"
     assert table.align["field"] == "l"
     assert table.align["value"] == "l"
     assert table.align["comment"] == "l"
@@ -94,7 +94,7 @@ def test_skips_field_without_type():
 def test_skips_field_without_value():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a_type": "int"},  # нет a
+        src={"_info_type_a": "int"},  # нет a
         fields=["a"],
         comments={},
     )
@@ -104,7 +104,7 @@ def test_skips_field_without_value():
 def test_skips_missing_field_entirely():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a", "b"],  # b отсутствует
         comments={},
     )
@@ -114,7 +114,7 @@ def test_skips_missing_field_entirely():
 def test_empty_fields_list():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=[],
         comments={},
     )
@@ -129,7 +129,7 @@ def test_empty_fields_list():
 def test_uses_ptr_when_available():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 0x1234, "a_type": "int", "a_ptr": 0x5678},
+        src={"a": 0x1234, "_info_type_a": "int", "_info_ptr_a": 0x5678},
         fields=["a"],
         comments={},
     )
@@ -141,7 +141,7 @@ def test_uses_ptr_when_available():
 def test_uses_value_when_no_ptr():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 42, "a_type": "int"},
+        src={"a": 42, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
@@ -152,7 +152,7 @@ def test_uses_value_when_no_ptr():
 def test_uses_ptr_when_ptr_is_none():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 42, "a_type": "int", "a_ptr": None},
+        src={"a": 42, "_info_type_a": "int", "_info_ptr_a": None},
         fields=["a"],
         comments={},
     )
@@ -164,7 +164,7 @@ def test_uses_ptr_when_ptr_is_none():
 def test_uses_ptr_when_ptr_is_zero():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 42, "a_type": "int", "a_ptr": 0},
+        src={"a": 42, "_info_type_a": "int", "_info_ptr_a": 0},
         fields=["a"],
         comments={},
     )
@@ -180,7 +180,7 @@ def test_uses_ptr_when_ptr_is_zero():
 def test_comment_is_set():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={"a": "my comment"},
     )
@@ -191,7 +191,7 @@ def test_comment_is_set():
 def test_comment_is_empty_when_not_provided():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={},
     )
@@ -202,7 +202,7 @@ def test_comment_is_empty_when_not_provided():
 def test_comment_for_unknown_field_is_ignored():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "int"},
+        src={"a": 1, "_info_type_a": "int"},
         fields=["a"],
         comments={"b": "unused"},
     )
@@ -220,11 +220,11 @@ def test_row_order_matches_fields():
         title="Test",
         src={
             "a": 1,
-            "a_type": "int",
+            "_info_type_a": "int",
             "b": 2,
-            "b_type": "long",
+            "_info_type_b": "long",
             "c": 3,
-            "c_type": "short",
+            "_info_type_c": "short",
         },
         fields=["c", "a", "b"],
         comments={},
@@ -235,7 +235,7 @@ def test_row_order_matches_fields():
 def test_type_is_taken_from_type_field():
     table = utils.create_base_structure_table(
         title="Test",
-        src={"a": 1, "a_type": "my_type"},
+        src={"a": 1, "_info_type_a": "my_type"},
         fields=["a"],
         comments={},
     )
@@ -248,9 +248,9 @@ def test_multiple_fields():
         title="Test",
         src={
             "a": 1,
-            "a_type": "int",
+            "_info_type_a": "int",
             "b": 2,
-            "b_type": "long",
+            "_info_type_b": "long",
         },
         fields=["a", "b"],
         comments={"a": "comment_a", "b": "comment_b"},

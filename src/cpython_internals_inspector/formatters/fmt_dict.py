@@ -1,41 +1,17 @@
 """Форматирование данных, полученных из get_structure()."""
 
 from typing import Any, Final
+
 from prettytable import PrettyTable
+
 from ..structures import struct_dict
 from .. import utils
 
 
 MIN_COLUMN_HEIGHT: Final = 8
 
-DKIX_EMPTY: Final = -1
-DKIX_DUMMY: Final = -2
-
-KIND_NAMES: Final[dict[int, str]] = {
-    0: "GENERAL",
-    1: "UNICODE",
-    2: "SPLIT",
-}
-
 DK_ENTRIES_ELEM_TYPE_KEY: Final = "PyDictKeyEntry"
 DK_ENTRIES_ELEM_TYPE_UNICODE: Final = "PyDictUnicodeEntry"
-
-# ---------------------------------------------------------------------------
-# Вспомогательные функции
-# ---------------------------------------------------------------------------
-
-
-def _kind_to_str(kind: int) -> str:
-    return KIND_NAMES.get(kind, "UNKNOWN")
-
-
-def _format_index_slot(val: int) -> str:
-    if val == DKIX_EMPTY:
-        return "EMPTY"
-    if val == DKIX_DUMMY:
-        return "DUMMY"
-    return str(val)
-
 
 # ---------------------------------------------------------------------------
 # Секции вывода
@@ -59,12 +35,12 @@ def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> Pretty
 def _getstruct_dict_keys_object_table(
     structure: struct_dict.DictStructure, keys: struct_dict.MaKeys
 ) -> PrettyTable:
-    kind = _kind_to_str(keys["dk_kind"])
+    kind = keys["_info_dk_kind"]
     dk_size = 1 << keys["dk_log2_size"]
     dk_size_in_bytes = 1 << keys["dk_log2_index_bytes"]
 
     table = utils.create_base_structure_table(
-        title=f"{structure['ma_keys_type']}ma_keys",
+        title=f"{structure['_info_type_ma_keys']}ma_keys",
         src=keys,
         fields=(
             "dk_refcnt",
@@ -103,8 +79,8 @@ def _getstruct_dict_keys_object_table(
 
 def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
     dk_size = 1 << keys["dk_log2_size"]
-    indices = list(keys["dk_indices"])
-    dk_indices_elem_type = keys["dk_indices_elem_type"]
+    labels = keys["_info_dk_indices"]
+    dk_indices_elem_type = keys["_info_dk_indices_elem_type"]
 
     rows_per_column = 1
     if dk_size > 1:
@@ -122,14 +98,14 @@ def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
         row: list[str] = []
         for col_idx in range(columns_cnt):
             idx = col_idx * rows_per_column + row_idx
-            row += [str(idx), _format_index_slot(indices[idx])]
+            row += [str(idx), labels[idx]]
         table.add_row(row)
 
     return table
 
 
 def _entries_field_names(dk_entries_elem_type: str) -> list[str]:
-    fields = ["n", "me_key", "me_value", "comment_key", "comment_value"]
+    fields = ["n", "me_key", "me_value", "*me_key", "*me_value"]
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
         fields.insert(1, "hash")
     elif dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
@@ -140,12 +116,27 @@ def _entries_field_names(dk_entries_elem_type: str) -> list[str]:
 
 
 def _entry_row(
-    i: int, entry: struct_dict.Entry, dk_entries_elem_type: str
+    i: int,
+    entry: struct_dict.Entry | None,
+    value_entry: struct_dict.EntryValue | None,
+    dk_entries_elem_type: str,
 ) -> list[Any]:
+    if entry is None:
+        return [i] + [""] * (len(_entries_field_names(dk_entries_elem_type)) - 1)
+
     me_key = utils._hex_format(entry.get("me_key"))
     me_value = utils._hex_format(entry.get("me_value"))
-    comment_key = utils._cut_long_str(utils._format_value(entry.get("key")))
-    comment_value = utils._cut_long_str(utils._format_value(entry.get("value")))
+
+    if value_entry is None:
+        comment_key = ""
+        comment_value = ""
+    else:
+        comment_key = utils._cut_long_str(
+            utils._format_value(value_entry.get("me_key"))
+        )
+        comment_value = utils._cut_long_str(
+            utils._format_value(value_entry.get("me_value"))
+        )
 
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
         return [
@@ -158,25 +149,24 @@ def _entry_row(
         ]
 
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        comment_hash = utils._hex_format(hash(entry.get("key")))
+        key_obj = value_entry.get("me_key") if value_entry else None
+        comment_hash = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
         return [i, me_key, me_value, comment_key, comment_value, comment_hash]
 
     raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
 
 
 def _getstruct_dict_key_entries_table(keys: struct_dict.MaKeys) -> PrettyTable:
-    dk_entries_elem_type = keys["dk_entries_elem_type"]
+    dk_entries_elem_type = keys["_info_dk_entries_elem_type"]
     table = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
         field_names=_entries_field_names(dk_entries_elem_type),
     )
 
-    empty_row_len = len(table.field_names) - 1
-    for i, entry in enumerate(keys["dk_entries"]):
-        if entry is None:
-            table.add_row([i] + [""] * empty_row_len)
-        else:
-            table.add_row(_entry_row(i, entry, dk_entries_elem_type))
+    entries = keys["dk_entries"]
+    values = keys["_info_values_dk_entries"]
+    for i, (entry, value_entry) in enumerate(zip(entries, values)):
+        table.add_row(_entry_row(i, entry, value_entry, dk_entries_elem_type))
 
     return table
 
@@ -185,7 +175,7 @@ def _getstruct_dict_values_object_table(
     structure: struct_dict.DictStructure, ma_values: struct_dict.MaValues
 ) -> PrettyTable:
     table = utils.create_base_structure_table(
-        title=f"{structure['ma_values_type']}ma_values",
+        title=f"{structure['_info_type_ma_values']}ma_values",
         src=ma_values,
         fields=("capacity", "size", "embedded", "valid", "values"),
         comments={
@@ -203,21 +193,18 @@ def _getstruct_dict_values_table(
     ma_values: struct_dict.MaValues, dk_nentries: int
 ) -> PrettyTable:
     table = PrettyTable(
-        title=f"{ma_values['values_type']}values",
-        field_names=("n", "value", "comment_value"),
+        title=f"{ma_values['_info_type_values']}values",
+        field_names=("n", "ptr", "comment_value"),
     )
 
-    values_cnt = dk_nentries
-    if "size" in ma_values:
-        values_cnt = ma_values["size"]
-
-    for i in range(values_cnt):
-        item = ma_values["values"][i]
+    ptrs = ma_values["values"]
+    values = ma_values["_info_values_values"]
+    for idx, (ptr, value) in enumerate(zip(ptrs, values)):
         table.add_row(
             [
-                i,
-                utils._hex_format(item["ptr"]),
-                utils._format_value(item["value"]),
+                idx,
+                utils._hex_format(ptr),
+                utils._format_value(value),
             ]
         )
 
