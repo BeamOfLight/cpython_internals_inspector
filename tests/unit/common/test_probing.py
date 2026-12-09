@@ -53,29 +53,6 @@ def test_kind_slot_label(ix, expected):
 
 
 # ---------------------------------------------------------------------------
-# _format_step
-# ---------------------------------------------------------------------------
-
-
-def test_format_step_contains_fields():
-    line = probing._format_step(0, 3, 5, 0xDEAD)
-    assert "step 0" in line
-    assert "i=3" in line
-    assert "ix=5" in line
-    assert "perturb=0xdead" in line
-
-
-def test_format_step_empty():
-    line = probing._format_step(1, 0, probing.DKIX_EMPTY, 0)
-    assert "EMPTY" in line
-
-
-def test_format_step_dummy():
-    line = probing._format_step(1, 0, probing.DKIX_DUMMY, 0)
-    assert "DUMMY" in line
-
-
-# ---------------------------------------------------------------------------
 # emulate_probing: базовые сценарии
 # ---------------------------------------------------------------------------
 
@@ -84,7 +61,7 @@ def test_emulate_probing_prints_structure(capsys):
     """print(structure) в начале функции выводит структуру в stdout."""
     structure = make_structure([-1, -1], [None, None], [None, None])
     out = probing.emulate_probing("a", structure)
-    assert "key not found" in out
+    assert "KEY_NOT_FOUND" in out
 
 
 def test_emulate_probing_unhashable_key():
@@ -106,7 +83,7 @@ def test_emulate_probing_empty_slot_immediately():
     )
     result = probing.emulate_probing("a", structure)
     assert "EMPTY" in result
-    assert "key not found" in result
+    assert "KEY_NOT_FOUND" in result
 
 
 def test_emulate_probing_found():
@@ -160,7 +137,7 @@ def test_emulate_probing_hash_differs_then_empty():
     structure = make_structure(indices, entries, info_values)
     result = probing.emulate_probing(key, structure)
     assert "differs from" in result
-    assert "key not found" in result
+    assert "KEY_NOT_FOUND" in result
 
 
 def test_emulate_probing_hash_matches_key_differs():
@@ -195,7 +172,7 @@ def test_emulate_probing_dummy_then_empty():
     result = probing.emulate_probing(key, structure)
     assert "DUMMY" in result
     assert "continue probing" in result
-    assert "key not found" in result
+    assert "KEY_NOT_FOUND" in result
 
 
 def test_emulate_probing_ix_out_of_range():
@@ -212,7 +189,7 @@ def test_emulate_probing_ix_out_of_range():
 
     structure = make_structure(indices, entries, info_values, dk_nentries=1)
     result = probing.emulate_probing(key, structure)
-    assert "out of range" in result
+    assert "OUT_OF_RANGE" in result
     assert "inconsistent structure" in result
 
 
@@ -260,9 +237,10 @@ def test_emulate_probing_perturb_shifts():
     structure = make_structure(indices, [], [], dk_nentries=0)
     result = probing.emulate_probing(key, structure)
 
-    expected_perturb = hash_value >> probing.PERTURB_SHIFT
+    perturb = hash_value & probing.SIZE_T_MASK
+    expected_perturb = perturb >> probing.PERTURB_SHIFT
     assert (
-        f"perturb {hash_value:#x} >> {probing.PERTURB_SHIFT} = {expected_perturb:#x}"
+        f"next_perturb = {perturb:#x} >> {probing.PERTURB_SHIFT} = {expected_perturb:#x}"
         in result
     )
 
@@ -303,3 +281,36 @@ def test_emulate_probing_contains_mask_line():
     result = probing.emulate_probing("a", structure)
     assert "mask = 0x7" in result
     assert "dk_size = 8" in result
+
+
+def test_emulate_probing_entry_hash_none():
+    """Покрывает ветку entry_hash = None: UNICODE-запись без hash
+    и без entry_key в _info_values_dk_entries."""
+    key = "a"
+    hash_value = hash(key)
+    mask = 7
+    i = hash_value & mask
+
+    indices = [-1] * 8
+    indices[i] = 0  # указываем на запись 0
+
+    # UNICODE-запись: нет поля "hash"
+    entries = [{"me_key": 0x1000, "me_value": 0x2000}]
+
+    # _info_values_dk_entries[0] = None -> entry_key останется None
+    info_values = [None]
+
+    structure = {
+        "ma_keys": {
+            "dk_indices": indices,
+            "dk_entries": entries,
+            "dk_nentries": 1,
+            "_info_values_dk_entries": info_values,
+        },
+    }
+
+    result = probing.emulate_probing(key, structure)
+
+    # entry_hash = None -> HASH_DIFFERS с hash = NULL
+    assert "HASH_DIFFERS" in result
+    assert "hash = NULL" in result

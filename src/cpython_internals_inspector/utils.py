@@ -30,7 +30,17 @@ def _format_value(value: Any, default: str = "") -> str:
     return repr(value)
 
 
-def _hex_format(number: Any) -> str:
+def _hex_format(number: Any, default: str = "") -> str:
+    if number is None:
+        return default
+    if not isinstance(number, int):
+        raise ValueError(
+            f"An integer is expected: {number}. Current type: {type(number)}"
+        )
+    return f"{number:#x}"
+
+
+def _hex_address_format(number: Any) -> str:
     if number is None:
         return "NULL"
     if not isinstance(number, int):
@@ -44,9 +54,9 @@ def _ptr_format(ptr: Any) -> str:
     if ptr is None:
         return "NULL"
     if isinstance(ptr, int):
-        return _hex_format(ptr)
+        return _hex_address_format(ptr)
     if isinstance(ptr, str) and ptr.isdigit():
-        return _hex_format(int(ptr))
+        return _hex_address_format(int(ptr))
     return repr(ptr)
 
 

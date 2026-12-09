@@ -22,14 +22,32 @@
         i = (5*i + 1 + perturb) & mask;
 """
 
+import ctypes
+from enum import StrEnum, auto
 from typing import Final, Hashable
 
+from prettytable import PrettyTable
+
 from ..structures import struct_dict
+from ..utils import _hex_format
 
 
-PERTURB_SHIFT: Final = 5
 DKIX_EMPTY: Final = -1
 DKIX_DUMMY: Final = -2
+PERTURB_SHIFT: Final = 5
+SIZE_T_MASK: Final = (1 << (ctypes.sizeof(ctypes.c_size_t) * 8)) - 1
+
+
+class _Statuses(StrEnum):
+    DUMMY = auto()
+    ENTRY_NONE = auto()
+    FOUND = auto()
+    HASH_DIFFERS = auto()
+    KEY_DIFFERS = auto()
+    KEY_NOT_FOUND = auto()
+    MAX_STEPS = auto()
+    OUT_OF_RANGE = auto()
+    UNKNOWN = auto()
 
 
 def _kind_slot_label(ix: int) -> str:
@@ -40,14 +58,46 @@ def _kind_slot_label(ix: int) -> str:
     return str(ix)
 
 
-def _format_step(step: int, i: int, ix: int, perturb: int) -> str:
-    """Сформировать одну строку отчёта для шага probing."""
-    return (
-        f"  step {step}: "
-        f"i={i}, "
-        f"ix={ix} ({_kind_slot_label(ix)}), "
-        f"perturb={perturb:#x}, "
+def _make_probing_table() -> PrettyTable:
+    table = PrettyTable(
+        title="Probing steps",
+        align="l",
+        field_names=(
+            "n",
+            "i",
+            "perturb",
+            "comment",
+        ),
     )
+
+    table.max_width = {
+        "n": 2,
+        "i": 3,
+        "perturb": 9,
+        "comment": 60,
+    }
+
+    return table
+
+
+def _add_table_row(
+    table: PrettyTable,
+    step: int,
+    i: int,
+    ix: int,
+    perturb: int,
+    status: _Statuses,
+    comment: str = "",
+):
+    ix_comment = f"ix = dk_indices[{i}] = {ix}"
+    if ix < 0:
+        ix_comment += f" ({_kind_slot_label(ix)})"
+
+    status_comment = status.upper()
+    if status in (_Statuses.DUMMY, _Statuses.KEY_DIFFERS, _Statuses.HASH_DIFFERS):
+        status_comment += " => continue probing"
+    res_comment = "\n".join(list(filter(None, [ix_comment, comment, status_comment])))
+    table.add_row([step, i, f"{perturb:#x}", res_comment])
 
 
 def emulate_probing(
@@ -57,7 +107,8 @@ def emulate_probing(
 ) -> str:
     """Эмулировать probing-алгоритм CPython для ключа key.
 
-    Возвращает человекочитаемый отчёт о каждом шаге probing.
+    Возвращает человекочитаемый отчёт: заголовок с hash/mask/initial i,
+    затем таблицу шагов probing.
 
     Параметры:
       key        — ключ, который ищется в словаре.
@@ -78,41 +129,62 @@ def emulate_probing(
     except TypeError:
         return f"Key {key!r} is not hashable"
 
-    # Начальный индекс: i = hash & mask
     i = hash_value & mask
-    perturb = hash_value
+    perturb = hash_value & SIZE_T_MASK
 
     lines: list[str] = [
         f"Probing for key {key!r}",
         f"  hash = {hash_value:#x}",
         f"  mask = {mask:#x} (dk_size = {mask + 1})",
         f"  initial i = hash & mask = {i}",
-        f"  initial perturb = hash = {perturb:#x}",
+        f"  initial perturb = hash & {SIZE_T_MASK:#x} = {perturb:#x}",
+        "  next_i = (5 * i + 1 + perturb) & mask",
         "",
     ]
 
+    table = _make_probing_table()
+
     for step in range(max_steps):
         ix = dk_indices[i]
-        lines.append(_format_step(step, i, ix, perturb))
+        status = _Statuses.UNKNOWN
+
+        probe_comment = ""
+        next_perturb_comment = ""
+        next_i_comment = ""
 
         if ix == DKIX_EMPTY:
-            lines.append(f"    -> slot {i} is EMPTY, key not found")
-            return "\n".join(lines)
+            _add_table_row(table, step, i, ix, perturb, _Statuses.KEY_NOT_FOUND)
+            break
 
         if ix == DKIX_DUMMY:
-            lines.append(f"    -> slot {i} is DUMMY, continue probing")
+            status = _Statuses.DUMMY
         else:
             if ix >= dk_nentries:
-                lines.append(
-                    f"    -> ix={ix} out of range (dk_nentries={dk_nentries}), "
-                    f"inconsistent structure"
+                _add_table_row(
+                    table,
+                    step,
+                    i,
+                    ix,
+                    perturb,
+                    _Statuses.OUT_OF_RANGE,
+                    comment=(
+                        f"ix={ix} out of range (dk_nentries={dk_nentries}), inconsistent structure"
+                    ),
                 )
-                return "\n".join(lines)
+                break
 
             entry = dk_entries[ix]
             if entry is None:
-                lines.append(f"    -> dk_entries[{ix}] is None, inconsistent structure")
-                return "\n".join(lines)
+                _add_table_row(
+                    table,
+                    step,
+                    i,
+                    ix,
+                    perturb,
+                    _Statuses.ENTRY_NONE,
+                    comment=(f"dk_entries[{ix}] is None, inconsistent structure"),
+                )
+                break
 
             entry_key = None
             if info_values is not None and ix < len(info_values):
@@ -122,35 +194,73 @@ def emulate_probing(
 
             if "hash" in entry:
                 entry_hash = entry["hash"]
-            else:
+            elif entry_key is not None:
                 entry_hash = hash(entry_key)
+            else:
+                entry_hash = None
 
             if entry_hash is not None and entry_hash == hash_value:
                 if entry_key == key:
-                    lines.append(
-                        f"    -> FOUND: dk_entries[{ix}] has matching hash "
-                        f"and key {key!r}"
+                    _add_table_row(
+                        table,
+                        step,
+                        i,
+                        ix,
+                        perturb,
+                        _Statuses.FOUND,
+                        comment=f"dk_entries[{ix}] has matching hash and key {key!r}",
                     )
-                    return "\n".join(lines)
-                lines.append(
-                    f"    -> hash matches dk_entries[{ix}] but key differs "
-                    f"(entry key = {entry_key!r}), continue probing"
+                    break
+
+                status = _Statuses.KEY_DIFFERS
+                probe_comment = (
+                    f"hash matches dk_entries[{ix}] but key differs"
+                    f"(entry key = {entry_key!r})"
                 )
             else:
-                lines.append(
-                    f"    -> dk_entries[{ix}] hash = {entry_hash:#x}, "
-                    f"differs from {hash_value:#x}, continue probing"
+                hash_str = _hex_format(entry_hash, default="NULL")
+                status = _Statuses.HASH_DIFFERS
+                probe_comment = (
+                    f"dk_entries[{ix}].hash = {hash_str} "
+                    f"differs from {_hex_format(hash_value)}"
                 )
 
         # Следующий шаг: perturb >>= PERTURB_SHIFT; i = (5*i + 1 + perturb) & mask
         old_i = i
         old_perturb = perturb
         perturb >>= PERTURB_SHIFT
-        i = (5 * old_i + 1 + perturb) & mask
-        lines.append(
-            f"    next: perturb {old_perturb:#x} >> {PERTURB_SHIFT} = {perturb:#x}, "
-            f"i = (5*{old_i} + 1 + {perturb:#x}) & {mask:#x} = {i}"
+        next_i_val = (5 * old_i + 1 + perturb) & mask
+
+        next_perturb_comment = (
+            f"next_perturb = {old_perturb:#x} >> {PERTURB_SHIFT} = {perturb:#x}"
+        )
+        next_i_comment = (
+            f"next_i = (5*{old_i} + 1 + {perturb:#x}) & {mask:#x} = {next_i_val}"
         )
 
-    lines.append(f"    -> reached max_steps={max_steps}, aborting")
+        _add_table_row(
+            table,
+            step,
+            i,
+            ix,
+            old_perturb,
+            status,
+            comment="\n".join([probe_comment, next_perturb_comment, next_i_comment]),
+        )
+
+        table.add_divider()
+        i = next_i_val
+
+    else:
+        _add_table_row(
+            table,
+            max_steps,
+            i,
+            ix,
+            perturb,
+            _Statuses.MAX_STEPS,
+            comment=f"reached max_steps={max_steps}, aborting",
+        )
+
+    lines.append(str(table))
     return "\n".join(lines)

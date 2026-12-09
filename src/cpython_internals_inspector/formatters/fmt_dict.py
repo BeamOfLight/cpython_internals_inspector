@@ -124,8 +124,8 @@ def _entry_row(
     if entry is None:
         return [i] + [""] * (len(_entries_field_names(dk_entries_elem_type)) - 1)
 
-    me_key = utils._hex_format(entry.get("me_key"))
-    me_value = utils._hex_format(entry.get("me_value"))
+    me_key = utils._hex_address_format(entry.get("me_key"))
+    me_value = utils._hex_address_format(entry.get("me_value"))
 
     if value_entry is None:
         comment_key = ""
@@ -203,7 +203,7 @@ def _getstruct_dict_values_table(
         table.add_row(
             [
                 idx,
-                utils._hex_format(ptr),
+                utils._hex_address_format(ptr),
                 utils._format_value(value),
             ]
         )

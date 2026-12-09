@@ -12,18 +12,23 @@ class DictTracker(BaseTracker[dict[Any, Any]]):
 
     def __getitem__(self, key):
         print(emulate_probing(key, self.state))
+
         res = None
         try:
             res = self._obj[key]
         except KeyError as exc:
-            print(exc)
+            print(f"Key was not found: {exc}")
         return res
 
     def __setitem__(self, key, value):
+        print(emulate_probing(key, self.state), end="\n\n")
+
         self._obj[key] = value
         self._show_diff()
 
     def __delitem__(self, key):
+        print(emulate_probing(key, self.state))
+
         del self._obj[key]
         self._show_diff()
 

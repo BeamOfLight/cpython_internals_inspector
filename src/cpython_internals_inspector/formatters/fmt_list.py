@@ -45,7 +45,7 @@ def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
 
     for idx in range(structure["allocated"]):
         if idx >= len(structure["ob_item"]):
-            table.add_row([idx, utils._hex_format(None), ""])
+            table.add_row([idx, utils._hex_address_format(None), ""])
             continue
 
         ptr = structure["ob_item"][idx]
@@ -53,7 +53,7 @@ def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
         table.add_row(
             [
                 idx,
-                utils._hex_format(ptr),
+                utils._hex_address_format(ptr),
                 utils._format_value(value),
             ]
         )
