@@ -107,7 +107,7 @@ class TestBaseTrackerShowDiff:
     def test_show_diff_uses_compare_states(self, patched_get_structure, monkeypatch):
         calls = []
 
-        def fake_compare_states(old, new):
+        def fake_compare_states(old, new, show_info=False):
             calls.append((old, new))
             return ("formatted", {"raw": True})
 

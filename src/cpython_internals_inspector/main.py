@@ -38,7 +38,7 @@ def show_structure(obj: Inspectable, /) -> None:
     pprint(get_structure(obj))
 
 
-def compare(obj1: Inspectable, obj2: Inspectable, /) -> None:
+def compare(obj1: Inspectable, obj2: Inspectable, /, show_info: bool = True) -> None:
     """Сравнить внутренние структуры двух объектов и отобразить diff.
 
     Оба объекта должны быть одного типа. Если типы разные, DeepDiff
@@ -50,4 +50,4 @@ def compare(obj1: Inspectable, obj2: Inspectable, /) -> None:
             f"compare() expects objects of the same type: "
             f"{type(obj1).__name__} vs {type(obj2).__name__}"
         )
-    print(compare_states(get_structure(obj1), get_structure(obj2))[0])
+    print(compare_states(get_structure(obj1), get_structure(obj2), show_info)[0])
