@@ -16,10 +16,10 @@ Output:
 <!-- docsub: include templates/generated/examples_compare/0_out_py314.tmpl -->
 ```
 Values changed:
-  ob_digit_ptr                               0xad7e88 => 0xad8ae8
-  ob_digit[0].digit                                 1 => 100
-  repr                                              1 => 100
-  ptr                                        11370096 => 11373264
+  _info_ptr_ob_digit                                   0xad7e88 => 0xad8ae8
+  ob_digit[0]                                                 1 => 100
+  _info_repr                                                  1 => 100
+  _info_ptr                                            0xad7e70 => 0xad8ad0
 
 ```
 <!-- docsub: end #code -->
@@ -36,12 +36,14 @@ Output:
 <!-- docsub: include templates/generated/examples_compare/1_out_py314.tmpl -->
 ```
 Values changed:
-  ob_size                                           2 => 3
-  ob_item_ptr                          0x7da74871e660 => 0x7da748712270
-  repr                                         (1, 2) => (1, 2, 3)
-  ptr                                 138157428434496 => 138157428384336
+  ob_hash                                       0xcebbabac205f9f43 => 0x7589b9fe71bcceb
+  ob_size                                                     2 => 3
+  _info_ptr_ob_item                              0x72636d11e4e0 => 0x72636d1121d0
+  _info_repr                                             (1, 2) => (1, 2, 3)
+  _info_ptr                                      0x72636d11e4c0 => 0x72636d1121b0
 Iterable item added:
-  ob_item[2]                     {'idx': 2, 'ptr': 11370160, 'value': 3}
+  ob_item[2]                                    11370160
+  _info_values_ob_item[2]                       3
 
 ```
 <!-- docsub: end #code -->
