@@ -344,7 +344,6 @@ def test_format_diff_no_empty_section():
 def test_is_info_key():
     assert is_info_key("root['_info_ptr']")
     assert is_info_key("root['ma_keys']['_info_dk_kind']")
-    assert is_info_key("root['_info_values_ob_item'][0]")
     assert not is_info_key("root['ma_used']")
     assert not is_info_key("root['ma_keys']['dk_kind']")
     assert not is_info_key("root['ob_item'][0]")
@@ -395,7 +394,7 @@ def test_parse_dictionary_items_nested_info_key_shown():
     diff = {"dictionary_item_added": ["root['ma_keys']['_info_dk_kind']"]}
     result = _parse_dictionary_items(diff, show_info=True)
     assert len(result) == 1
-    assert "INFO(ma_keys->dk_kind)" in result[0]
+    assert "INFO: ma_keys->dk_kind" in result[0]
 
 
 def test_parse_dictionary_items_mixed():
@@ -425,20 +424,6 @@ def test_parse_dictionary_items_mixed_show_info():
     }
     result = _parse_dictionary_items(diff, show_info=True)
     assert len(result) == 2
-
-
-def test_parse_dictionary_items_indexed_info_key_hidden():
-    """_info_-ключ с индексом скрывается при show_info=False."""
-    diff = {"dictionary_item_added": ["root['_info_values_ob_item'][0]"]}
-    result = _parse_dictionary_items(diff, show_info=False)
-    assert result == []
-
-
-def test_parse_dictionary_items_indexed_info_key_shown():
-    """_info_-ключ с индексом показывается при show_info=True."""
-    diff = {"dictionary_item_added": ["root['_info_values_ob_item'][0]"]}
-    result = _parse_dictionary_items(diff, show_info=True)
-    assert len(result) == 1
 
 
 def test_parse_dictionary_items_regular_indexed_key():

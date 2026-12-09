@@ -1,17 +1,19 @@
 ```
+From: [1, 2, 3]
+To:   []
+
 Values changed:
-  ob_size                                                     3 => 0
-  allocated                                                   4 => 0
-  _info_repr                                          [1, 2, 3] => []
-  _info_ptr_ob_item                              0x7334abe49350 => NULL
+  _info_ptr_ob_item                   0x7790b7985350 => NULL
+  allocated                                        4 => 0
+  ob_size                                          3 => 0
 Iterable item removed:
-  ob_item[0]                                    11370096
-  ob_item[1]                                    11370128
-  ob_item[2]                                    11370160
-  ob_item[3]                                    None
-  _info_values_ob_item[0]                       1
-  _info_values_ob_item[1]                       2
-  _info_values_ob_item[2]                       3
-  _info_values_ob_item[3]                       None
+  *ob_item[0]                                      1
+  *ob_item[1]                                      2
+  *ob_item[2]                                      3
+  *ob_item[3]                                   None
+  ob_item[0]                                0xad7e70
+  ob_item[1]                                0xad7e90
+  ob_item[2]                                0xad7eb0
+  ob_item[3]                                  'None'
 
 ```

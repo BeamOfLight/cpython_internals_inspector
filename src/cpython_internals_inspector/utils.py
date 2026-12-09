@@ -45,6 +45,8 @@ def _ptr_format(ptr: Any) -> str:
         return "NULL"
     if isinstance(ptr, int):
         return _hex_format(ptr)
+    if isinstance(ptr, str) and ptr.isdigit():
+        return _hex_format(int(ptr))
     return repr(ptr)
 
 

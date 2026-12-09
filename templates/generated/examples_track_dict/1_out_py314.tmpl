@@ -1,22 +1,24 @@
 ```
+From: {'one': 1, 'tmp': 2}
+To:   {'one': 1, 'tmp': 2, 1: 1}
+
 Values changed:
-  ma_used                                                     2 => 3
-  _info_ptr_ma_keys                              0x7cbb1c621630 => 0x7cbb1c678170
-  ma_keys.dk_kind                                             1 => 0
-  ma_keys.dk_usable                                           3 => 2
-  ma_keys.dk_nentries                                         2 => 3
-  ma_keys._info_dk_kind                                 UNICODE => GENERAL
-  ma_keys._info_ptr_dk_indices                   0x7cbb1c621650 => 0x7cbb1c678190
-  ma_keys.dk_indices[1]                                      -1 => 2
-  ma_keys._info_dk_indices[1]                             EMPTY => 2
-  ma_keys._info_dk_entries_elem_type            PyDictUnicodeEntry => PyDictKeyEntry
-  ma_keys._info_dk_entries_elem_size                         16 => 24
-  _info_repr                                    {'one': 1, 'tmp': 2} => {'one': 1, 'tmp': 2, 1: 1}
+  INFO: ma_keys->dk_indices[6]                                  EMPTY => 2
+  INFO: ma_keys->dk_kind                                      UNICODE => GENERAL
+  _info_ptr_ma_keys                                    0x7f6d442e9930 => 0x7f6d443443f0
+  ma_keys->dk_indices[6]                                           -1 => 2
+  ma_keys->dk_kind                                                  1 => 0
+  ma_keys->dk_nentries                                              2 => 3
+  ma_keys->dk_usable                                                3 => 2
+  ma_keys._info_dk_entries_elem_size                               16 => 24
+  ma_keys._info_dk_entries_elem_type               PyDictUnicodeEntry => PyDictKeyEntry
+  ma_keys._info_ptr_dk_indices                         0x7f6d442e9950 => 0x7f6d44344410
+  ma_used                                                           2 => 3
 Iterable item added:
-  ma_keys.dk_entries[2]                         {'hash': 1, 'me_key': 11370096, 'me_value': 11370096}
-  ma_keys._info_values_dk_entries[2]            {'me_key': 1, 'me_value': 1}
+  *ma_keys->dk_entries[2]                {'me_key': 1, 'me_value': 1}
+  ma_keys->dk_entries[2]               {'hash': 1, 'me_key': 11370096, 'me_value': 11370096}
 Dictionary item added:
-  ma_keys.dk_entries[0].hash
-  ma_keys.dk_entries[1].hash
+  ma_keys->dk_entries[0].hash
+  ma_keys->dk_entries[1].hash
 
 ```

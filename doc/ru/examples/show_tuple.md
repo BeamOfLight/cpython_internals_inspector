@@ -16,7 +16,7 @@ cii.show((1,2,3))
 <!-- docsub: include templates/generated/examples_show_tuple/0_out_py314.tmpl -->
 ```
 type: tuple
-ptr: 0x73fb7921a1b0
+ptr: 0x7af9cbc1a1b0
 repr: (1, 2, 3)
 
 +-------------------------------------------------------------------------------------------------+
@@ -25,7 +25,7 @@ repr: (1, 2, 3)
 | type        | field   | value          | comment                                                |
 +-------------+---------+----------------+--------------------------------------------------------+
 | Py_ssize_t  | ob_size | 3              | Number of items in the tuple (len of the tuple).       |
-| PyObject ** | ob_item | 0x73fb7921a1d0 | Array of PyObject * pointers with ob_size slots.       |
+| PyObject ** | ob_item | 0x7af9cbc1a1d0 | Array of PyObject * pointers with ob_size slots.       |
 |             |         |                | A tuple is immutable, so ob_size is fixed at creation  |
 |             |         |                | and there is no separate allocated capacity.           |
 +-------------+---------+----------------+--------------------------------------------------------+

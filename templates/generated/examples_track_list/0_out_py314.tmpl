@@ -1,8 +1,10 @@
 ```
+From: [1, 2, 3]
+To:   [1, 2, 3, 4]
+
 Values changed:
-  ob_size                                                     3 => 4
-  _info_repr                                          [1, 2, 3] => [1, 2, 3, 4]
-  ob_item[3]                                               NULL => 0xad7ed0
-  _info_values_ob_item[3]                                  NULL => 4
+  *ob_item[3]                             NULL => 4
+  ob_item[3]                              NULL => 0xad7ed0
+  ob_size                                    3 => 4
 
 ```

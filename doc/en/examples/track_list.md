@@ -18,11 +18,13 @@ Output:
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_list/0_out_py314.tmpl -->
 ```
+From: [1, 2, 3]
+To:   [1, 2, 3, 4]
+
 Values changed:
-  ob_size                                                     3 => 4
-  _info_repr                                          [1, 2, 3] => [1, 2, 3, 4]
-  ob_item[3]                                               NULL => 0xad7ed0
-  _info_values_ob_item[3]                                  NULL => 4
+  *ob_item[3]                             NULL => 4
+  ob_item[3]                              NULL => 0xad7ed0
+  ob_size                                    3 => 4
 
 ```
 <!-- docsub: end #code -->
@@ -41,7 +43,7 @@ Output:
 <!-- docsub: include templates/generated/examples_track_list/1_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7334acd9a0c0
+ptr: 0x7790b889a0c0
 repr: [1, 2, 3, 4]
 
 +----------------------------------------------------------------------------------------------------------+
@@ -52,7 +54,7 @@ repr: [1, 2, 3, 4]
 | Py_ssize_t  | ob_size   | 4              | Number of items in the list (len of the list).                |
 | Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[]. ob_size <= allocated. |
 |             |           |                | Resize is triggered when ob_size == allocated.                |
-| PyObject ** | ob_item   | 0x7334abe49350 | Array of PyObject * pointers with allocated slots.            |
+| PyObject ** | ob_item   | 0x7790b7985350 | Array of PyObject * pointers with allocated slots.            |
 |             |           |                | Only the first ob_size slots are in use; the rest are NULL.   |
 +-------------+-----------+----------------+---------------------------------------------------------------+
 
@@ -83,11 +85,13 @@ Output:
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_list/2_out_py314.tmpl -->
 ```
+From: [1, 2, 3, 4]
+To:   [1, 2, 3]
+
 Values changed:
-  ob_size                                                     4 => 3
-  _info_repr                                       [1, 2, 3, 4] => [1, 2, 3]
-  ob_item[3]                                           0xad7ed0 => NULL
-  _info_values_ob_item[3]                                     4 => NULL
+  *ob_item[3]                                4 => NULL
+  ob_item[3]                          0xad7ed0 => NULL
+  ob_size                                    4 => 3
 
 ```
 <!-- docsub: end #code -->
@@ -105,20 +109,22 @@ Output:
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_list/3_out_py314.tmpl -->
 ```
+From: [1, 2, 3]
+To:   []
+
 Values changed:
-  ob_size                                                     3 => 0
-  allocated                                                   4 => 0
-  _info_repr                                          [1, 2, 3] => []
-  _info_ptr_ob_item                              0x7334abe49350 => NULL
+  _info_ptr_ob_item                   0x7790b7985350 => NULL
+  allocated                                        4 => 0
+  ob_size                                          3 => 0
 Iterable item removed:
-  ob_item[0]                                    11370096
-  ob_item[1]                                    11370128
-  ob_item[2]                                    11370160
-  ob_item[3]                                    None
-  _info_values_ob_item[0]                       1
-  _info_values_ob_item[1]                       2
-  _info_values_ob_item[2]                       3
-  _info_values_ob_item[3]                       None
+  *ob_item[0]                                      1
+  *ob_item[1]                                      2
+  *ob_item[2]                                      3
+  *ob_item[3]                                   None
+  ob_item[0]                                0xad7e70
+  ob_item[1]                                0xad7e90
+  ob_item[2]                                0xad7eb0
+  ob_item[3]                                  'None'
 
 ```
 <!-- docsub: end #code -->

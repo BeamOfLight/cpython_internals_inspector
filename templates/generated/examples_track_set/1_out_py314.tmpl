@@ -1,7 +1,7 @@
 ```
 type: set
-ptr: 0x731cb7b0d9a0
-repr: {'a', 'c', 'b', 'd'}
+ptr: 0x75a940478900
+repr: {'d', 'a', 'c', 'b'}
 
 +-------------------------------------------------------------------------------------------------------------+
 |                                             PySetObject *object                                             |
@@ -15,10 +15,10 @@ repr: {'a', 'c', 'b', 'd'}
 | Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                    | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x731cb7b0d9e0     | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x75a940478940     | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                    | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x731cb7b0d9e0     | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x75a940478940     | The table points to a fixed-size smalltable for small tables |
 |            |            |                    | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                    | The table pointer is never NULL which saves us from repeated |
 |            |            |                    | runtime null-tests.                                          |
@@ -29,14 +29,14 @@ repr: {'a', 'c', 'b', 'd'}
 +---+--------------------+----------+------+
 | n | hash               | key      | *key |
 +---+--------------------+----------+------+
-| 0 | 0xcefcbc136a3059b8 | 0xae82f0 | a    |
+| 0 | 0x0                | NULL     |      |
 | 1 | 0x0                | NULL     |      |
-| 2 | 0x0                | NULL     |      |
-| 3 | 0xac001ec43ed84d13 | 0xae8350 | c    |
-| 4 | 0x71f068c87d2874   | 0xae8320 | b    |
-| 5 | 0x0                | NULL     |      |
-| 6 | 0x5e300d579cfdfaa6 | 0xae8380 | d    |
-| 7 | 0x0                | NULL     |      |
+| 2 | 0x9f43831729b007a2 | 0xae8380 | d    |
+| 3 | 0x7bd32abd3ec4b163 | 0xae82f0 | a    |
+| 4 | 0x0                | NULL     |      |
+| 5 | 0xc9eac15834450927 | 0xae8350 | c    |
+| 6 | 0x0                | NULL     |      |
+| 7 | 0xde88296b6b099ceb | 0xae8320 | b    |
 +---+--------------------+----------+------+
 
 ```

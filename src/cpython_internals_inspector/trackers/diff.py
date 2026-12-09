@@ -13,12 +13,12 @@ from ..utils import _ptr_format, _cut_long_str
 
 _MAX_REPR_WIDTH: Final = 120
 _NEW_VALUE_SLOT_WIDTH: Final = 90
-_VALUE_SLOT_WIDTH: Final = 25
+_VALUE_SLOT_WIDTH: Final = 30
 _KEY_PADDING: Final = 2  # минимальный отступ после самого длинного ключа
 
 
 # Ключи, значения которых нужно форматировать как строки
-_STR_KEY_SUBSTR: Final = "_info_values_"
+_STR_KEY_SUBSTRS: Final = ("_info_values_", "*")
 # Ключи, значения которых нужно форматировать как hex-адреса
 _HEX_KEY_SUBSTRS: Final = ("_info_ptr_", "ob_item[")
 _HEX_KEY_SUFFIXES: Final = ("_ptr", "hash", "].me_key", "].me_value")
@@ -29,24 +29,35 @@ _INFO_PREFIX: Final = "_info_"
 # Ключ, который выводится в шапке diff, а не в секции values_changed
 _INFO_REPR_KEY: Final = "_info_repr"
 
+# Таблица замен для get_stripped_key.
+# Порядок важен: более специфичные правила должны идти раньше общих,
+# иначе общее правило «съест» часть специфичного.
+_KEY_REPLACEMENTS: Final[tuple[tuple[str, str], ...]] = (
+    ("']['", "."),
+    ("root['", ""),
+    ("']", ""),
+    ("]['", "]."),
+    ("ma_keys.dk", "ma_keys->dk"),
+    ("ma_keys._info_values_dk", "*ma_keys->dk"),
+    ("ma_values.", "ma_values->"),
+    ("ma_values->_info_values_", "*ma_values->"),
+    ("ma_keys._info_dk_indices", "INFO: ma_keys->dk_indices"),
+    ("ma_keys._info_dk_kind", "INFO: ma_keys->dk_kind"),
+    ("_info_values_ob_item[", "*ob_item["),
+)
+
 
 def get_stripped_key(key: str) -> str:
     """Преобразовать ключ DeepDiff в читаемый вид.
 
-    'root['ma_keys']['dk_kind']' -> 'ma_keys.dk_kind'
+    'root['ma_keys']['dk_kind']' -> 'ma_keys->dk_kind'
+
+    Замены применяются по порядку из _KEY_REPLACEMENTS. Порядок важен:
+    более специфичные правила идут раньше общих.
     """
-    return (
-        key.replace("']['", ".")
-        .replace("root['", "")
-        .replace("']", "")
-        .replace("]['", "].")
-        .replace("ma_keys.dk", "ma_keys->dk")
-        .replace("ma_keys._info_values_dk", "*ma_keys->dk")
-        .replace("ma_values.", "ma_values->")
-        .replace("ma_values->_info_values_", "*ma_values->")
-        .replace("ma_keys._info_dk_indices", "INFO(ma_keys->dk_indices)")
-        .replace("ma_keys._info_dk_kind", "INFO(ma_keys->dk_kind)")
-    )
+    for old, new in _KEY_REPLACEMENTS:
+        key = key.replace(old, new)
+    return key
 
 
 def is_info_key(key: str) -> bool:
@@ -55,7 +66,7 @@ def is_info_key(key: str) -> bool:
     bracket = stripped.find("[")
     last = stripped[:bracket] if bracket != -1 else stripped
     last = last.rsplit(".", 1)[-1]
-    return last.startswith(_INFO_PREFIX) or stripped.startswith("INFO(")
+    return last.startswith(_INFO_PREFIX) or stripped.startswith("INFO:")
 
 
 def is_info_repr_key(key: str) -> bool:
@@ -79,7 +90,14 @@ def format_diff_value(key: str, value: Any) -> str:
     """Отформатировать значение для вывода в diff."""
     if value is None:
         return "NULL"
-    if _STR_KEY_SUBSTR in key:
+
+    str_mode = False
+    for key_substr in _STR_KEY_SUBSTRS:
+        if key_substr in key:
+            str_mode = True
+            break
+
+    if str_mode:
         return str(value)
 
     hex_mode = key.endswith(_HEX_KEY_SUFFIXES)
@@ -99,7 +117,7 @@ def format_changed_row(key: str, data: dict, key_width: int) -> str:
     stripped = get_stripped_key(key)
     old = format_diff_value(stripped, data.get("old_value"))
     new = format_diff_value(stripped, data.get("new_value"))
-    return f"  {stripped:{key_width}} {_cut_long_str(old):>{_VALUE_SLOT_WIDTH}} => {_cut_long_str(new)}"
+    return f"  {stripped:{key_width}} {_cut_long_str(old, max_length=_VALUE_SLOT_WIDTH):>{_VALUE_SLOT_WIDTH}} => {_cut_long_str(new, max_length=_VALUE_SLOT_WIDTH)}"
 
 
 def format_dict_item(key: str, data: Any, key_width: int) -> str:
