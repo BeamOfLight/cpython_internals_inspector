@@ -9,7 +9,7 @@ from cpython_internals_inspector.trackers.trk_set import SetTracker
 def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: {"type": "PySetObject *", "used": 0},
+        lambda obj: {"_info_type": "PySetObject *", "used": 0},
     )
 
 

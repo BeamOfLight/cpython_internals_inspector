@@ -9,7 +9,7 @@ from cpython_internals_inspector.trackers.trk_tuple import TupleTracker
 def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: {"type": "PyTupleObject *", "ob_size": 0},
+        lambda obj: {"_info_type": "PyTupleObject *", "ob_size": 0},
     )
 
 

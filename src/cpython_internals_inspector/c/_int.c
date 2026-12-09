@@ -30,44 +30,11 @@
 /* Построение элемента ob_digit[]                                      */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт словарь с данными из одной "цифры" числа. */
-static PyObject *
-build_int_digit_dict(unsigned int digit, Py_ssize_t idx)
-{
-    PyObject *entry = PyDict_New();
-    if (entry == NULL) {
-        return NULL;
-    }
-
-    /* idx */
-    PyObject *v = PyLong_FromSsize_t(idx);
-    if (v == NULL || PyDict_SetItemString(entry, "idx", v) < 0) {
-        Py_XDECREF(v);
-        Py_DECREF(entry);
-        return NULL;
-    }
-    Py_DECREF(v);
-
-    /* digit */
-    v = PyLong_FromUnsignedLong((unsigned long)digit);
-    if (v == NULL || PyDict_SetItemString(entry, "digit", v) < 0) {
-        Py_XDECREF(v);
-        Py_DECREF(entry);
-        return NULL;
-    }
-    Py_DECREF(v);
-
-    return entry;
-}
-
-/* ------------------------------------------------------------------ */
-/* Построение ob_digit[]                                               */
-/* ------------------------------------------------------------------ */
-
 /* Создаёт список "цифр" из ob_digit[].
  * op — указатель на PyLongObject
  *
- * Возвращает новый список словарей или NULL при ошибке.
+ * Возвращает новый список PyLong-значений (только digit, без idx),
+ * или NULL при ошибке.
  */
 static PyObject *
 build_int_digits_list(PyLongObject *op)
@@ -80,33 +47,33 @@ build_int_digits_list(PyLongObject *op)
     Py_ssize_t ndigits = CII_LONG_DIGIT_COUNT(op);
     if (ndigits == 0) {
         /* Число 0: одна "цифра" со значением 0 */
-        PyObject *entry = build_int_digit_dict(0, 0);
-        if (entry == NULL) {
+        PyObject *item = PyLong_FromUnsignedLong(0);
+        if (item == NULL) {
             Py_DECREF(result);
             return NULL;
         }
-        if (PyList_Append(result, entry) < 0) {
-            Py_DECREF(entry);
+        if (PyList_Append(result, item) < 0) {
+            Py_DECREF(item);
             Py_DECREF(result);
             return NULL;
         }
-        Py_DECREF(entry);
+        Py_DECREF(item);
         return result;
     }
 
     for (Py_ssize_t i = 0; i < ndigits; i++) {
-        PyObject *entry = build_int_digit_dict(
-            (unsigned int)CII_LONG_DIGITS(op)[i], i);
-        if (entry == NULL) {
+        PyObject *item = PyLong_FromUnsignedLong(
+            (unsigned long)CII_LONG_DIGITS(op)[i]);
+        if (item == NULL) {
             Py_DECREF(result);
             return NULL;
         }
-        if (PyList_Append(result, entry) < 0) {
-            Py_DECREF(entry);
+        if (PyList_Append(result, item) < 0) {
+            Py_DECREF(item);
             Py_DECREF(result);
             return NULL;
         }
-        Py_DECREF(entry);
+        Py_DECREF(item);
     }
 
     return result;
@@ -133,11 +100,11 @@ get_int_structure(PyObject *self, PyObject *obj)
 
     /* ndigits — общее поле для всех версий (вычисляется по-разному) */
     Py_ssize_t ndigits = CII_LONG_DIGIT_COUNT(op);
-    SET_FIELD_IN(result, ndigits, ndigits, PyLong_FromSsize_t);
+    SET_FIELD_IN(result, ndigits, _info_ndigits, PyLong_FromSsize_t);
 
     /* sign — общее поле (вычисляется по-разному) */
     int sign = CII_LONG_SIGN(op);
-    SET_FIELD_IN(result, sign, sign, PyLong_FromLong);
+    SET_FIELD_IN(result, sign, _info_sign, PyLong_FromLong);
 
 #if CII_LONG_HAS_LV_TAG
     /* Python 3.12+: показываем lv_tag как отдельное поле */
@@ -146,39 +113,39 @@ get_int_structure(PyObject *self, PyObject *obj)
 
     /* Поясняющие поля: что именно закодировано в lv_tag */
     PyObject *v = PyLong_FromLong((long)(CII_LONG_TAG(op) & 3));
-    if (v == NULL || PyDict_SetItemString(result, "lv_tag_sign_bits", v) < 0) {
+    if (v == NULL || PyDict_SetItemString(result, "_info_lv_tag_sign_bits", v) < 0) {
         Py_XDECREF(v);
         goto error;
     }
     Py_DECREF(v);
 
     v = PyLong_FromSsize_t((Py_ssize_t)(CII_LONG_TAG(op) >> 3));
-    if (v == NULL || PyDict_SetItemString(result, "lv_tag_digit_count", v) < 0) {
+    if (v == NULL || PyDict_SetItemString(result, "_info_lv_tag_digit_count", v) < 0) {
         Py_XDECREF(v);
         goto error;
     }
     Py_DECREF(v);
 
     /* Указатель на массив цифр */
-    if (set_ptr_field(result, CII_LONG_DIGITS(op), "ob_digit_ptr") < 0) {
+    if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "digit *", ob_digit_type, PyUnicode_FromString);
+    SET_FIELD_IN(result, "digit *", _info_type_ob_digit, PyUnicode_FromString);
 #else
     /* Python 3.11: показываем ob_size напрямую */
     SET_FIELD_WITH_TYPE(result, Py_SIZE(op), ob_size,
                         PyLong_FromSsize_t, "Py_ssize_t");
 
     /* Указатель на массив цифр */
-    if (set_ptr_field(result, CII_LONG_DIGITS(op), "ob_digit_ptr") < 0) {
+    if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "digit *", ob_digit_type, PyUnicode_FromString);
+    SET_FIELD_IN(result, "digit *", _info_type_ob_digit, PyUnicode_FromString);
 #endif
 
     /* Общие поля: размер digit и бит на digit */
-    SET_FIELD_IN(result, sizeof(digit), digit_size, PyLong_FromSize_t);
-    SET_FIELD_IN(result, PyLong_SHIFT, bits_per_digit, PyLong_FromLong);
+    SET_FIELD_IN(result, sizeof(digit), _info_digit_size, PyLong_FromSize_t);
+    SET_FIELD_IN(result, PyLong_SHIFT, _info_bits_per_digit, PyLong_FromLong);
 
     /* Массив цифр */
     PyObject *digits_list = build_int_digits_list(op);
@@ -199,7 +166,7 @@ get_int_structure(PyObject *self, PyObject *obj)
     layout_name = "legacy (ob_size + ob_digit)";
 #endif
     PyObject *layout = PyUnicode_FromString(layout_name);
-    if (layout == NULL || PyDict_SetItemString(result, "layout", layout) < 0) {
+    if (layout == NULL || PyDict_SetItemString(result, "_info_layout", layout) < 0) {
         Py_XDECREF(layout);
         goto error;
     }

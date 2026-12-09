@@ -15,21 +15,18 @@ from cpython_internals_inspector.formatters import fmt_list
 def structure_simple_list() -> dict:
     """ListStructure для списка [10, 20, 30] с allocated=4."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[10, 20, 30]",
-        "ptr": 0x7000,
-        "ob_size": 3,
-        "ob_size_type": "Py_ssize_t",
+        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "[10, 20, 30]",
+        "_info_type_allocated": "Py_ssize_t",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "list",
+        "_info_type": "PyListObject *",
+        "_info_values_ob_item": [10, 20, 30],
         "allocated": 4,
-        "allocated_type": "Py_ssize_t",
-        "ob_item_ptr": 0x8000,
-        "ob_item_type": "PyObject **",
-        "ob_item": [
-            {"idx": 0, "ptr": 0x1000, "value": 10},
-            {"idx": 1, "ptr": 0x2000, "value": 20},
-            {"idx": 2, "ptr": 0x3000, "value": 30},
-        ],
+        "ob_item": [0x1000, 0x2000, 0x3000],
+        "ob_size": 3,
     }
 
 
@@ -37,17 +34,18 @@ def structure_simple_list() -> dict:
 def structure_empty_list() -> dict:
     """ListStructure для пустого списка."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[]",
-        "ptr": 0x7000,
-        "ob_size": 0,
-        "ob_size_type": "Py_ssize_t",
+        "_info_ptr_ob_item": None,
+        "_info_ptr": 0x7000,
+        "_info_repr": "[]",
+        "_info_type_allocated": "Py_ssize_t",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "list",
+        "_info_type": "PyListObject *",
+        "_info_values_ob_item": [],
         "allocated": 0,
-        "allocated_type": "Py_ssize_t",
-        "ob_item_ptr": None,
-        "ob_item_type": "PyObject **",
         "ob_item": [],
+        "ob_size": 0,
     }
 
 
@@ -55,19 +53,18 @@ def structure_empty_list() -> dict:
 def structure_list_with_none() -> dict:
     """ListStructure с None-значением в ob_item."""
     return {
-        "type": "PyListObject *",
-        "type_py": "list",
-        "repr": "[None]",
-        "ptr": 0x7000,
+        "_info_ptr_ob_item": None,
+        "_info_ptr": 0x7000,
+        "_info_repr": "[None]",
+        "_info_type_allocated": "Py_ssize_t",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "list",
+        "_info_type": "PyListObject *",
+        "_info_values_ob_item": [None],
+        "allocated": 4,
+        "ob_item": [None],
         "ob_size": 1,
-        "ob_size_type": "Py_ssize_t",
-        "allocated": 1,
-        "allocated_type": "Py_ssize_t",
-        "ob_item_ptr": 0x8000,
-        "ob_item_type": "PyObject **",
-        "ob_item": [
-            {"idx": 0, "ptr": None, "value": None},
-        ],
     }
 
 
@@ -112,38 +109,6 @@ def test_get_list_object_table_does_not_mutate_source(structure_simple_list):
     fmt_list._get_list_object_table(structure_simple_list)
     assert structure_simple_list["ob_size"] == original_size
     assert structure_simple_list["allocated"] == original_alloc
-
-
-# ---------------------------------------------------------------------------
-# _format_list_item_value
-# ---------------------------------------------------------------------------
-
-
-def test_format_list_item_value_int():
-    assert fmt_list._format_list_item_value({"value": 42}) == "42"
-
-
-def test_format_list_item_value_str():
-    assert fmt_list._format_list_item_value({"value": "hello"}) == "hello"
-
-
-def test_format_list_item_value_none():
-    assert fmt_list._format_list_item_value({"value": None}) == "NULL"
-
-
-def test_format_list_item_value_missing():
-    assert fmt_list._format_list_item_value({}) == "NULL"
-
-
-def test_format_list_item_value_long_str_truncated():
-    result = fmt_list._format_list_item_value({"value": "x" * 100})
-    assert len(result) <= 20
-    assert result.endswith("...")
-
-
-def test_format_list_item_value_tuple():
-    result = fmt_list._format_list_item_value({"value": (1, 2, 3)})
-    assert result == "(1, 2, 3)"
 
 
 # ---------------------------------------------------------------------------

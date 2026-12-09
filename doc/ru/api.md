@@ -244,6 +244,6 @@ Inspectable = (
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
-- [Индекс](index.md) — оглавление документации.
+- [Документация](index.md)
 - [README](../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->

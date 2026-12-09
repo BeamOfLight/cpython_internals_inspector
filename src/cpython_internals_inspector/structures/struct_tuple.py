@@ -1,23 +1,19 @@
 """TypedDict-описания структуры PyTupleObject (результат get_tuple_structure)."""
 
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from .struct_common import CommonFields
-
-
-class TupleItem(TypedDict):
-    """Один элемент ob_item[]."""
-
-    idx: int
-    ptr: int | None  # адрес PyObject * или None
-    value: Any  # реальное значение или None
 
 
 class TupleStructure(CommonFields, TypedDict):
     """Результат get_tuple_structure()."""
 
+    _info_type_ob_size: str  # "Py_ssize_t"
+    _info_ptr_ob_item: int | None
+    _info_type_ob_item: str  # "PyObject **"
+    _info_values_ob_item: list[Any]
+    ob_item: list[int]
     ob_size: int
-    ob_size_type: str  # "Py_ssize_t"
-    ob_item_ptr: int | None
-    ob_item_type: str  # "PyObject **"
-    ob_item: list[TupleItem]
+
+    # Python 3.14+
+    ob_hash: NotRequired[int]

@@ -1,5 +1,6 @@
 """Unit-тесты для get_structure (list)."""
 
+import pytest
 from cpython_internals_inspector import get_structure
 
 
@@ -13,17 +14,17 @@ def test_get_structure_list_has_required_fields():
     lst = [1, 2, 3]
     result = get_structure(lst)
     for field in (
-        "type",
-        "type_py",
-        "repr",
-        "ptr",
-        "ob_size",
-        "ob_size_type",
+        "_info_ptr_ob_item",
+        "_info_ptr",
+        "_info_repr",
+        "_info_type_allocated",
+        "_info_type_ob_item",
+        "_info_type_ob_size",
+        "_info_type_py",
+        "_info_type",
         "allocated",
-        "allocated_type",
-        "ob_item_ptr",
-        "ob_item_type",
         "ob_item",
+        "ob_size",
     ):
         assert field in result, f"missing field: {field}"
 
@@ -31,19 +32,19 @@ def test_get_structure_list_has_required_fields():
 def test_get_structure_list_type_c():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["type"] == "PyListObject *"
+    assert result["_info_type"] == "PyListObject *"
 
 
 def test_get_structure_list_type_py():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["type_py"] == "list"
+    assert result["_info_type_py"] == "list"
 
 
 def test_get_structure_list_repr():
     lst = [1, 2]
     result = get_structure(lst)
-    assert result["repr"] == "[1, 2]"
+    assert result["_info_repr"] == "[1, 2]"
 
 
 def test_get_structure_list_ob_size():
@@ -63,33 +64,19 @@ def test_get_structure_empty_list():
     result = get_structure(lst)
     assert result["ob_size"] == 0
     assert result["allocated"] == 0
-    assert result["ob_item_ptr"] is None
-    assert result["ob_item"] == []
+    assert result["_info_ptr_ob_item"] is None
+    assert result["_info_values_ob_item"] == []
 
 
-def test_get_structure_list_ob_item_length():
-    lst = [1, 2, 3]
-    result = get_structure(lst)
-    # ob_item содержит ob_size элементов (используемых слотов)
-    assert len(result["ob_item"]) == result["ob_size"]
-
-
-def test_get_structure_list_ob_item_entries():
-    lst = [10, 20, 30]
-    result = get_structure(lst)
-    for i, entry in enumerate(result["ob_item"]):
-        assert entry["value"] == lst[i]
-        assert "ptr" in entry
-
-
-def test_get_structure_list_ob_item_values():
-    lst = ["a", "b"]
-    result = get_structure(lst)
-    values = [e["value"] for e in result["ob_item"]]
-    assert values == ["a", "b"]
-
-
-def test_get_structure_list_with_none_value():
-    lst = [None]
-    result = get_structure(lst)
-    assert result["ob_item"][0]["value"] is None
+@pytest.mark.parametrize(
+    "obj,expected",
+    [
+        ([10, 20, 30], [10, 20, 30, None]),
+        (["a", "b"], ["a", "b"]),
+        ([None], [None]),
+        ([(1, 2), (3, 4)], [(1, 2), (3, 4)]),
+    ],
+)
+def test_get_structure_tuple_info_values_ob_item(obj, expected):
+    result = get_structure(obj)
+    assert result["_info_values_ob_item"] == expected

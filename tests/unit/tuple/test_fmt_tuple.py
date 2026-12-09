@@ -10,51 +10,48 @@ from cpython_internals_inspector.formatters import fmt_tuple
 def structure_simple_tuple() -> dict:
     """TupleStructure для кортежа (10, 20, 30)."""
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "(10, 20, 30)",
-        "ptr": 0x7000,
+        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "(10, 20, 30)",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
+        "_info_values_ob_item": [10, 20, 30],
+        "ob_item": [0x1000, 0x2000, 0x3000],
         "ob_size": 3,
-        "ob_size_type": "Py_ssize_t",
-        "ob_item_ptr": 0x8000,
-        "ob_item_type": "PyObject **",
-        "ob_item": [
-            {"idx": 0, "ptr": 0x1000, "value": 10},
-            {"idx": 1, "ptr": 0x2000, "value": 20},
-            {"idx": 2, "ptr": 0x3000, "value": 30},
-        ],
     }
 
 
 @pytest.fixture
 def structure_empty_tuple() -> dict:
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "()",
-        "ptr": 0x7000,
-        "ob_size": 0,
-        "ob_size_type": "Py_ssize_t",
-        "ob_item_ptr": 0x8000,
-        "ob_item_type": "PyObject **",
+        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "()",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
+        "_info_values_ob_item": [10, 20, 30],
         "ob_item": [],
+        "ob_size": 0,
     }
 
 
 @pytest.fixture
 def structure_tuple_with_none() -> dict:
     return {
-        "type": "PyTupleObject *",
-        "type_py": "tuple",
-        "repr": "(None,)",
-        "ptr": 0x7000,
+        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr": 0x7000,
+        "_info_repr": "(None,)",
+        "_info_type_ob_item": "PyObject **",
+        "_info_type_ob_size": "Py_ssize_t",
+        "_info_type_py": "tuple",
+        "_info_type": "PyTupleObject *",
+        "_info_values_ob_item": [None],
+        "ob_item": [None],
         "ob_size": 1,
-        "ob_size_type": "Py_ssize_t",
-        "ob_item_ptr": 0x8000,
-        "ob_item_type": "PyObject **",
-        "ob_item": [
-            {"idx": 0, "ptr": None, "value": None},
-        ],
     }
 
 
@@ -94,38 +91,6 @@ def test_get_tuple_object_table_does_not_mutate_source(structure_simple_tuple):
     original = structure_simple_tuple["ob_size"]
     fmt_tuple._get_tuple_object_table(structure_simple_tuple)
     assert structure_simple_tuple["ob_size"] == original
-
-
-# ---------------------------------------------------------------------------
-# _format_tuple_item_value
-# ---------------------------------------------------------------------------
-
-
-def test_format_tuple_item_value_int():
-    assert fmt_tuple._format_tuple_item_value({"value": 42}) == "42"
-
-
-def test_format_tuple_item_value_str():
-    assert fmt_tuple._format_tuple_item_value({"value": "hello"}) == "hello"
-
-
-def test_format_tuple_item_value_none():
-    assert fmt_tuple._format_tuple_item_value({"value": None}) == "NULL"
-
-
-def test_format_tuple_item_value_missing():
-    assert fmt_tuple._format_tuple_item_value({}) == "NULL"
-
-
-def test_format_tuple_item_value_long_str_truncated():
-    result = fmt_tuple._format_tuple_item_value({"value": "x" * 100})
-    assert len(result) <= 20
-    assert result.endswith("...")
-
-
-def test_format_tuple_item_value_tuple():
-    result = fmt_tuple._format_tuple_item_value({"value": (1, 2, 3)})
-    assert result == "(1, 2, 3)"
 
 
 # ---------------------------------------------------------------------------

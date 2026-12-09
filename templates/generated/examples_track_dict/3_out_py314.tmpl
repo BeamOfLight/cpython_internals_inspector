@@ -1,8 +1,12 @@
 ```
+From: {'one': 1, 'tmp': 2, 1: 1}
+To:   {'one': 1, 1: 1}
+
 Values changed:
-  ma_used                                           3 => 2
-  ma_keys.dk_indices[0]                             1 => -2
-  repr                           {'one': 1, 'tmp': 2, 1: 1} => {'one': 1, 1: 1}
-  ma_keys.dk_entries[1]          {'hash': -3867455253907839592, 'me_key': 132073158492400, 'me_value': 11370128, 'key': 'tmp', 'value': 2} => NULL
+  *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value... => NULL
+  INFO: ma_keys->dk_indices[3]                                1 => DUMMY
+  ma_keys->dk_entries[1]         {'hash': 665567486647472610... => NULL
+  ma_keys->dk_indices[3]                                      1 => -2
+  ma_used                                                     3 => 2
 
 ```

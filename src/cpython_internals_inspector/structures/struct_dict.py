@@ -1,80 +1,125 @@
+"""TypedDict-описания структуры PyDictObject (результат get_dict_structure).
+
+Набор полей зависит от версии CPython:
+  3.11–3.12 — ma_values имеет тип PyObject **; поля capacity/size/embedded/valid отсутствуют
+  3.13+     — ma_values имеет тип PyDictValues *; поля capacity/size/embedded/valid присутствуют
+  3.11+     — dk_entries содержит hash только для GENERAL
+"""
+
 from typing import Any, NotRequired, TypedDict
+
 from .struct_common import CommonFields
 
 
-class Entry(TypedDict):
-    """Одна запись из dk_entries.
+# ---------------------------------------------------------------------------
+# Элементы dk_entries
+# ---------------------------------------------------------------------------
 
-    me_key / me_value — адреса указателей (int) или None,
-    если слот пуст. key / value — реальные значения (или None).
-    Для PyDictKeyEntry (GENERAL) дополнительно есть hash.
+
+class Entry(TypedDict):
+    """Одна запись из dk_entries (адреса).
+
+    hash присутствует только для PyDictKeyEntry (GENERAL).
+    me_key / me_value — адреса указателей (int) или None, если слот пуст.
     """
 
-    key: Any
+    hash: NotRequired[int]  # только для GENERAL
     me_key: int | None
     me_value: int | None
-    value: Any
-    hash: NotRequired[int]  # только для GENERAL
 
 
-class ValueSlot(TypedDict):
-    """Один слот из ma_values.values."""
+class EntryValue(TypedDict):
+    """Одна запись из _info_values_dk_entries (реальные значения)."""
 
-    ptr: int | None  # адрес PyObject * или None
-    value: Any  # реальное значение или None
+    me_key: Any
+    me_value: Any
+
+
+# ---------------------------------------------------------------------------
+# ma_values
+# ---------------------------------------------------------------------------
 
 
 class MaValues(TypedDict):
-    """Содержимое PyDictValues (поле ma_values)."""
+    """Содержимое PyDictValues (поле ma_values) для split-словарей."""
 
+    # Поля 3.13+. В 3.11–3.12 отсутствуют.
     capacity: NotRequired[int]
-    capacity_type: NotRequired[str]  # "uint8_t"
+    _info_type_capacity: NotRequired[str]  # "uint8_t"
     size: NotRequired[int]
-    size_type: NotRequired[str]  # "uint8_t"
+    _info_type_size: NotRequired[str]  # "uint8_t"
     embedded: NotRequired[int]
-    embedded_type: NotRequired[str]  # "uint8_t"
+    _info_type_embedded: NotRequired[str]  # "uint8_t"
     valid: NotRequired[int]
-    valid_type: NotRequired[str]  # "uint8_t"
-    values: list[ValueSlot]
-    values_ptr: int  # адрес массива values[]
-    values_type: str  # "PyObject *"
+    _info_type_valid: NotRequired[str]  # "uint8_t"
+
+    # Два параллельных списка длины dk_nentries
+    values: list[int | None]  # адреса PyObject * или None
+    _info_values_values: list[Any]  # реальные значения или None
+
+    # Метаданные массива values[]
+    _info_ptr_values: int | None  # адрес values[] (PyObject **)
+    _info_type_values: str  # "PyObject *"
+
+
+# ---------------------------------------------------------------------------
+# ma_keys
+# ---------------------------------------------------------------------------
 
 
 class MaKeys(TypedDict):
     """Содержимое PyDictKeysObject (поле ma_keys)."""
 
+    # Скалярные поля dk_* и их типы (SET_FIELD_WITH_TYPE)
     dk_refcnt: int
-    dk_refcnt_type: str  # "Py_ssize_t"
+    _info_type_dk_refcnt: str  # "Py_ssize_t"
     dk_log2_size: int
-    dk_log2_size_type: str  # "uint8_t"
+    _info_type_dk_log2_size: str  # "uint8_t"
     dk_log2_index_bytes: int
-    dk_log2_index_bytes_type: str  # "uint8_t"
+    _info_type_dk_log2_index_bytes: str  # "uint8_t"
     dk_kind: int
-    dk_kind_type: str  # "uint8_t"
+    _info_type_dk_kind: str  # "uint8_t"
     dk_version: int
-    dk_version_type: str  # "uint32_t"
+    _info_type_dk_version: str  # "uint32_t"
     dk_usable: int
-    dk_usable_type: str  # "Py_ssize_t"
+    _info_type_dk_usable: str  # "Py_ssize_t"
     dk_nentries: int
-    dk_nentries_type: str  # "Py_ssize_t"
+    _info_type_dk_nentries: str  # "Py_ssize_t"
+
+    # Строковое имя режима: "GENERAL" | "UNICODE" | "SPLIT" | "UNKNOWN"
+    _info_dk_kind: str
+
+    # dk_indices
     dk_indices: list[int]
-    dk_indices_ptr: int  # адрес dk_indices (char[])
-    dk_indices_type: str  # "char[]"
-    dk_indices_elem_size: int
-    dk_indices_elem_type: str  # "int8_t" | "int16_t" | "int32_t" | "int64_t"
-    dk_entries: list[Entry]
-    dk_entries_elem_size: int
-    dk_entries_elem_type: str  # "PyDictKeyEntry" | "PyDictUnicodeEntry"
+    _info_dk_indices: list[str]  # "EMPTY" | "DUMMY" | str(int)
+    _info_ptr_dk_indices: int | None
+    _info_type_dk_indices: str  # "char[]"
+    _info_dk_indices_elem_size: int
+    _info_dk_indices_elem_type: str  # "int8_t" | "int16_t" | "int32_t" | "int64_t"
+
+    # dk_entries
+    dk_entries: list[Entry | None]
+    _info_values_dk_entries: list[EntryValue | None]
+    _info_dk_entries_elem_size: int
+    _info_dk_entries_elem_type: str  # "PyDictKeyEntry" | "PyDictUnicodeEntry"
+
+
+# ---------------------------------------------------------------------------
+# Корень
+# ---------------------------------------------------------------------------
 
 
 class DictStructure(CommonFields, TypedDict):
     """Результат get_dict_structure()."""
 
+    # Поля PyDictObject
     ma_used: int
-    ma_used_type: str  # "Py_ssize_t"
-    ma_keys_ptr: int | None
-    ma_keys_type: str  # "PyDictKeysObject *"
-    ma_values_ptr: int | None
-    ma_values_type: str  # "PyDictValues *" (3.13+) | "PyObject **" (3.11–3.12)
+    _info_type_ma_used: str  # "Py_ssize_t"
+    _info_ptr_ma_keys: int | None
+    _info_type_ma_keys: str  # "PyDictKeysObject *"
+    _info_ptr_ma_values: int | None
+    _info_type_ma_values: str  # "PyDictValues *" (3.13+) | "PyObject **" (3.11–3.12)
+
+    # Вложенные структуры
     ma_keys: MaKeys
-    ma_values: NotRequired[MaValues | None]  # отсутствует для combined
+    ma_values: MaValues | None  # None для combined-словарей

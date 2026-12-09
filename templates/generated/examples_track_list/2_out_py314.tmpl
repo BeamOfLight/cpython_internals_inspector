@@ -1,8 +1,10 @@
 ```
+From: [1, 2, 3, 4]
+To:   [1, 2, 3]
+
 Values changed:
-  ob_size                                           4 => 3
-  repr                                   [1, 2, 3, 4] => [1, 2, 3]
-Iterable item removed:
-  ob_item[3]                     {'ptr': 11370192, 'value': 4}
+  *ob_item[3]                                4 => NULL
+  ob_item[3]                          0xad7ed0 => NULL
+  ob_size                                    4 => 3
 
 ```

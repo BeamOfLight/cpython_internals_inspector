@@ -2,75 +2,68 @@
 #include "_utils.h"
 
 /* ------------------------------------------------------------------ */
-/* Построение элемента ob_item[]                                       */
+/* Построение ob_item и _info_values_ob_item                           */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт словарь с данными из одного элемента ob_item. */
-static PyObject *
-build_list_item_dict(PyObject *item, Py_ssize_t idx)
-{
-    PyObject *entry = PyDict_New();
-    if (entry == NULL) {
-        return NULL;
-    }
-
-    /* ptr + value */
-    if (item != NULL) {
-        if (set_ptr_field(entry, item, "ptr") < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-        if (PyDict_SetItemString(entry, "value", item) < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-    } else {
-        /* Теоретически item не должен быть NULL для валидного списка,
-         * но защитная ветка не вредит. */
-        if (PyDict_SetItemString(entry, "ptr", Py_None) < 0 ||
-            PyDict_SetItemString(entry, "value", Py_None) < 0) {
-            Py_DECREF(entry);
-            return NULL;
-        }
-    }
-
-    return entry;
-}
-
-/* ------------------------------------------------------------------ */
-/* Построение ob_item                                                  */
-/* ------------------------------------------------------------------ */
-
-/* Создаёт список записей из ob_item[].
- * list — указатель на PyListObject
+/* Создаёт два параллельных списка из ob_item[]:
+ *   ptrs   — адреса элементов (PyObject *) или None для пустых слотов
+ *   values — сами значения элементов или None для пустых слотов
  *
- * Возвращает новый список словарей или NULL при ошибке.
+ * Длина обоих списков — allocated, потому что ob_item[] выделен на
+ * allocated слотов. Слоты [ob_size, allocated) содержат NULL, для них
+ * в оба списка кладётся None.
+ *
+ * Возвращает 0 при успехе, -1 при ошибке. При ошибке оба списка
+ * освобождаются, а *ptrs и *values остаются NULL.
  */
-static PyObject *
-build_list_items_list(PyListObject *list)
+static int
+build_list_items_lists(
+    PyListObject *list,
+    PyObject **ptrs,
+    PyObject **values)
 {
-    PyObject *result = PyList_New(0);
-    if (result == NULL) {
-        return NULL;
-    }
-
     Py_ssize_t size = PyList_GET_SIZE(list);
-    for (Py_ssize_t i = 0; i < size; i++) {
-        PyObject *item = PyList_GET_ITEM(list, i);
-        PyObject *entry = build_list_item_dict(item, i);
-        if (entry == NULL) {
-            Py_DECREF(result);
-            return NULL;
-        }
-        if (PyList_Append(result, entry) < 0) {
-            Py_DECREF(entry);
-            Py_DECREF(result);
-            return NULL;
-        }
-        Py_DECREF(entry);
+    Py_ssize_t allocated = list->allocated;
+
+    PyObject *ptrs_list = PyList_New(allocated);
+    if (ptrs_list == NULL) {
+        return -1;
+    }
+    PyObject *values_list = PyList_New(allocated);
+    if (values_list == NULL) {
+        Py_DECREF(ptrs_list);
+        return -1;
     }
 
-    return result;
+    for (Py_ssize_t i = 0; i < allocated; i++) {
+        PyObject *item = (i < size) ? list->ob_item[i] : NULL;
+
+        PyObject *ptr_item;
+        PyObject *value_item;
+        if (item != NULL) {
+            ptr_item = PyLong_FromVoidPtr((void *)item);
+            value_item = item;
+            Py_INCREF(value_item);
+        } else {
+            ptr_item = Py_None;
+            Py_INCREF(ptr_item);
+            value_item = Py_None;
+            Py_INCREF(value_item);
+        }
+
+        if (ptr_item == NULL) {
+            Py_DECREF(values_list);
+            Py_DECREF(ptrs_list);
+            return -1;
+        }
+        /* PyList_SET_ITEM крадёт ссылку, DECREF не нужен */
+        PyList_SET_ITEM(ptrs_list, i, ptr_item);
+        PyList_SET_ITEM(values_list, i, value_item);
+    }
+
+    *ptrs = ptrs_list;
+    *values = values_list;
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -101,21 +94,30 @@ get_list_structure(PyObject *self, PyObject *obj)
                         PyLong_FromSsize_t, "Py_ssize_t");
 
     /* ob_item_ptr + type */
-    if (set_ptr_field(result, list->ob_item, "ob_item_ptr") < 0) {
+    if (set_ptr_field(result, list->ob_item, "_info_ptr_ob_item") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "PyObject **", ob_item_type, PyUnicode_FromString);
+    SET_FIELD_IN(result, "PyObject **", _info_type_ob_item, PyUnicode_FromString);
 
-    /* ob_item */
-    PyObject *items_list = build_list_items_list(list);
-    if (items_list == NULL) {
+    /* ob_item: список адресов + _info_values_ob_item: список значений */
+    PyObject *ptrs_list = NULL;
+    PyObject *values_list = NULL;
+    if (build_list_items_lists(list, &ptrs_list, &values_list) < 0) {
         goto error;
     }
-    if (PyDict_SetItemString(result, "ob_item", items_list) < 0) {
-        Py_DECREF(items_list);
+
+    if (PyDict_SetItemString(result, "ob_item", ptrs_list) < 0) {
+        Py_DECREF(ptrs_list);
+        Py_DECREF(values_list);
         goto error;
     }
-    Py_DECREF(items_list);
+    Py_DECREF(ptrs_list);
+
+    if (PyDict_SetItemString(result, "_info_values_ob_item", values_list) < 0) {
+        Py_DECREF(values_list);
+        goto error;
+    }
+    Py_DECREF(values_list);
 
     return result;
 

@@ -9,9 +9,9 @@ MAX_TABLE_VALUE_LEN: Final = 20
 
 def _get_greeting(structure: CommonFields) -> str:
     parts = (
-        f"type: {structure['type_py']}",
-        f"ptr: {_ptr_format(structure['ptr'])}",
-        f"repr: {structure['repr']}",
+        f"type: {structure['_info_type_py']}",
+        f"ptr: {_ptr_format(structure['_info_ptr'])}",
+        f"repr: {structure['_info_repr']}",
     )
     return "\n".join(parts)
 
@@ -22,9 +22,9 @@ def _cut_long_str(text: str, max_length: int = MAX_TABLE_VALUE_LEN) -> str:
     return text
 
 
-def _format_value(value: Any) -> str:
+def _format_value(value: Any, default: str = "") -> str:
     if value is None:
-        return ""
+        return default
     if isinstance(value, str):
         return value
     return repr(value)
@@ -45,6 +45,8 @@ def _ptr_format(ptr: Any) -> str:
         return "NULL"
     if isinstance(ptr, int):
         return _hex_format(ptr)
+    if isinstance(ptr, str) and ptr.isdigit():
+        return _hex_format(int(ptr))
     return repr(ptr)
 
 
@@ -59,15 +61,17 @@ def create_base_structure_table(
     )
 
     for field in fields:
-        if f"{field}_type" not in src:
+        if f"_info_type_{field}" not in src:
             continue
 
-        if f"{field}_ptr" in src:
-            value = _ptr_format(src[f"{field}_ptr"])
+        if f"_info_ptr_{field}" in src:
+            value = _ptr_format(src[f"_info_ptr_{field}"])
         elif field in src:
             value = str(src[field])
         else:
             continue
 
-        table.add_row([src[f"{field}_type"], field, value, comments.get(field, "")])
+        table.add_row(
+            [src[f"_info_type_{field}"], field, value, comments.get(field, "")]
+        )
     return table

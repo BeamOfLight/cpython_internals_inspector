@@ -1,11 +1,15 @@
 ```
+From: {'one': 1}
+To:   {'one': 1, 'tmp': 2}
+
 Values changed:
-  ma_used                                           1 => 2
-  ma_keys.dk_usable                                 4 => 3
-  ma_keys.dk_nentries                               1 => 2
-  ma_keys.dk_indices[0]                            -1 => 1
-  repr                                     {'one': 1} => {'one': 1, 'tmp': 2}
+  INFO: ma_keys->dk_indices[3]                            EMPTY => 1
+  ma_keys->dk_indices[3]                                     -1 => 1
+  ma_keys->dk_nentries                                        1 => 2
+  ma_keys->dk_usable                                          4 => 3
+  ma_used                                                     1 => 2
 Iterable item added:
-  ma_keys.dk_entries[1]          {'me_key': 132073158492400, 'me_value': 11370128, 'key': 'tmp', 'value': 2}
+  *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value': 2}
+  ma_keys->dk_entries[1]         {'me_key': 140107290149296, 'me_value': 11370128}
 
 ```

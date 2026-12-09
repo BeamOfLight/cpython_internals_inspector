@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x759649826a00
+ptr: 0x77ff14e26840
 repr: {'a': 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -9,7 +9,7 @@ repr: {'a': 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7596486ed230 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x77ff13ce98b0 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -25,7 +25,7 @@ repr: {'a': 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7596486ed250 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x77ff13ce98d0 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
@@ -35,22 +35,22 @@ repr: {'a': 1}
 +-------+-------------+
 | n_0   | slot_0      |
 +-------+-------------+
-| 0     | EMPTY       |
+| 0     | 0           |
 | 1     | EMPTY       |
 | 2     | EMPTY       |
 | 3     | EMPTY       |
 | 4     | EMPTY       |
-| 5     | 0           |
+| 5     | EMPTY       |
 | 6     | EMPTY       |
 | 7     | EMPTY       |
 +-------+-------------+
 
-+----------------------------------------------------------------------------+
-|                      PyDictUnicodeEntry[] dk_entries                       |
-+---+----------+----------+-------------+---------------+--------------------+
-| n |  me_key  | me_value | comment_key | comment_value |    comment_hash    |
-+---+----------+----------+-------------+---------------+--------------------+
-| 0 | 0xae82f0 | 0xad7e70 |      a      |       1       | 0x21467700a6c7559d |
-+---+----------+----------+-------------+---------------+--------------------+
++--------------------------------------------------------------------+
+|                  PyDictUnicodeEntry[] dk_entries                   |
++---+----------+----------+---------+-----------+--------------------+
+| n |  me_key  | me_value | *me_key | *me_value |    comment_hash    |
++---+----------+----------+---------+-----------+--------------------+
+| 0 | 0xae82f0 | 0xad7e70 |    a    |     1     | 0x101190dbaa628f90 |
++---+----------+----------+---------+-----------+--------------------+
 
 ```

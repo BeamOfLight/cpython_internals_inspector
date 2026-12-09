@@ -1,6 +1,6 @@
 ```
 type: list
-ptr: 0x7a123c39a000
+ptr: 0x7790b889a0c0
 repr: [1, 2, 3, 4]
 
 +----------------------------------------------------------------------------------------------------------+
@@ -11,14 +11,14 @@ repr: [1, 2, 3, 4]
 | Py_ssize_t  | ob_size   | 4              | Number of items in the list (len of the list).                |
 | Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[]. ob_size <= allocated. |
 |             |           |                | Resize is triggered when ob_size == allocated.                |
-| PyObject ** | ob_item   | 0x7a123b5613f0 | Array of PyObject * pointers with allocated slots.            |
+| PyObject ** | ob_item   | 0x7790b7985350 | Array of PyObject * pointers with allocated slots.            |
 |             |           |                | Only the first ob_size slots are in use; the rest are NULL.   |
 +-------------+-----------+----------------+---------------------------------------------------------------+
 
 +------------------------------+
 |      PyObject **ob_item      |
 +---+----------+---------------+
-| n | ptr      | comment_value |
+| n | value    | comment_value |
 +---+----------+---------------+
 | 0 | 0xad7e70 | 1             |
 | 1 | 0xad7e90 | 2             |

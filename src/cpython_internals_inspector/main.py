@@ -1,4 +1,5 @@
 from typing import Any
+from pprint import pprint
 from .c._core import get_structure  # type: ignore[import-not-found,import-untyped]
 from .formatters.fmt_dict import inspect_dict
 from .formatters.fmt_list import inspect_list
@@ -12,7 +13,8 @@ Inspectable = (
 )
 
 
-def inspect(obj):
+def inspect(obj: Inspectable, /) -> str:
+    """Вернуть внутреннюю структуру объекта с форматированием"""
     structure = get_structure(obj)
     if isinstance(obj, dict):
         return inspect_dict(structure)
@@ -27,10 +29,16 @@ def inspect(obj):
 
 
 def show(obj: Inspectable, /) -> None:
+    """Отобразить внутреннюю структуру объекта с форматированием"""
     print(inspect(obj))
 
 
-def compare(obj1: Inspectable, obj2: Inspectable, /) -> None:
+def show_structure(obj: Inspectable, /) -> None:
+    """Отобразить структуру данных, доставаемой из C"""
+    pprint(get_structure(obj))
+
+
+def compare(obj1: Inspectable, obj2: Inspectable, /, show_info: bool = True) -> None:
     """Сравнить внутренние структуры двух объектов и отобразить diff.
 
     Оба объекта должны быть одного типа. Если типы разные, DeepDiff
@@ -42,4 +50,4 @@ def compare(obj1: Inspectable, obj2: Inspectable, /) -> None:
             f"compare() expects objects of the same type: "
             f"{type(obj1).__name__} vs {type(obj2).__name__}"
         )
-    print(compare_states(get_structure(obj1), get_structure(obj2))[0])
+    print(compare_states(get_structure(obj1), get_structure(obj2), show_info)[0])
