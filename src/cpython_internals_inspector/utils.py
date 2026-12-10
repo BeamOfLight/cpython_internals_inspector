@@ -1,5 +1,4 @@
 from typing import Any, Final, Iterable
-from itertools import zip_longest
 from collections.abc import Mapping
 from prettytable import PrettyTable
 from .structures.struct_common import CommonFields
@@ -91,22 +90,45 @@ def create_base_structure_table(
     return table
 
 
-def join_tables(table1: PrettyTable, table2: PrettyTable, separator: str = " ") -> str:
+def join_tables(*tables: PrettyTable, separator: str = " ") -> str:
     """
     Функция позволяет располагать рядом несколько таблиц PrettyTable
-    +--------------------------------+ +--------------------------------+
-    |             title              | |             title              |
-    +------+-------+-------+---------+ +------+-------+-------+---------+
-    | type | field | value | comment | | type | field | value | comment |
-    +------+-------+-------+---------+ +------+-------+-------+---------+
-    | a    | b     | c     | d       | | a2   | b2    | c2    | d2      |
-    | a    | b     | c     | d       | | a3   | b3    | c3    | d3      |
-    +------+-------+-------+---------+ | a4   | b4    | c4    | d4      |
-                                       | a    | b     | c     | d       |
-                                       +------+-------+-------+---------+
+    +--------------+  +--------------+  +--------------+
+    |    title     |  |    title     |  |    title     |
+    +------+-------+  +------+-------+  +------+-------+
+    | type | field |  | type | field |  | type | field |
+    +------+-------+  +------+-------+  +------+-------+
+    | a    | b     |  | a    | b     |  | a2   | b2    |
+    | a    | b     |  | a    | b     |  | a3   | b3    |
+    +------+-------+  +------+-------+  | a4   | b4    |
+                                        | a    | b     |
+                                        +------+-------+
     """
-    rows1 = str(table1).split("\n")
-    rows2 = str(table2).split("\n")
-    fillvalue = " " * len(rows1[0])
-    data = zip_longest(rows1, rows2, fillvalue=fillvalue)
-    return "\n".join([separator.join(row_items) for row_items in data])
+    if not tables:
+        return ""
+
+    # Разбиваем каждую таблицу на строки и запоминаем её ширину
+    # (максимальная длина строки в этой таблице).
+    blocks: list[list[str]] = []
+    widths: list[int] = []
+    for table in tables:
+        rows = str(table).split("\n")
+        width = max(len(row) for row in rows)
+        blocks.append(rows)
+        widths.append(width)
+
+    # Выравниваем все таблицы по высоте: короткие дополняются
+    # пустыми строками, длина которых равна ширине этой таблицы.
+    max_height = max(len(block) for block in blocks)
+    padded: list[list[str]] = []
+    for block, width in zip(blocks, widths):
+        empty = " " * width
+        padded.append(block + [empty] * (max_height - len(block)))
+
+    # Склеиваем построчно: для каждой строки берём i-ю строку из каждой
+    # таблицы и соединяем через separator.
+    result: list[str] = []
+    for row_idx in range(max_height):
+        parts = [block[row_idx] for block in padded]
+        result.append(separator.join(parts))
+    return "\n".join(result)
