@@ -77,7 +77,7 @@ def _get_set_table(
             [
                 idx,
                 utils._hex_format(entry.get("hash")),
-                utils._hex_format(entry.get("key")),
+                utils._hex_address_format(entry.get("key")),
                 utils._cut_long_str(utils._format_value(table_values[idx])),
             ]
         )

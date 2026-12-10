@@ -9,7 +9,46 @@ from cpython_internals_inspector.trackers.trk_dict import DictTracker
 def patched_get_structure(monkeypatch):
     monkeypatch.setattr(
         "cpython_internals_inspector.trackers.trk_base.get_structure",
-        lambda obj: {"_info_type": "PyDictObject *", "ma_used": 0},
+        lambda obj: {
+            "_info_ptr": 130656814365824,
+            "_info_ptr_ma_keys": 11188160,
+            "_info_ptr_ma_values": None,
+            "_info_repr": "{}",
+            "_info_type": "PyDictObject *",
+            "_info_type_ma_keys": "PyDictKeysObject *",
+            "_info_type_ma_used": "Py_ssize_t",
+            "_info_type_ma_values": "PyDictValues *",
+            "_info_type_py": "dict",
+            "ma_keys": {
+                "_info_dk_entries_elem_size": 16,
+                "_info_dk_entries_elem_type": "PyDictUnicodeEntry",
+                "_info_dk_indices": ["EMPTY"],
+                "_info_dk_indices_elem_size": 8,
+                "_info_dk_indices_elem_type": "int64_t",
+                "_info_dk_kind": "UNICODE",
+                "_info_ptr_dk_indices": 11188192,
+                "_info_type_dk_indices": "char[]",
+                "_info_type_dk_kind": "uint8_t",
+                "_info_type_dk_log2_index_bytes": "uint8_t",
+                "_info_type_dk_log2_size": "uint8_t",
+                "_info_type_dk_nentries": "Py_ssize_t",
+                "_info_type_dk_refcnt": "Py_ssize_t",
+                "_info_type_dk_usable": "Py_ssize_t",
+                "_info_type_dk_version": "uint32_t",
+                "_info_values_dk_entries": [],
+                "dk_entries": [],
+                "dk_indices": [-1],
+                "dk_kind": 1,
+                "dk_log2_index_bytes": 3,
+                "dk_log2_size": 0,
+                "dk_nentries": 0,
+                "dk_refcnt": -9223372036854775808,
+                "dk_usable": 0,
+                "dk_version": 1,
+            },
+            "ma_used": 0,
+            "ma_values": None,
+        },
     )
 
 
@@ -17,6 +56,10 @@ class TestDictTrackerOperations:
     def test_getitem(self, patched_get_structure):
         tracker = DictTracker({"a": 1})
         assert tracker["a"] == 1
+
+    def test_getitem_missing_key(self, patched_get_structure):
+        tracker = DictTracker({"a": 1})
+        assert tracker["b"] is None
 
     def test_setitem_updates_dict(self, patched_get_structure):
         d = {"a": 1}

@@ -262,8 +262,8 @@ def test_multiple_fields():
     assert table.rows[1][3] == "comment_b"
 
 
-def test_hex_format_none_returns_null():
-    assert utils._hex_format(None) == "NULL"
+def test_hex_format_none_returns_empty_str():
+    assert utils._hex_format(None) == ""
 
 
 @pytest.mark.parametrize(
@@ -318,16 +318,16 @@ def test_hex_format_large_int():
     assert utils._hex_format(0xDEADBEEF) == "0xdeadbeef"
 
 
-def test_hex_format_minus_one():
-    assert utils._hex_format(-1) == "0xffffffffffffffff"
+def test_hex_address_format_minus_one():
+    assert utils._hex_address_format(-1) == "0xffffffffffffffff"
 
 
-def test_hex_format_minus_two():
-    assert utils._hex_format(-2) == "0xfffffffffffffffe"
+def test_hex_address_format_minus_two():
+    assert utils._hex_address_format(-2) == "0xfffffffffffffffe"
 
 
-def test_hex_format_negative():
-    result = utils._hex_format(-0x1000)
+def test_hex_address_format_negative():
+    result = utils._hex_address_format(-0x1000)
     assert result.startswith("0x")
     assert result == "0xfffffffffffff000"
 
@@ -336,15 +336,20 @@ def test_hex_format_max_uint64():
     assert utils._hex_format(0xFFFFFFFFFFFFFFFF) == "0xffffffffffffffff"
 
 
-def test_hex_format_beyond_uint64_masked():
+def test_hex_address_format_beyond_uint64_masked():
     """Число больше 64 бит маскируется до младших 64 бит."""
     value = 0x1_0000_0000_0000_0000  # 2**64
-    assert utils._hex_format(value) == "0x0"
+    assert utils._hex_address_format(value) == "0x0"
 
 
-def test_hex_format_beyond_uint64_with_low_bits():
+def test_hex_address_format_beyond_uint64_with_low_bits():
     value = 0x1_0000_0000_0000_0001  # 2**64 + 1
-    assert utils._hex_format(value) == "0x1"
+    assert utils._hex_address_format(value) == "0x1"
+
+
+def test_hex_address_format_error_message_contains_value():
+    with pytest.raises(ValueError, match="An integer is expected"):
+        utils._hex_address_format("not an int")
 
 
 def test_hex_format_starts_with_0x():
@@ -365,3 +370,11 @@ def test_hex_format_no_uppercase_x():
     result = utils._hex_format(42)
     assert result[:2] == "0x"
     assert "0X" not in result
+
+
+def test_hex_format_minus_one():
+    assert utils._hex_format(-1) == "-0x1"
+
+
+def test_hex_format_minus_two():
+    assert utils._hex_format(-2) == "-0x2"

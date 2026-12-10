@@ -1,0 +1,19 @@
+```
+Probing for key -1
+  hash = -0x2
+  mask = 0x7 (dk_size = 8)
+  initial i = hash & mask = 6
+  initial perturb = hash & 0xffffffffffffffff = 0xfffffffffffffffe
+  next_i = (5 * i + 1 + perturb) & mask
+
++----------------------------------------------------------------+
+|                         Probing steps                          |
++---+---+-----------+--------------------------------------------+
+| n | i | perturb   | comment                                    |
++---+---+-----------+--------------------------------------------+
+| 0 | 6 | 0xfffffff | ix = dk_indices[6] = 0                     |
+|   |   | ffffffffe | dk_entries[0] has matching hash and key -1 |
+|   |   |           | FOUND                                      |
++---+---+-----------+--------------------------------------------+
+
+```

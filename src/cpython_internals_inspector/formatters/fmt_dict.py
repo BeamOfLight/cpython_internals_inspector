@@ -90,7 +90,7 @@ def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
     table = PrettyTable(title=f"{dk_indices_elem_type}[] dk_indices")
     headers: list[str] = []
     for c in range(columns_cnt):
-        headers += [f"n_{c}", f"slot_{c}"]
+        headers += [f"n_{c}", f"ix_{c}"]
     table.field_names = headers
     table.align = "l"
 
@@ -124,8 +124,8 @@ def _entry_row(
     if entry is None:
         return [i] + [""] * (len(_entries_field_names(dk_entries_elem_type)) - 1)
 
-    me_key = utils._hex_format(entry.get("me_key"))
-    me_value = utils._hex_format(entry.get("me_value"))
+    me_key = utils._hex_address_format(entry.get("me_key"))
+    me_value = utils._hex_address_format(entry.get("me_value"))
 
     if value_entry is None:
         comment_key = ""
@@ -203,7 +203,7 @@ def _getstruct_dict_values_table(
         table.add_row(
             [
                 idx,
-                utils._hex_format(ptr),
+                utils._hex_address_format(ptr),
                 utils._format_value(value),
             ]
         )

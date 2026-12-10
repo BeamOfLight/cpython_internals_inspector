@@ -9,3 +9,8 @@ if find ${SCRIPT_DIR} -name '*.md' -type f -exec grep -l "docsub: exec" {} + | g
 fi
 
 find ${SCRIPT_DIR} -name "*.md" -type f -exec uv run docsub sync -i {} +
+
+if grep -rn --include='*.md' --include='*.tmpl' 'Traceback' .; then
+  echo "Ошибка: найдено слово Traceback в .md или .tmpl файлах" >&2
+  exit 1
+fi

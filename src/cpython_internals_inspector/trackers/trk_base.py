@@ -1,6 +1,6 @@
 from typing import Any, Generic, TypeVar
 from ..c._core import get_structure
-from ..main import inspect, show, Inspectable
+from ..main import inspect, show, show_structure, Inspectable
 from .diff import compare_states
 
 
@@ -33,6 +33,9 @@ class BaseTracker(Generic[T]):
 
     def show(self) -> None:
         show(self._obj)
+
+    def show_structure(self) -> None:
+        show_structure(self._obj)
 
     def _show_diff(self) -> None:
         new_state = get_structure(self._obj)

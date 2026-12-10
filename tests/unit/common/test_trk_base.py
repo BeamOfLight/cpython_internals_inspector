@@ -49,23 +49,23 @@ class TestBaseTrackerProperties:
 
 
 class TestBaseTrackerDelegation:
-    def test_inspect_exists(self, patched_get_structure, monkeypatch):
+    def test_inspect_exists(self, patched_get_structure):
         tracker = BaseTracker({"a": 1})
         assert hasattr(tracker, "inspect")
-        monkeypatch.setattr(
-            "cpython_internals_inspector.trackers.trk_base.inspect",
-            lambda obj: "report",
-        )
-        assert isinstance(tracker.inspect(), str)
+        assert callable(tracker.inspect)
+        tracker.inspect()
 
-    def test_show_exists(self, patched_get_structure, monkeypatch):
+    def test_show_exists(self, patched_get_structure):
         tracker = BaseTracker({"a": 1})
         assert hasattr(tracker, "show")
-        monkeypatch.setattr(
-            "cpython_internals_inspector.trackers.trk_base.show",
-            lambda obj: None,
-        )
+        assert callable(tracker.show)
         tracker.show()
+
+    def test_show_structure_exists(self, patched_get_structure):
+        tracker = BaseTracker({"a": 1})
+        assert hasattr(tracker, "show_structure")
+        assert callable(tracker.show_structure)
+        tracker.show_structure()
 
 
 class TestBaseTrackerShowDiff:

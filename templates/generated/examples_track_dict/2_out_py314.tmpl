@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x7f6d4541e880
+ptr: 0x7215dfe22900
 repr: {'one': 1, 'tmp': 2, 1: 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -9,7 +9,7 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 3              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7f6d443443f0 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x7215dec15d90 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -25,34 +25,34 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 2              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 3              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7f6d44344410 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x7215dec15db0 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
 
 +---------------------+
 | int8_t[] dk_indices |
-+-------+-------------+
-| n_0   | slot_0      |
-+-------+-------------+
-| 0     | EMPTY       |
-| 1     | 0           |
-| 2     | EMPTY       |
-| 3     | 1           |
-| 4     | EMPTY       |
-| 5     | EMPTY       |
-| 6     | 2           |
-| 7     | EMPTY       |
-+-------+-------------+
++--------+------------+
+| n_0    | ix_0       |
++--------+------------+
+| 0      | EMPTY      |
+| 1      | 2          |
+| 2      | EMPTY      |
+| 3      | EMPTY      |
+| 4      | 0          |
+| 5      | EMPTY      |
+| 6      | EMPTY      |
+| 7      | 1          |
++--------+------------+
 
-+--------------------------------------------------------------------------+
-|                       PyDictKeyEntry[] dk_entries                        |
-+---+--------------------+----------------+----------+---------+-----------+
-| n |        hash        |     me_key     | me_value | *me_key | *me_value |
-+---+--------------------+----------------+----------+---------+-----------+
-| 0 | 0x8697c486cfe6cab1 | 0x7f6d45428150 | 0xad7e70 |   one   |     1     |
-| 1 | 0x5c5db5071cb8b2db | 0x7f6d454281b0 | 0xad7e90 |   tmp   |     2     |
-| 2 |        0x1         |    0xad7e70    | 0xad7e70 |    1    |     1     |
-+---+--------------------+----------------+----------+---------+-----------+
++---------------------------------------------------------------------------+
+|                        PyDictKeyEntry[] dk_entries                        |
++---+---------------------+----------------+----------+---------+-----------+
+| n |         hash        |     me_key     | me_value | *me_key | *me_value |
++---+---------------------+----------------+----------+---------+-----------+
+| 0 |  0x326917aeef84c44c | 0x7215dfe280c0 | 0xad7e70 |   one   |     1     |
+| 1 | -0x6dc749da9a7dae79 | 0x7215dfe28120 | 0xad7e90 |   tmp   |     2     |
+| 2 |         0x1         |    0xad7e70    | 0xad7e70 |    1    |     1     |
++---+---------------------+----------------+----------+---------+-----------+
 
 ```

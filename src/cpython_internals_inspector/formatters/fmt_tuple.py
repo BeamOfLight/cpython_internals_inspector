@@ -44,7 +44,7 @@ def _get_tuple_items_table(structure: struct_tuple.TupleStructure) -> PrettyTabl
         table.add_row(
             [
                 idx,
-                utils._hex_format(ptr),
+                utils._hex_address_format(ptr),
                 utils._format_value(value),
             ]
         )

@@ -244,7 +244,7 @@ def test_key_indices_table_basic(keys_general):
     assert "int8_t[] dk_indices" in text
     assert "EMPTY" in text
     assert "n_0" in text
-    assert "slot_0" in text
+    assert "ix_0" in text
 
 
 def test_key_indices_table_uses_labels(keys_general):
@@ -343,7 +343,7 @@ def test_entry_row_unicode():
     assert row[2] == "0x3000"
     assert row[3] == "x"
     assert row[4] == "10"
-    assert row[5].startswith("0x")
+    assert row[5].lstrip("-").startswith("0x")
 
 
 def test_entry_row_unicode_with_none_value_entry():
