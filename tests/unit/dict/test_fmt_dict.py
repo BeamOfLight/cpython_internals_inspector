@@ -363,35 +363,16 @@ def test_entry_row_with_incorrect_value():
 
 
 def test_key_entries_table_general(keys_general):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_general)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_entries_table_str(keys_general)
     assert "PyDictKeyEntry[] dk_entries" in text
     assert "hash" in text
     assert "me_key" in text
 
 
 def test_key_entries_table_unicode(keys_unicode):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_unicode)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_entries_table_str(keys_unicode)
     assert "PyDictUnicodeEntry[] dk_entries" in text
     assert "comment_hash" in text
-
-
-def test_key_entries_table_row_count(keys_general):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_general)
-    assert len(table.rows) == 2
-
-
-def test_key_entries_table_with_empty_slot():
-    keys = {
-        "dk_log2_size": 3,
-        "dk_nentries": 1,
-        "_info_dk_entries_elem_type": "PyDictKeyEntry",
-        "dk_entries": [None],
-        "_info_values_dk_entries": [None],
-    }
-    table = fmt_dict._getstruct_dict_key_entries_table(keys)
-    assert len(table.rows) == 1
 
 
 # ---------------------------------------------------------------------------

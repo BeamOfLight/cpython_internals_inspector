@@ -106,28 +106,54 @@ def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
     return table
 
 
-def _entries_field_names(dk_entries_elem_type: str) -> list[str]:
-    fields = ["n", "me_key", "me_value", "*me_key", "*me_value"]
+def _entries_struct_field_names(dk_entries_elem_type: str) -> list[str]:
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
-        fields.insert(1, "hash")
+        return ["hash", "me_key", "me_value"]
     elif dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        fields.append("comment_hash")
+        return ["me_key", "me_value"]
     else:
         raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
-    return fields
 
 
-def _entry_row(
-    i: int,
+def _entries_extra_field_names(dk_entries_elem_type: str) -> list[str]:
+    if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
+        return ["*me_key", "*me_value"]
+    elif dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
+        return ["*me_key", "*me_value", "comment_hash"]
+    else:
+        raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
+
+
+def _entry_struct_row(
+    entry: struct_dict.Entry | None,
+    dk_entries_elem_type: str,
+) -> list[Any]:
+    if entry is None:
+        return [""] * len(_entries_struct_field_names(dk_entries_elem_type))
+
+    me_key = utils._hex_address_format(entry.get("me_key"))
+    me_value = utils._hex_address_format(entry.get("me_value"))
+
+    if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
+        return [
+            utils._hex_format(entry["hash"]),
+            me_key,
+            me_value,
+        ]
+
+    if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
+        return [me_key, me_value]
+
+    raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
+
+
+def _entry_extra_row(
     entry: struct_dict.Entry | None,
     value_entry: struct_dict.EntryValue | None,
     dk_entries_elem_type: str,
 ) -> list[Any]:
     if entry is None:
-        return [i] + [""] * (len(_entries_field_names(dk_entries_elem_type)) - 1)
-
-    me_key = utils._hex_address_format(entry.get("me_key"))
-    me_value = utils._hex_address_format(entry.get("me_value"))
+        return [""] * len(_entries_struct_field_names(dk_entries_elem_type))
 
     if value_entry is None:
         comment_key = ""
@@ -142,10 +168,6 @@ def _entry_row(
 
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
         return [
-            i,
-            utils._hex_format(entry["hash"]),
-            me_key,
-            me_value,
             comment_key,
             comment_value,
         ]
@@ -153,24 +175,35 @@ def _entry_row(
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
         key_obj = value_entry.get("me_key") if value_entry else None
         comment_hash = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
-        return [i, me_key, me_value, comment_key, comment_value, comment_hash]
+        return [comment_key, comment_value, comment_hash]
 
     raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
 
 
-def _getstruct_dict_key_entries_table(keys: struct_dict.MaKeys) -> PrettyTable:
+def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
     dk_entries_elem_type = keys["_info_dk_entries_elem_type"]
-    table = PrettyTable(
+    table_entries_cnt = PrettyTable(title=" ", field_names=["n"])
+    table_entries_struct = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
-        field_names=_entries_field_names(dk_entries_elem_type),
+        field_names=_entries_struct_field_names(dk_entries_elem_type),
+    )
+    table_entries_extra = PrettyTable(
+        title="info",
+        field_names=_entries_extra_field_names(dk_entries_elem_type),
     )
 
     entries = keys["dk_entries"]
     values = keys["_info_values_dk_entries"]
     for i, (entry, value_entry) in enumerate(zip(entries, values)):
-        table.add_row(_entry_row(i, entry, value_entry, dk_entries_elem_type))
+        table_entries_cnt.add_row([i])
+        table_entries_struct.add_row(_entry_struct_row(entry, dk_entries_elem_type))
+        table_entries_extra.add_row(
+            _entry_extra_row(entry, value_entry, dk_entries_elem_type)
+        )
 
-    return table
+    return utils.join_tables(
+        table_entries_cnt, table_entries_struct, table_entries_extra, separator=""
+    )
 
 
 def _getstruct_dict_values_object_table(
@@ -187,7 +220,7 @@ def _getstruct_dict_values_object_table(
             "valid": "1 if the values array is in a consistent state.",
             "values": "Flexible array of value pointers (values[0..size-1]).",
         },
-        max_width={"comment": 40, "value": 10},
+        max_width={"comment": 47, "value": 15},
     )
     return table
 
@@ -197,7 +230,7 @@ def _getstruct_dict_values_table(
 ) -> PrettyTable:
     table = PrettyTable(
         title=f"{ma_values['_info_type_values']}values",
-        field_names=("n", "ptr", "comment_value"),
+        field_names=("n", "ptr", "*ptr"),
     )
 
     ptrs = ma_values["values"]
@@ -229,7 +262,7 @@ def inspect_dict(structure: struct_dict.DictStructure) -> str:
         str(_getstruct_dict_object_table(structure)),
         str(_getstruct_dict_keys_object_table(structure, ma_keys)),
         str(_getstruct_dict_key_indices_table(ma_keys)),
-        str(_getstruct_dict_key_entries_table(ma_keys)),
+        _getstruct_dict_key_entries_table_str(ma_keys),
     ]
     if ma_values:
         dk_nentries = ma_keys["dk_nentries"]
