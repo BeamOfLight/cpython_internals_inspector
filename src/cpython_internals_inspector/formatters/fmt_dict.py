@@ -128,6 +128,11 @@ def _entry_struct_row(
     entry: struct_dict.Entry | None,
     dk_entries_elem_type: str,
 ) -> list[Any]:
+    if dk_entries_elem_type not in (
+        DK_ENTRIES_ELEM_TYPE_KEY,
+        DK_ENTRIES_ELEM_TYPE_UNICODE,
+    ):
+        raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
     if entry is None:
         return [""] * len(_entries_struct_field_names(dk_entries_elem_type))
 
@@ -141,10 +146,8 @@ def _entry_struct_row(
             me_value,
         ]
 
-    if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        return [me_key, me_value]
-
-    raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
+    # DK_ENTRIES_ELEM_TYPE_UNICODE
+    return [me_key, me_value]
 
 
 def _entry_extra_row(
@@ -152,8 +155,13 @@ def _entry_extra_row(
     value_entry: struct_dict.EntryValue | None,
     dk_entries_elem_type: str,
 ) -> list[Any]:
+    if dk_entries_elem_type not in (
+        DK_ENTRIES_ELEM_TYPE_KEY,
+        DK_ENTRIES_ELEM_TYPE_UNICODE,
+    ):
+        raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
     if entry is None:
-        return [""] * len(_entries_struct_field_names(dk_entries_elem_type))
+        return [""] * len(_entries_extra_field_names(dk_entries_elem_type))
 
     if value_entry is None:
         comment_key = ""
@@ -172,23 +180,20 @@ def _entry_extra_row(
             comment_value,
         ]
 
-    if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        key_obj = value_entry.get("me_key") if value_entry else None
-        comment_hash = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
-        return [comment_key, comment_value, comment_hash]
-
-    raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
+    # DK_ENTRIES_ELEM_TYPE_UNICODE
+    key_obj = value_entry.get("me_key") if value_entry else None
+    comment_hash = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
+    return [comment_key, comment_value, comment_hash]
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
     dk_entries_elem_type = keys["_info_dk_entries_elem_type"]
-    table_entries_cnt = PrettyTable(title=" ", field_names=["n"])
+    table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
         field_names=_entries_struct_field_names(dk_entries_elem_type),
     )
     table_entries_extra = PrettyTable(
-        title="info",
         field_names=_entries_extra_field_names(dk_entries_elem_type),
     )
 
@@ -202,7 +207,11 @@ def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
         )
 
     return utils.join_tables(
-        table_entries_cnt, table_entries_struct, table_entries_extra, separator=""
+        table_entries_cnt,
+        table_entries_struct,
+        table_entries_extra,
+        separator="",
+        offsets=[2, 0, 2],
     )
 
 

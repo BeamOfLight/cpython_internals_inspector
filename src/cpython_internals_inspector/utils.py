@@ -90,22 +90,46 @@ def create_base_structure_table(
     return table
 
 
-def join_tables(*tables: PrettyTable, separator: str = " ") -> str:
+def join_tables(
+    *tables: PrettyTable,
+    separator: str = " ",
+    offsets: list[int] | None = None,
+) -> str:
     """
     Функция позволяет располагать рядом несколько таблиц PrettyTable
-    +--------------+  +--------------+  +--------------+
-    |    title     |  |    title     |  |    title     |
-    +------+-------+  +------+-------+  +------+-------+
-    | type | field |  | type | field |  | type | field |
-    +------+-------+  +------+-------+  +------+-------+
-    | a    | b     |  | a    | b     |  | a2   | b2    |
-    | a    | b     |  | a    | b     |  | a3   | b3    |
-    +------+-------+  +------+-------+  | a4   | b4    |
-                                        | a    | b     |
-                                        +------+-------+
+    с опциональным вертикальным сдвигом каждой таблицы.
+
+    Параметр offsets задаёт сдвиг каждой таблицы вниз на указанное
+    число строк. Длина offsets должна совпадать с числом таблиц.
+    Например, для трёх таблиц offsets=[2, 0, 2] означает, что первая
+    и третья таблицы начинаются на 2 строки позже второй.
+
+                      +--------------+
+    +--------------+  |    title     |
+    |    title     |  +------+-------+  +--------------+
+    +------+-------+  | type | field |  |    title     |
+    | type | field |  +------+-------+  +------+-------+
+    +------+-------+  | a2   | b2    |  | type | field |
+    | a    | b     |  | a3   | b3    |  +------+-------+
+    | a    | b     |  | a4   | b4    |  | a    | b     |
+    +------+-------+  | a    | b     |  | a    | b     |
+                      +------+-------+  +------+-------+
+
     """
     if not tables:
         return ""
+
+    n = len(tables)
+
+    if offsets is None:
+        offsets = [0] * n
+    elif len(offsets) != n:
+        raise ValueError(
+            f"offsets length ({len(offsets)}) must match number of tables ({n})"
+        )
+
+    if any(offset < 0 for offset in offsets):
+        raise ValueError("offsets must be non-negative")
 
     # Разбиваем каждую таблицу на строки и запоминаем её ширину
     # (максимальная длина строки в этой таблице).
@@ -117,11 +141,17 @@ def join_tables(*tables: PrettyTable, separator: str = " ") -> str:
         blocks.append(rows)
         widths.append(width)
 
+    # Применяем сдвиг: добавляем сверху offset пустых строк ширины таблицы.
+    shifted: list[list[str]] = []
+    for block, width, offset in zip(blocks, widths, offsets):
+        empty = " " * width
+        shifted.append([empty] * offset + block)
+
     # Выравниваем все таблицы по высоте: короткие дополняются
     # пустыми строками, длина которых равна ширине этой таблицы.
-    max_height = max(len(block) for block in blocks)
+    max_height = max(len(block) for block in shifted)
     padded: list[list[str]] = []
-    for block, width in zip(blocks, widths):
+    for block, width in zip(shifted, widths):
         empty = " " * width
         padded.append(block + [empty] * (max_height - len(block)))
 
