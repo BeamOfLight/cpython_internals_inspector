@@ -1,9 +1,9 @@
 ```
 Probing for key 'tmp'
-  hash = -0x6dc749da9a7dae79
+  hash = 0x23823dcede0c8a12
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 7
-  initial perturb = hash & 0xffffffffffffffff = 0x9238b62565825187
+  initial i = hash & mask = 2
+  initial perturb = hash & 0xffffffffffffffff = 0x23823dcede0c8a12
   next_i = (5 * i + 1 + perturb) & mask
 
 +-----------------------------------------------------+
@@ -11,21 +11,21 @@ Probing for key 'tmp'
 +---+---+-----------+---------------------------------+
 | n | i | perturb   | comment                         |
 +---+---+-----------+---------------------------------+
-| 0 | 7 | 0x9238b62 | ix = dk_indices[7] = -1 (EMPTY) |
-|   |   | 565825187 | KEY_NOT_FOUND                   |
+| 0 | 2 | 0x23823dc | ix = dk_indices[2] = -1 (EMPTY) |
+|   |   | ede0c8a12 | KEY_NOT_FOUND                   |
 +---+---+-----------+---------------------------------+
 
 From: {'one': 1}
 To:   {'one': 1, 'tmp': 2}
 
 Values changed:
-  INFO: ma_keys->dk_indices[7]                            EMPTY => 1
-  ma_keys->dk_indices[7]                                     -1 => 1
+  INFO: ma_keys->dk_indices[2]                            EMPTY => 1
+  ma_keys->dk_indices[2]                                     -1 => 1
   ma_keys->dk_nentries                                        1 => 2
   ma_keys->dk_usable                                          4 => 3
   ma_used                                                     1 => 2
 Iterable item added:
   *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value': 2}
-  ma_keys->dk_entries[1]         {'me_key': 125438276043040, 'me_value': 11370128}
+  ma_keys->dk_entries[1]         {'me_key': 133727775768864, 'me_value': 11370128}
 
 ```

@@ -386,12 +386,15 @@ def test_hex_format_minus_two():
 
 
 def make_table(title: str, rows: list[tuple[str, str]]) -> PrettyTable:
-    """Создать PrettyTable с двумя колонками type/field и заданными строками."""
     table = PrettyTable(title=title, field_names=("type", "field"))
     table.align = "l"
     for row in rows:
         table.add_row(row)
     return table
+
+
+def table_width(table: PrettyTable) -> int:
+    return max(len(r) for r in str(table).split("\n"))
 
 
 @pytest.fixture
@@ -423,18 +426,14 @@ def test_join_tables_single_table(t1):
     assert result == str(t1)
 
 
-def test_join_tables_two_tables(t1, t2):
+def test_join_tables_two_tables_height(t1, t2):
     result = utils.join_tables(t1, t2)
     lines = result.split("\n")
-    # Высота = max(высота t1, высота t2)
     expected_height = max(len(str(t1).split("\n")), len(str(t2).split("\n")))
     assert len(lines) == expected_height
-    # Каждая строка содержит части обеих таблиц, разделённые " "
-    for line in lines:
-        assert " " in line
 
 
-def test_join_tables_three_tables(t1, t2, t3):
+def test_join_tables_three_tables_height(t1, t2, t3):
     result = utils.join_tables(t1, t2, t3)
     lines = result.split("\n")
     expected_height = max(
@@ -445,95 +444,84 @@ def test_join_tables_three_tables(t1, t2, t3):
     assert len(lines) == expected_height
 
 
+def test_join_tables_no_trailing_spaces(t1, t2, t3):
+    result = utils.join_tables(t1, t2, t3)
+    for line in result.split("\n"):
+        assert line == line.rstrip(), f"trailing spaces in: {line!r}"
+
+
 # ---------------------------------------------------------------------------
 # separator
 # ---------------------------------------------------------------------------
 
 
 def test_join_tables_custom_separator(t1, t2):
-    result_default = utils.join_tables(t1, t2)
-    result_custom = utils.join_tables(t1, t2, separator="  |  ")
-    assert result_custom != result_default
-    # В result_custom между таблицами должен быть "  |  "
-    assert "  |  " in result_custom
+    result = utils.join_tables(t1, t2, separator=" || ")
+    assert " || " in result
 
 
 def test_join_tables_empty_separator(t1, t2):
     result = utils.join_tables(t1, t2, separator="")
     lines = result.split("\n")
-    # Без разделителя части таблиц склеены вплотную
-    # Проверим, что длина каждой строки равна сумме ширин таблиц
-    width1 = max(len(r) for r in str(t1).split("\n"))
-    width2 = max(len(r) for r in str(t2).split("\n"))
+    w1 = table_width(t1)
+    w2 = table_width(t2)
     for line in lines:
-        assert len(line) == width1 + width2
+        assert len(line) <= w1 + w2
 
 
 # ---------------------------------------------------------------------------
-# offsets: базовые случаи
+# offsets
 # ---------------------------------------------------------------------------
 
 
 def test_join_tables_offsets_none(t1, t2):
-    """offsets=None эквивалентно [0, 0]."""
-    result_none = utils.join_tables(t1, t2)
-    result_zeros = utils.join_tables(t1, t2, offsets=[0, 0])
-    assert result_none == result_zeros
+    assert utils.join_tables(t1, t2) == utils.join_tables(t1, t2, offsets=[0, 0])
 
 
 def test_join_tables_offsets_all_zero(t1, t2):
-    result = utils.join_tables(t1, t2, offsets=[0, 0])
-    assert result == utils.join_tables(t1, t2)
+    assert utils.join_tables(t1, t2, offsets=[0, 0]) == utils.join_tables(t1, t2)
 
 
 def test_join_tables_offsets_left(t1, t2):
-    """offsets=[2, 0] — первая таблица сдвинута на 2 строки вниз."""
     result = utils.join_tables(t1, t2, offsets=[2, 0])
     lines = result.split("\n")
-    # Высота = 2 + высота t1 (или высота t2, если она больше)
-    height1 = len(str(t1).split("\n"))
-    height2 = len(str(t2).split("\n"))
-    assert len(lines) == max(2 + height1, height2)
+    h1 = len(str(t1).split("\n"))
+    h2 = len(str(t2).split("\n"))
+    assert len(lines) == max(2 + h1, h2)
 
 
 def test_join_tables_offsets_right(t1, t2):
-    """offsets=[0, 2] — вторая таблица сдвинута на 2 строки вниз."""
     result = utils.join_tables(t1, t2, offsets=[0, 2])
     lines = result.split("\n")
-    height1 = len(str(t1).split("\n"))
-    height2 = len(str(t2).split("\n"))
-    assert len(lines) == max(height1, 2 + height2)
+    h1 = len(str(t1).split("\n"))
+    h2 = len(str(t2).split("\n"))
+    assert len(lines) == max(h1, 2 + h2)
 
 
 def test_join_tables_offsets_both(t1, t2):
-    """offsets=[1, 1] — обе таблицы сдвинуты на 1 строку."""
     result = utils.join_tables(t1, t2, offsets=[1, 1])
     lines = result.split("\n")
-    height1 = len(str(t1).split("\n"))
-    height2 = len(str(t2).split("\n"))
-    assert len(lines) == 1 + max(height1, height2)
+    h1 = len(str(t1).split("\n"))
+    h2 = len(str(t2).split("\n"))
+    assert len(lines) == 1 + max(h1, h2)
 
 
 def test_join_tables_offsets_three(t1, t2, t3):
-    """offsets=[2, 0, 2] для трёх таблиц."""
     result = utils.join_tables(t1, t2, t3, offsets=[2, 0, 2])
     lines = result.split("\n")
-    height1 = len(str(t1).split("\n"))
-    height2 = len(str(t2).split("\n"))
-    height3 = len(str(t3).split("\n"))
-    assert len(lines) == max(2 + height1, height2, 2 + height3)
+    h1 = len(str(t1).split("\n"))
+    h2 = len(str(t2).split("\n"))
+    h3 = len(str(t3).split("\n"))
+    assert len(lines) == max(2 + h1, h2, 2 + h3)
 
 
 def test_join_tables_offsets_large(t1):
-    """Большой сдвиг — таблица начинается с offset-й строки."""
     result = utils.join_tables(t1, offsets=[5])
     lines = result.split("\n")
-    height = len(str(t1).split("\n"))
-    assert len(lines) == 5 + height
-    # Первые 5 строк — пустые (пробелы ширины таблицы)
-    width = max(len(r) for r in str(t1).split("\n"))
+    h = len(str(t1).split("\n"))
+    assert len(lines) == 5 + h
     for i in range(5):
-        assert lines[i] == " " * width
+        assert lines[i] == ""
 
 
 # ---------------------------------------------------------------------------
@@ -562,40 +550,37 @@ def test_join_tables_offsets_negative_mixed(t1, t2):
 
 
 # ---------------------------------------------------------------------------
-# Выравнивание ширины
+# Выравнивание с учётом rstrip
 # ---------------------------------------------------------------------------
 
 
 def test_join_tables_short_table_padded_with_own_width(t1, t2):
-    """Короткая таблица дополняется пробелами своей ширины, а не чужой."""
     result = utils.join_tables(t1, t2)
-    lines = result.split("\n")
-    width1 = max(len(r) for r in str(t1).split("\n"))
-    width2 = max(len(r) for r in str(t2).split("\n"))
-    # Каждая строка должна иметь длину width1 + 1 (separator) + width2
-    for line in lines:
-        assert len(line) == width1 + 1 + width2
+    w1 = table_width(t1)
+    w2 = table_width(t2)
+    for line in result.split("\n"):
+        assert len(line) <= w1 + 1 + w2
 
 
-def test_join_tables_lines_same_length(t1, t2, t3):
-    """Все строки результата имеют одинаковую длину."""
-    result = utils.join_tables(t1, t2, t3)
-    lines = result.split("\n")
-    lengths = {len(line) for line in lines}
-    assert len(lengths) == 1
+def test_join_tables_prefix_columns_aligned(t1, t2):
+    result = utils.join_tables(t1, t2)
+    t1_lines = str(t1).split("\n")
+    result_lines = result.split("\n")
+    for i, t1_line in enumerate(t1_lines):
+        assert result_lines[i].startswith(t1_line), (
+            f"line {i}: expected prefix {t1_line!r}, got {result_lines[i]!r}"
+        )
 
 
 def test_join_tables_empty_table():
-    """Пустая PrettyTable (без строк) участвует в склейке."""
     t1 = make_table("t1", [("a", "b")])
     t2 = make_table("t2", [])
     result = utils.join_tables(t1, t2)
     assert result
-    lines = result.split("\n")
-    width1 = max(len(r) for r in str(t1).split("\n"))
-    width2 = max(len(r) for r in str(t2).split("\n"))
-    for line in lines:
-        assert len(line) == width1 + 1 + width2
+    w1 = table_width(t1)
+    w2 = table_width(t2)
+    for line in result.split("\n"):
+        assert len(line) <= w1 + 1 + w2
 
 
 # ---------------------------------------------------------------------------
@@ -616,7 +601,6 @@ def test_join_tables_contains_all_values(t1, t2):
 
 
 def test_join_tables_preserves_table_order(t1, t2, t3):
-    """Порядок таблиц в выводе соответствует порядку аргументов."""
     result = utils.join_tables(t1, t2, t3)
     first_line = result.split("\n")[1]
     pos_t1 = first_line.find("t1")
@@ -640,13 +624,12 @@ def test_join_tables_offsets_and_separator(t1, t2):
     result = utils.join_tables(t1, t2, separator=" || ", offsets=[1, 0])
     assert " || " in result
     lines = result.split("\n")
-    height1 = len(str(t1).split("\n"))
-    height2 = len(str(t2).split("\n"))
-    assert len(lines) == max(1 + height1, height2)
+    h1 = len(str(t1).split("\n"))
+    h2 = len(str(t2).split("\n"))
+    assert len(lines) == max(1 + h1, h2)
 
 
 def test_join_tables_many_tables():
-    """Много таблиц с разными offset."""
     tables = [make_table(f"t{i}", [("x", "y")]) for i in range(5)]
     offsets = [0, 1, 2, 1, 0]
     result = utils.join_tables(*tables, offsets=offsets)

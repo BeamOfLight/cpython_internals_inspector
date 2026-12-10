@@ -41,8 +41,8 @@ From: (1, 2)
 To:   (1, 2, 3)
 
 Values changed:
-  _info_ptr                           0x770d0bb1e4c0 => 0x770d0bb121b0
-  _info_ptr_ob_item                   0x770d0bb1e4e0 => 0x770d0bb121d0
+  _info_ptr                           0x72d05a31e4c0 => 0x72d05a3121b0
+  _info_ptr_ob_item                   0x72d05a31e4e0 => 0x72d05a3121d0
   ob_hash                         0xcebbabac205f9f43 => 0x7589b9fe71bcceb
   ob_size                                          2 => 3
 Iterable item added:

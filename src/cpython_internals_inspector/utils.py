@@ -160,5 +160,5 @@ def join_tables(
     result: list[str] = []
     for row_idx in range(max_height):
         parts = [block[row_idx] for block in padded]
-        result.append(separator.join(parts))
+        result.append(separator.join(parts).rstrip())
     return "\n".join(result)

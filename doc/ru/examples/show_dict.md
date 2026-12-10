@@ -18,35 +18,44 @@ cii.show({1:1})
 <!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x740e4809acc0
+ptr: 0x747adad9ec80
 repr: {1: 1}
 
-+-----------------------------------------------------------------------------------------------------------+
-|                                            PyDictObject *object                                           |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| type               | field     | value          | comment                                                 |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x740e46e70fd0 | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
-+--------------------+-----------+----------------+---------------------------------------------------------+
++----------------------------------------------------------------------------------------+
+|                                  PyDictObject *object                                  |
++--------------------+-----------+------------+------------------------------------------+
+| type               | field     | value      | comment                                  |
++--------------------+-----------+------------+------------------------------------------+
+| Py_ssize_t         | ma_used   | 1          | Number of items in the dictionary.       |
+| PyDictKeysObject * | ma_keys   | 0x747ad9af | Shared keys/indices/entries table.       |
+|                    |           | 4f30       |                                          |
+| PyDictValues *     | ma_values | NULL       | Per-instance values for split dicts,     |
+|                    |           |            | NULL for combined.                       |
++--------------------+-----------+------------+------------------------------------------+
 
-+------------------------------------------------------------------------------------------------------------------------+
-|                                               PyDictKeysObject *ma_keys                                                |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| type       | field               | value          | comment                                                            |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
-| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
-| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
-| uint8_t    | dk_kind             | 0              | Kind of keys: GENERAL                                              |
-| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
-| Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
-| Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x740e46e70ff0 | Actual hash table of dk_size entries. It holds indices             |
-|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
-|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
++------------------------------------------------------------------------------------+
+|                             PyDictKeysObject *ma_keys                              |
++------------+---------------+------------+------------------------------------------+
+| type       | field         | value      | comment                                  |
++------------+---------------+------------+------------------------------------------+
+| Py_ssize_t | dk_refcnt     | 1          | How many dicts currently share this keys |
+|            |               |            | object.                                  |
+| uint8_t    | dk_log2_size  | 3          | Logarithmic size of the hash table       |
+|            |               |            | (dk_indices). Size = 8                   |
+| uint8_t    | dk_log2_index | 3          | Logarithmic size of the hash table       |
+|            | _bytes        |            | (dk_indices) by bytes. Size = 8          |
+| uint8_t    | dk_kind       | 0          | Kind of keys: GENERAL                    |
+| uint32_t   | dk_version    | 0          | Version number. Reset to 0 by any        |
+|            |               |            | modification to keys.                    |
+| Py_ssize_t | dk_usable     | 4          | Number of usable entries in dk_entries.  |
+| Py_ssize_t | dk_nentries   | 1          | Number of used entries in dk_entries.    |
+| char[]     | dk_indices    | 0x747ad9af | Actual hash table of dk_size entries. It |
+|            |               | 4f50       | holds indices                            |
+|            |               |            | in dk_entries, or DKIX_EMPTY(-1) or      |
+|            |               |            | DKIX_DUMMY(-2)                           |
+|            |               |            | PyDictKeyEntry or PyDictUnicodeEntry     |
+|            |               |            | dk_entries[] array follows               |
++------------+---------------+------------+------------------------------------------+
 
 +---------------------+
 | int8_t[] dk_indices |
@@ -63,13 +72,13 @@ repr: {1: 1}
 | 7      | EMPTY      |
 +--------+------------+
 
-+------------------------------------------------------+
-|             PyDictKeyEntry[] dk_entries              |
-+---+------+----------+----------+---------+-----------+
-| n | hash |  me_key  | me_value | *me_key | *me_value |
-+---+------+----------+----------+---------+-----------+
-| 0 | 0x1  | 0xad7e70 | 0xad7e70 |    1    |     1     |
-+---+------+----------+----------+---------+-----------+
+     +-----------------------------+
+     | PyDictKeyEntry[] dk_entries |
++---++------+----------+-----------++---------+-----------+
+| n || hash |  me_key  |  me_value || *me_key | *me_value |
++---++------+----------+-----------++---------+-----------+
+| 0 || 0x1  | 0xad7e70 |  0xad7e70 ||    1    |     1     |
++---++------+----------+-----------++---------+-----------+
 
 ```
 <!-- docsub: end #code -->
@@ -90,35 +99,44 @@ cii.show(dict(a=1))
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7a838df22800
+ptr: 0x710f38a227c0
 repr: {'a': 1}
 
-+-----------------------------------------------------------------------------------------------------------+
-|                                            PyDictObject *object                                           |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| type               | field     | value          | comment                                                 |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x7a838ce98e30 | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
-+--------------------+-----------+----------------+---------------------------------------------------------+
++----------------------------------------------------------------------------------------+
+|                                  PyDictObject *object                                  |
++--------------------+-----------+------------+------------------------------------------+
+| type               | field     | value      | comment                                  |
++--------------------+-----------+------------+------------------------------------------+
+| Py_ssize_t         | ma_used   | 1          | Number of items in the dictionary.       |
+| PyDictKeysObject * | ma_keys   | 0x710f3795 | Shared keys/indices/entries table.       |
+|                    |           | 8f30       |                                          |
+| PyDictValues *     | ma_values | NULL       | Per-instance values for split dicts,     |
+|                    |           |            | NULL for combined.                       |
++--------------------+-----------+------------+------------------------------------------+
 
-+------------------------------------------------------------------------------------------------------------------------+
-|                                               PyDictKeysObject *ma_keys                                                |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| type       | field               | value          | comment                                                            |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
-| Py_ssize_t | dk_refcnt           | 1              | How many dicts currently share this keys object.                   |
-| uint8_t    | dk_log2_size        | 3              | Logarithmic size of the hash table (dk_indices). Size = 8          |
-| uint8_t    | dk_log2_index_bytes | 3              | Logarithmic size of the hash table (dk_indices) by bytes. Size = 8 |
-| uint8_t    | dk_kind             | 1              | Kind of keys: UNICODE                                              |
-| uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
-| Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
-| Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x7a838ce98e50 | Actual hash table of dk_size entries. It holds indices             |
-|            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
-|            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
-+------------+---------------------+----------------+--------------------------------------------------------------------+
++------------------------------------------------------------------------------------+
+|                             PyDictKeysObject *ma_keys                              |
++------------+---------------+------------+------------------------------------------+
+| type       | field         | value      | comment                                  |
++------------+---------------+------------+------------------------------------------+
+| Py_ssize_t | dk_refcnt     | 1          | How many dicts currently share this keys |
+|            |               |            | object.                                  |
+| uint8_t    | dk_log2_size  | 3          | Logarithmic size of the hash table       |
+|            |               |            | (dk_indices). Size = 8                   |
+| uint8_t    | dk_log2_index | 3          | Logarithmic size of the hash table       |
+|            | _bytes        |            | (dk_indices) by bytes. Size = 8          |
+| uint8_t    | dk_kind       | 1          | Kind of keys: UNICODE                    |
+| uint32_t   | dk_version    | 0          | Version number. Reset to 0 by any        |
+|            |               |            | modification to keys.                    |
+| Py_ssize_t | dk_usable     | 4          | Number of usable entries in dk_entries.  |
+| Py_ssize_t | dk_nentries   | 1          | Number of used entries in dk_entries.    |
+| char[]     | dk_indices    | 0x710f3795 | Actual hash table of dk_size entries. It |
+|            |               | 8f50       | holds indices                            |
+|            |               |            | in dk_entries, or DKIX_EMPTY(-1) or      |
+|            |               |            | DKIX_DUMMY(-2)                           |
+|            |               |            | PyDictKeyEntry or PyDictUnicodeEntry     |
+|            |               |            | dk_entries[] array follows               |
++------------+---------------+------------+------------------------------------------+
 
 +---------------------+
 | int8_t[] dk_indices |
@@ -128,20 +146,20 @@ repr: {'a': 1}
 | 0      | EMPTY      |
 | 1      | EMPTY      |
 | 2      | EMPTY      |
-| 3      | EMPTY      |
+| 3      | 0          |
 | 4      | EMPTY      |
 | 5      | EMPTY      |
 | 6      | EMPTY      |
-| 7      | 0          |
+| 7      | EMPTY      |
 +--------+------------+
 
-+---------------------------------------------------------------------+
-|                   PyDictUnicodeEntry[] dk_entries                   |
-+---+----------+----------+---------+-----------+---------------------+
-| n |  me_key  | me_value | *me_key | *me_value |     comment_hash    |
-+---+----------+----------+---------+-----------+---------------------+
-| 0 | 0xae82f0 | 0xad7e70 |    a    |     1     | -0x1390e59354c83ef1 |
-+---+----------+----------+---------+-----------+---------------------+
+     +---------------------------------+
+     | PyDictUnicodeEntry[] dk_entries |
++---++----------------+----------------++---------+-----------+--------------------+
+| n ||     me_key     |    me_value    || *me_key | *me_value |    comment_hash    |
++---++----------------+----------------++---------+-----------+--------------------+
+| 0 ||    0xae82f0    |    0xad7e70    ||    a    |     1     | 0x1ba453f2bc644e1b |
++---++----------------+----------------++---------+-----------+--------------------+
 
 ```
 <!-- docsub: end #code -->
@@ -168,88 +186,98 @@ cii.show(vars(obj))
 <!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7642d259ec80
+ptr: 0x754e73d9acc0
 repr: {'a': 1, 'b': 2}
 
-+-----------------------------------------------------------------------------------------------------------+
-|                                            PyDictObject *object                                           |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| type               | field     | value          | comment                                                 |
-+--------------------+-----------+----------------+---------------------------------------------------------+
-| Py_ssize_t         | ma_used   | 2              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x3975a470     | Shared keys/indices/entries table.                      |
-| PyDictValues *     | ma_values | 0x7642d258f780 | Per-instance values for split dicts, NULL for combined. |
-+--------------------+-----------+----------------+---------------------------------------------------------+
++----------------------------------------------------------------------------------------+
+|                                  PyDictObject *object                                  |
++--------------------+-----------+------------+------------------------------------------+
+| type               | field     | value      | comment                                  |
++--------------------+-----------+------------+------------------------------------------+
+| Py_ssize_t         | ma_used   | 2          | Number of items in the dictionary.       |
+| PyDictKeysObject * | ma_keys   | 0x31a9fc20 | Shared keys/indices/entries table.       |
+| PyDictValues *     | ma_values | 0x754e73d8 | Per-instance values for split dicts,     |
+|                    |           | b780       | NULL for combined.                       |
++--------------------+-----------+------------+------------------------------------------+
 
-+---------------------------------------------------------------------------------------------------------------------+
-|                                              PyDictKeysObject *ma_keys                                              |
-+------------+---------------------+------------+---------------------------------------------------------------------+
-| type       | field               | value      | comment                                                             |
-+------------+---------------------+------------+---------------------------------------------------------------------+
-| Py_ssize_t | dk_refcnt           | 2          | How many dicts currently share this keys object.                    |
-| uint8_t    | dk_log2_size        | 6          | Logarithmic size of the hash table (dk_indices). Size = 64          |
-| uint8_t    | dk_log2_index_bytes | 6          | Logarithmic size of the hash table (dk_indices) by bytes. Size = 64 |
-| uint8_t    | dk_kind             | 2          | Kind of keys: SPLIT                                                 |
-| uint32_t   | dk_version          | 0          | Version number. Reset to 0 by any modification to keys.             |
-| Py_ssize_t | dk_usable           | 27         | Number of usable entries in dk_entries.                             |
-| Py_ssize_t | dk_nentries         | 2          | Number of used entries in dk_entries.                               |
-| char[]     | dk_indices          | 0x3975a490 | Actual hash table of dk_size entries. It holds indices              |
-|            |                     |            | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                  |
-|            |                     |            | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows     |
-+------------+---------------------+------------+---------------------------------------------------------------------+
++------------------------------------------------------------------------------------+
+|                             PyDictKeysObject *ma_keys                              |
++------------+---------------+------------+------------------------------------------+
+| type       | field         | value      | comment                                  |
++------------+---------------+------------+------------------------------------------+
+| Py_ssize_t | dk_refcnt     | 2          | How many dicts currently share this keys |
+|            |               |            | object.                                  |
+| uint8_t    | dk_log2_size  | 6          | Logarithmic size of the hash table       |
+|            |               |            | (dk_indices). Size = 64                  |
+| uint8_t    | dk_log2_index | 6          | Logarithmic size of the hash table       |
+|            | _bytes        |            | (dk_indices) by bytes. Size = 64         |
+| uint8_t    | dk_kind       | 2          | Kind of keys: SPLIT                      |
+| uint32_t   | dk_version    | 0          | Version number. Reset to 0 by any        |
+|            |               |            | modification to keys.                    |
+| Py_ssize_t | dk_usable     | 27         | Number of usable entries in dk_entries.  |
+| Py_ssize_t | dk_nentries   | 2          | Number of used entries in dk_entries.    |
+| char[]     | dk_indices    | 0x31a9fc40 | Actual hash table of dk_size entries. It |
+|            |               |            | holds indices                            |
+|            |               |            | in dk_entries, or DKIX_EMPTY(-1) or      |
+|            |               |            | DKIX_DUMMY(-2)                           |
+|            |               |            | PyDictKeyEntry or PyDictUnicodeEntry     |
+|            |               |            | dk_entries[] array follows               |
++------------+---------------+------------+------------------------------------------+
 
 +-------------------------------------------------------+
 |                  int8_t[] dk_indices                  |
 +-----+-------+-----+-------+-----+-------+-----+-------+
 | n_0 | ix_0  | n_1 | ix_1  | n_2 | ix_2  | n_3 | ix_3  |
 +-----+-------+-----+-------+-----+-------+-----+-------+
-| 0   | EMPTY | 16  | EMPTY | 32  | EMPTY | 48  | 1     |
+| 0   | EMPTY | 16  | EMPTY | 32  | EMPTY | 48  | EMPTY |
 | 1   | EMPTY | 17  | EMPTY | 33  | EMPTY | 49  | EMPTY |
 | 2   | EMPTY | 18  | EMPTY | 34  | EMPTY | 50  | EMPTY |
-| 3   | EMPTY | 19  | EMPTY | 35  | EMPTY | 51  | EMPTY |
+| 3   | EMPTY | 19  | EMPTY | 35  | EMPTY | 51  | 0     |
 | 4   | EMPTY | 20  | EMPTY | 36  | EMPTY | 52  | EMPTY |
 | 5   | EMPTY | 21  | EMPTY | 37  | EMPTY | 53  | EMPTY |
 | 6   | EMPTY | 22  | EMPTY | 38  | EMPTY | 54  | EMPTY |
 | 7   | EMPTY | 23  | EMPTY | 39  | EMPTY | 55  | EMPTY |
 | 8   | EMPTY | 24  | EMPTY | 40  | EMPTY | 56  | EMPTY |
 | 9   | EMPTY | 25  | EMPTY | 41  | EMPTY | 57  | EMPTY |
-| 10  | EMPTY | 26  | EMPTY | 42  | EMPTY | 58  | EMPTY |
+| 10  | EMPTY | 26  | EMPTY | 42  | EMPTY | 58  | 1     |
 | 11  | EMPTY | 27  | EMPTY | 43  | EMPTY | 59  | EMPTY |
 | 12  | EMPTY | 28  | EMPTY | 44  | EMPTY | 60  | EMPTY |
-| 13  | 0     | 29  | EMPTY | 45  | EMPTY | 61  | EMPTY |
+| 13  | EMPTY | 29  | EMPTY | 45  | EMPTY | 61  | EMPTY |
 | 14  | EMPTY | 30  | EMPTY | 46  | EMPTY | 62  | EMPTY |
 | 15  | EMPTY | 31  | EMPTY | 47  | EMPTY | 63  | EMPTY |
 +-----+-------+-----+-------+-----+-------+-----+-------+
 
-+---------------------------------------------------------------------+
-|                   PyDictUnicodeEntry[] dk_entries                   |
-+---+----------+----------+---------+-----------+---------------------+
-| n |  me_key  | me_value | *me_key | *me_value |     comment_hash    |
-+---+----------+----------+---------+-----------+---------------------+
-| 0 | 0xae82f0 |   NULL   |    a    |           | -0x4dcf98efb45765b3 |
-| 1 | 0xae8320 |   NULL   |    b    |           | -0x60ad7fa1197f1810 |
-+---+----------+----------+---------+-----------+---------------------+
+     +---------------------------------+
+     | PyDictUnicodeEntry[] dk_entries |
++---++----------------+----------------++---------+-----------+---------------------+
+| n ||     me_key     |    me_value    || *me_key | *me_value |     comment_hash    |
++---++----------------+----------------++---------+-----------+---------------------+
+| 0 ||    0xae82f0    |      NULL      ||    a    |           | -0x7163cea16e8ebe0d |
+| 1 ||    0xae8320    |      NULL      ||    b    |           |  0x6007c0ee3531b47a |
++---++----------------+----------------++---------+-----------+---------------------+
 
-+-------------------------------------------------------------------------------------------------+
-|                                     PyDictValues *ma_values                                     |
-+------------+----------+----------------+--------------------------------------------------------+
-| type       | field    | value          | comment                                                |
-+------------+----------+----------------+--------------------------------------------------------+
-| uint8_t    | capacity | 29             | Maximum number of values this array can hold.          |
-| uint8_t    | size     | 2              | Number of values actually in use (<= capacity).        |
-| uint8_t    | embedded | 1              | 1 if values[] is inline in this block, 0 if separate.  |
-| uint8_t    | valid    | 1              | 1 if the values array is in a consistent state.        |
-| PyObject * | values   | 0x7642d258f788 | Flexible array of value pointers (values[0..size-1]).  |
-+------------+----------+----------------+--------------------------------------------------------+
++------------------------------------------------------------------------------------------+
+|                                 PyDictValues *ma_values                                  |
++------------+----------+----------------+-------------------------------------------------+
+| type       | field    | value          | comment                                         |
++------------+----------+----------------+-------------------------------------------------+
+| uint8_t    | capacity | 29             | Maximum number of values this array can hold.   |
+| uint8_t    | size     | 2              | Number of values actually in use (<= capacity). |
+| uint8_t    | embedded | 1              | 1 if values[] is inline in this block, 0 if     |
+|            |          |                | separate.                                       |
+| uint8_t    | valid    | 1              | 1 if the values array is in a consistent state. |
+| PyObject * | values   | 0x754e73d8b788 | Flexible array of value pointers                |
+|            |          |                | (values[0..size-1]).                            |
++------------+----------+----------------+-------------------------------------------------+
 
-+------------------------------+
-|       PyObject *values       |
-+---+----------+---------------+
-| n |   ptr    | comment_value |
-+---+----------+---------------+
-| 0 | 0xad7e70 |       1       |
-| 1 | 0xad7e90 |       2       |
-+---+----------+---------------+
+     +------------------+
+     | PyObject *values |
++---++------------------++------+
+| n ||       ptr        || *ptr |
++---++------------------++------+
+| 0 ||     0xad7e70     ||  1   |
+| 1 ||     0xad7e90     ||  2   |
++---++------------------++------+
 
 ```
 <!-- docsub: end #code -->

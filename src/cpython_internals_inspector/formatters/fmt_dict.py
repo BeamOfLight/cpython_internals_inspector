@@ -234,26 +234,28 @@ def _getstruct_dict_values_object_table(
     return table
 
 
-def _getstruct_dict_values_table(
-    ma_values: struct_dict.MaValues, dk_nentries: int
-) -> PrettyTable:
-    table = PrettyTable(
+def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
+    table_values_cnt = PrettyTable(field_names=["n"])
+    table_values_struct = PrettyTable(
         title=f"{ma_values['_info_type_values']}values",
-        field_names=("n", "ptr", "*ptr"),
+        field_names=["ptr"],
     )
+    table_values_extra = PrettyTable(field_names=["*ptr"])
 
     ptrs = ma_values["values"]
     values = ma_values["_info_values_values"]
     for idx, (ptr, value) in enumerate(zip(ptrs, values)):
-        table.add_row(
-            [
-                idx,
-                utils._hex_address_format(ptr),
-                utils._format_value(value),
-            ]
-        )
+        table_values_cnt.add_row([idx])
+        table_values_struct.add_row([utils._hex_address_format(ptr)])
+        table_values_extra.add_row([utils._format_value(value)])
 
-    return table
+    return utils.join_tables(
+        table_values_cnt,
+        table_values_struct,
+        table_values_extra,
+        separator="",
+        offsets=[2, 0, 2],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -274,11 +276,10 @@ def inspect_dict(structure: struct_dict.DictStructure) -> str:
         _getstruct_dict_key_entries_table_str(ma_keys),
     ]
     if ma_values:
-        dk_nentries = ma_keys["dk_nentries"]
         parts.extend(
             [
                 str(_getstruct_dict_values_object_table(structure, ma_values)),
-                str(_getstruct_dict_values_table(ma_values, dk_nentries)),
+                _getstruct_dict_values_table_str(ma_values),
             ]
         )
 

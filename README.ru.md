@@ -62,8 +62,8 @@ cii.show(set("cat"))
 <!-- docsub: include templates/generated/title_example/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x712e7da119a0
-repr: {'t', 'a', 'c'}
+ptr: 0x72928ee119a0
+repr: {'c', 't', 'a'}
 
 +---------------------------------------------------------------------------------------------------------+
 |                                           PySetObject *object                                           |
@@ -77,10 +77,10 @@ repr: {'t', 'a', 'c'}
 | Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x712e7da119e0 | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x72928ee119e0 | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x712e7da119e0 | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x72928ee119e0 | The table points to a fixed-size smalltable for small tables |
 |            |            |                | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                | The table pointer is never NULL which saves us from repeated |
 |            |            |                | runtime null-tests.                                          |
@@ -92,13 +92,13 @@ repr: {'t', 'a', 'c'}
 | n | hash                | key      | *key |
 +---+---------------------+----------+------+
 | 0 | 0x0                 | NULL     |      |
-| 1 | -0x585feff098823603 | 0xae8680 | t    |
-| 2 | -0x5f714c75159c508e | 0xae82f0 | a    |
+| 1 | -0x5e421fb8e9d95bb7 | 0xae8350 | c    |
+| 2 | 0x0                 | NULL     |      |
 | 3 | 0x0                 | NULL     |      |
-| 4 | 0x0                 | NULL     |      |
-| 5 | 0x3b4b6cc23030fb7d  | 0xae8350 | c    |
+| 4 | 0x651ccffc126f011f  | 0xae8680 | t    |
+| 5 | 0x0                 | NULL     |      |
 | 6 | 0x0                 | NULL     |      |
-| 7 | 0x0                 | NULL     |      |
+| 7 | 0x2ef1add5019fe9b7  | 0xae82f0 | a    |
 +---+---------------------+----------+------+
 
 ```

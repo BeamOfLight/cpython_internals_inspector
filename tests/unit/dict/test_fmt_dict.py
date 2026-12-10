@@ -353,24 +353,17 @@ def test_values_object_table(structure_split):
 
 
 # ---------------------------------------------------------------------------
-# _getstruct_dict_values_table
+# _getstruct_dict_values_table_str
 # ---------------------------------------------------------------------------
 
 
 def test_values_table_uses_parallel_lists(structure_split):
     ma_values = structure_split["ma_values"]
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=2)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "0x1000" in text
     assert "0x2000" in text
     assert "a" in text
     assert "b" in text
-
-
-def test_values_table_row_count(structure_split):
-    ma_values = structure_split["ma_values"]
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=2)
-    assert len(table.rows) == 2
 
 
 def test_values_table_with_none_ptr():
@@ -379,8 +372,7 @@ def test_values_table_with_none_ptr():
         "_info_values_values": [None],
         "_info_type_values": "PyObject *",
     }
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=1)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "NULL" in text
 
 

@@ -1,7 +1,7 @@
 ```
 type: set
-ptr: 0x78a792a119a0
-repr: {'a', 'c', 'd', 'b'}
+ptr: 0x7140cff0d9a0
+repr: {'b', 'd', 'c', 'a'}
 
 +---------------------------------------------------------------------------------------------------------+
 |                                           PySetObject *object                                           |
@@ -15,10 +15,10 @@ repr: {'a', 'c', 'd', 'b'}
 | Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not yet computed).       |
 |            |            |                | For a regular set this field is not used.                    |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x78a792a119e0 | Hash table with mask+1 entries. Entries are setentry         |
+| setentry * | table      | 0x7140cff0d9e0 | Hash table with mask+1 entries. Entries are setentry         |
 |            |            |                | {key, hash}. key == NULL means empty slot,                   |
 |            |            |                | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x78a792a119e0 | The table points to a fixed-size smalltable for small tables |
+| setentry[] | smalltable | 0x7140cff0d9e0 | The table points to a fixed-size smalltable for small tables |
 |            |            |                | or to additional malloc'ed memory for bigger tables.         |
 |            |            |                | The table pointer is never NULL which saves us from repeated |
 |            |            |                | runtime null-tests.                                          |
@@ -29,14 +29,14 @@ repr: {'a', 'c', 'd', 'b'}
 +---+---------------------+----------+------+
 | n | hash                | key      | *key |
 +---+---------------------+----------+------+
-| 0 | 0x27fc7aafce4536a0  | 0xae82f0 | a    |
-| 1 | 0x1c6df18c65bdea59  | 0xae8350 | c    |
-| 2 | 0x0                 | NULL     |      |
+| 0 | 0x674ee4f79ce48e30  | 0xae8320 | b    |
+| 1 | 0x0                 | NULL     |      |
+| 2 | -0x3191fa0415fa79ce | 0xae8380 | d    |
 | 3 | 0x0                 | NULL     |      |
-| 4 | -0x4ad67772b52090ec | 0xae8380 | d    |
+| 4 | 0x0                 | NULL     |      |
 | 5 | 0x0                 | NULL     |      |
-| 6 | 0x0                 | NULL     |      |
-| 7 | 0x273a4cbb012af11f  | 0xae8320 | b    |
+| 6 | -0x1d13e18bb6d5ce52 | 0xae8350 | c    |
+| 7 | -0x738f1787a0127371 | 0xae82f0 | a    |
 +---+---------------------+----------+------+
 
 ```
