@@ -29,7 +29,7 @@ from typing import Final, Hashable
 from prettytable import PrettyTable
 
 from ..structures import struct_dict
-from ..utils import _hex_format
+from ..utils import _hex_format, _cut_long_str
 
 
 DKIX_EMPTY: Final = -1
@@ -74,7 +74,7 @@ def _make_probing_table() -> PrettyTable:
         "n": 2,
         "i": 3,
         "perturb": 9,
-        "comment": 60,
+        "comment": 50,
     }
 
     return table
@@ -214,8 +214,8 @@ def emulate_probing(
 
                 status = _Statuses.KEY_DIFFERS
                 probe_comment = (
-                    f"hash matches dk_entries[{ix}] but key differs"
-                    f"(entry key = {entry_key!r})"
+                    f"hash matches dk_entries[{ix}] but key differs "
+                    f"(entry key = {_cut_long_str(repr(entry_key))})"
                 )
             else:
                 hash_str = _hex_format(entry_hash, default="NULL")

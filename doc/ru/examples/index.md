@@ -18,7 +18,7 @@
 
 ## Трекеры
 
-- [dict](track_dict.md)
+- [dict](track_dict/index.md)
 <!-- - [int](track_int.md) -->
 - [list](track_list.md)
 - [set/frozenset](track_set.md)

@@ -1,0 +1,114 @@
+```
+Probing for key -2
+  hash = -0x2
+  mask = 0x7 (dk_size = 8)
+  initial i = hash & mask = 6
+  initial perturb = hash & 0xffffffffffffffff = 0xfffffffffffffffe
+  next_i = (5 * i + 1 + perturb) & mask
+
++-------------------------------------------------------------------------+
+|                              Probing steps                              |
++----+---+-----------+----------------------------------------------------+
+| n  | i | perturb   | comment                                            |
++----+---+-----------+----------------------------------------------------+
+| 0  | 6 | 0xfffffff | ix = dk_indices[6] = 0                             |
+|    |   | ffffffffe | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0xfffffffffffffffe >> 5 =           |
+|    |   |           | 0x7ffffffffffffff                                  |
+|    |   |           | next_i = (5*6 + 1 + 0x7ffffffffffffff) & 0x7 = 6   |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 1  | 6 | 0x7ffffff | ix = dk_indices[6] = 0                             |
+|    |   | ffffffff  | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x7ffffffffffffff >> 5 =            |
+|    |   |           | 0x3fffffffffffff                                   |
+|    |   |           | next_i = (5*6 + 1 + 0x3fffffffffffff) & 0x7 = 6    |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 2  | 6 | 0x3ffffff | ix = dk_indices[6] = 0                             |
+|    |   | fffffff   | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x3fffffffffffff >> 5 =             |
+|    |   |           | 0x1ffffffffffff                                    |
+|    |   |           | next_i = (5*6 + 1 + 0x1ffffffffffff) & 0x7 = 6     |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 3  | 6 | 0x1ffffff | ix = dk_indices[6] = 0                             |
+|    |   | ffffff    | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x1ffffffffffff >> 5 =              |
+|    |   |           | 0xfffffffffff                                      |
+|    |   |           | next_i = (5*6 + 1 + 0xfffffffffff) & 0x7 = 6       |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 4  | 6 | 0xfffffff | ix = dk_indices[6] = 0                             |
+|    |   | ffff      | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0xfffffffffff >> 5 = 0x7fffffffff   |
+|    |   |           | next_i = (5*6 + 1 + 0x7fffffffff) & 0x7 = 6        |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 5  | 6 | 0x7ffffff | ix = dk_indices[6] = 0                             |
+|    |   | fff       | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x7fffffffff >> 5 = 0x3ffffffff     |
+|    |   |           | next_i = (5*6 + 1 + 0x3ffffffff) & 0x7 = 6         |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 6  | 6 | 0x3ffffff | ix = dk_indices[6] = 0                             |
+|    |   | ff        | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x3ffffffff >> 5 = 0x1fffffff       |
+|    |   |           | next_i = (5*6 + 1 + 0x1fffffff) & 0x7 = 6          |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 7  | 6 | 0x1ffffff | ix = dk_indices[6] = 0                             |
+|    |   | f         | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x1fffffff >> 5 = 0xffffff          |
+|    |   |           | next_i = (5*6 + 1 + 0xffffff) & 0x7 = 6            |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 8  | 6 | 0xffffff  | ix = dk_indices[6] = 0                             |
+|    |   |           | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0xffffff >> 5 = 0x7ffff             |
+|    |   |           | next_i = (5*6 + 1 + 0x7ffff) & 0x7 = 6             |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 9  | 6 | 0x7ffff   | ix = dk_indices[6] = 0                             |
+|    |   |           | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x7ffff >> 5 = 0x3fff               |
+|    |   |           | next_i = (5*6 + 1 + 0x3fff) & 0x7 = 6              |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 10 | 6 | 0x3fff    | ix = dk_indices[6] = 0                             |
+|    |   |           | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x3fff >> 5 = 0x1ff                 |
+|    |   |           | next_i = (5*6 + 1 + 0x1ff) & 0x7 = 6               |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 11 | 6 | 0x1ff     | ix = dk_indices[6] = 0                             |
+|    |   |           | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0x1ff >> 5 = 0xf                    |
+|    |   |           | next_i = (5*6 + 1 + 0xf) & 0x7 = 6                 |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 12 | 6 | 0xf       | ix = dk_indices[6] = 0                             |
+|    |   |           | hash matches dk_entries[0] but key differs (entry  |
+|    |   |           | key = -1)                                          |
+|    |   |           | next_perturb = 0xf >> 5 = 0x0                      |
+|    |   |           | next_i = (5*6 + 1 + 0x0) & 0x7 = 7                 |
+|    |   |           | KEY_DIFFERS => continue probing                    |
++----+---+-----------+----------------------------------------------------+
+| 13 | 7 | 0x0       | ix = dk_indices[7] = -1 (EMPTY)                    |
+|    |   |           | KEY_NOT_FOUND                                      |
++----+---+-----------+----------------------------------------------------+
+Key was not found: -2
+
+```

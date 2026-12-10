@@ -19,16 +19,16 @@ s.add("d")
 <!-- docsub: include templates/generated/examples_track_set/0_out_py314.tmpl -->
 ```
 From: {'a', 'c', 'b'}
-To:   {'d', 'a', 'c', 'b'}
+To:   {'a', 'c', 'd', 'b'}
 
 Values changed:
-  _info_values_smalltable[2]                             NULL => d
-  _info_values_table[2]                                  NULL => d
+  _info_values_smalltable[4]                             NULL => d
+  _info_values_table[4]                                  NULL => d
   fill                                                      3 => 4
-  smalltable[2].hash                                      0x0 => 0x9f43831729b007a2
-  smalltable[2].key                                      NULL => 11436928
-  table[2].hash                                           0x0 => 0x9f43831729b007a2
-  table[2].key                                           NULL => 11436928
+  smalltable[4].hash                                      0x0 => 0xb529888d4adf6f14
+  smalltable[4].key                                      NULL => 11436928
+  table[4].hash                                           0x0 => 0xb529888d4adf6f14
+  table[4].key                                           NULL => 11436928
   used                                                      3 => 4
 
 ```
@@ -48,44 +48,44 @@ s.show()
 <!-- docsub: include templates/generated/examples_track_set/1_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x75a940478900
-repr: {'d', 'a', 'c', 'b'}
+ptr: 0x78a792a119a0
+repr: {'a', 'c', 'd', 'b'}
 
-+-------------------------------------------------------------------------------------------------------------+
-|                                             PySetObject *object                                             |
-+------------+------------+--------------------+--------------------------------------------------------------+
-| type       | field      | value              | comment                                                      |
-+------------+------------+--------------------+--------------------------------------------------------------+
-| Py_ssize_t | fill       | 4                  | Number of filled slots (active + dummy).                     |
-|            |            |                    | Resize is triggered when fill > mask/2.                      |
-| Py_ssize_t | used       | 4                  | Number of active entries (len of the set).                   |
-| Py_ssize_t | mask       | 0x7                | Mask for table index: idx = hash & mask.                     |
-| Py_hash_t  | hash       | 0xffffffffffffffff | Cached hash of the frozenset (-1 if not yet computed).       |
-|            |            |                    | For a regular set this field is not used.                    |
-| Py_ssize_t | finger     | 0                  | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x75a940478940     | Hash table with mask+1 entries. Entries are setentry         |
-|            |            |                    | {key, hash}. key == NULL means empty slot,                   |
-|            |            |                    | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x75a940478940     | The table points to a fixed-size smalltable for small tables |
-|            |            |                    | or to additional malloc'ed memory for bigger tables.         |
-|            |            |                    | The table pointer is never NULL which saves us from repeated |
-|            |            |                    | runtime null-tests.                                          |
-+------------+------------+--------------------+--------------------------------------------------------------+
++---------------------------------------------------------------------------------------------------------+
+|                                           PySetObject *object                                           |
++------------+------------+----------------+--------------------------------------------------------------+
+| type       | field      | value          | comment                                                      |
++------------+------------+----------------+--------------------------------------------------------------+
+| Py_ssize_t | fill       | 4              | Number of filled slots (active + dummy).                     |
+|            |            |                | Resize is triggered when fill > mask/2.                      |
+| Py_ssize_t | used       | 4              | Number of active entries (len of the set).                   |
+| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask.                     |
+| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not yet computed).       |
+|            |            |                | For a regular set this field is not used.                    |
+| Py_ssize_t | finger     | 0              | Search finger: starting index for the next lookup.           |
+| setentry * | table      | 0x78a792a119e0 | Hash table with mask+1 entries. Entries are setentry         |
+|            |            |                | {key, hash}. key == NULL means empty slot,                   |
+|            |            |                | key == _PySet_Dummy means deleted slot.                      |
+| setentry[] | smalltable | 0x78a792a119e0 | The table points to a fixed-size smalltable for small tables |
+|            |            |                | or to additional malloc'ed memory for bigger tables.         |
+|            |            |                | The table pointer is never NULL which saves us from repeated |
+|            |            |                | runtime null-tests.                                          |
++------------+------------+----------------+--------------------------------------------------------------+
 
-+------------------------------------------+
-|           setentry *smalltable           |
-+---+--------------------+----------+------+
-| n | hash               | key      | *key |
-+---+--------------------+----------+------+
-| 0 | 0x0                | NULL     |      |
-| 1 | 0x0                | NULL     |      |
-| 2 | 0x9f43831729b007a2 | 0xae8380 | d    |
-| 3 | 0x7bd32abd3ec4b163 | 0xae82f0 | a    |
-| 4 | 0x0                | NULL     |      |
-| 5 | 0xc9eac15834450927 | 0xae8350 | c    |
-| 6 | 0x0                | NULL     |      |
-| 7 | 0xde88296b6b099ceb | 0xae8320 | b    |
-+---+--------------------+----------+------+
++-------------------------------------------+
+|            setentry *smalltable           |
++---+---------------------+----------+------+
+| n | hash                | key      | *key |
++---+---------------------+----------+------+
+| 0 | 0x27fc7aafce4536a0  | 0xae82f0 | a    |
+| 1 | 0x1c6df18c65bdea59  | 0xae8350 | c    |
+| 2 | 0x0                 | NULL     |      |
+| 3 | 0x0                 | NULL     |      |
+| 4 | -0x4ad67772b52090ec | 0xae8380 | d    |
+| 5 | 0x0                 | NULL     |      |
+| 6 | 0x0                 | NULL     |      |
+| 7 | 0x273a4cbb012af11f  | 0xae8320 | b    |
++---+---------------------+----------+------+
 
 ```
 <!-- docsub: end #code -->
@@ -103,17 +103,17 @@ s.pop()
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/2_out_py314.tmpl -->
 ```
-From: {'d', 'a', 'c', 'b'}
-To:   {'a', 'c', 'b'}
+From: {'a', 'c', 'd', 'b'}
+To:   {'c', 'd', 'b'}
 
 Values changed:
-  _info_values_smalltable[2]                                d => NULL
-  _info_values_table[2]                                     d => NULL
-  finger                                                    0 => 3
-  smalltable[2].hash                       0x9f43831729b007a2 => 0xffffffffffffffff
-  smalltable[2].key                                  11436928 => NULL
-  table[2].hash                            0x9f43831729b007a2 => 0xffffffffffffffff
-  table[2].key                                       11436928 => NULL
+  _info_values_smalltable[0]                                a => NULL
+  _info_values_table[0]                                     a => NULL
+  finger                                                    0 => 1
+  smalltable[0].hash                       0x27fc7aafce4536a0 => 0xffffffffffffffff
+  smalltable[0].key                                  11436784 => NULL
+  table[0].hash                            0x27fc7aafce4536a0 => 0xffffffffffffffff
+  table[0].key                                       11436784 => NULL
   used                                                      4 => 3
 
 ```
@@ -132,30 +132,30 @@ s.clear()
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/3_out_py314.tmpl -->
 ```
-From: {'a', 'c', 'b'}
+From: {'c', 'd', 'b'}
 To:   set()
 
 Values changed:
-  _info_values_smalltable[3]                                a => NULL
-  _info_values_smalltable[5]                                c => NULL
+  _info_values_smalltable[1]                                c => NULL
+  _info_values_smalltable[4]                                d => NULL
   _info_values_smalltable[7]                                b => NULL
-  _info_values_table[3]                                     a => NULL
-  _info_values_table[5]                                     c => NULL
+  _info_values_table[1]                                     c => NULL
+  _info_values_table[4]                                     d => NULL
   _info_values_table[7]                                     b => NULL
   fill                                                      4 => 0
-  smalltable[2].hash                       0xffffffffffffffff => 0x0
-  smalltable[3].hash                       0x7bd32abd3ec4b163 => 0x0
-  smalltable[3].key                                  11436784 => NULL
-  smalltable[5].hash                       0xc9eac15834450927 => 0x0
-  smalltable[5].key                                  11436880 => NULL
-  smalltable[7].hash                       0xde88296b6b099ceb => 0x0
+  smalltable[0].hash                       0xffffffffffffffff => 0x0
+  smalltable[1].hash                       0x1c6df18c65bdea59 => 0x0
+  smalltable[1].key                                  11436880 => NULL
+  smalltable[4].hash                       0xb529888d4adf6f14 => 0x0
+  smalltable[4].key                                  11436928 => NULL
+  smalltable[7].hash                       0x273a4cbb012af11f => 0x0
   smalltable[7].key                                  11436832 => NULL
-  table[2].hash                            0xffffffffffffffff => 0x0
-  table[3].hash                            0x7bd32abd3ec4b163 => 0x0
-  table[3].key                                       11436784 => NULL
-  table[5].hash                            0xc9eac15834450927 => 0x0
-  table[5].key                                       11436880 => NULL
-  table[7].hash                            0xde88296b6b099ceb => 0x0
+  table[0].hash                            0xffffffffffffffff => 0x0
+  table[1].hash                            0x1c6df18c65bdea59 => 0x0
+  table[1].key                                       11436880 => NULL
+  table[4].hash                            0xb529888d4adf6f14 => 0x0
+  table[4].key                                       11436928 => NULL
+  table[7].hash                            0x273a4cbb012af11f => 0x0
   table[7].key                                       11436832 => NULL
   used                                                      3 => 0
 

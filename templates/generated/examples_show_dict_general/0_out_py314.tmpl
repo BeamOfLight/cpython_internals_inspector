@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x745670d9ad40
+ptr: 0x740e4809acc0
 repr: {1: 1}
 
 +-----------------------------------------------------------------------------------------------------------+
@@ -9,7 +9,7 @@ repr: {1: 1}
 | type               | field     | value          | comment                                                 |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the dictionary.                      |
-| PyDictKeysObject * | ma_keys   | 0x74566fb44350 | Shared keys/indices/entries table.                      |
+| PyDictKeysObject * | ma_keys   | 0x740e46e70fd0 | Shared keys/indices/entries table.                      |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split dicts, NULL for combined. |
 +--------------------+-----------+----------------+---------------------------------------------------------+
 
@@ -25,25 +25,25 @@ repr: {1: 1}
 | uint32_t   | dk_version          | 0              | Version number. Reset to 0 by any modification to keys.            |
 | Py_ssize_t | dk_usable           | 4              | Number of usable entries in dk_entries.                            |
 | Py_ssize_t | dk_nentries         | 1              | Number of used entries in dk_entries.                              |
-| char[]     | dk_indices          | 0x74566fb44370 | Actual hash table of dk_size entries. It holds indices             |
+| char[]     | dk_indices          | 0x740e46e70ff0 | Actual hash table of dk_size entries. It holds indices             |
 |            |                     |                | in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)                 |
 |            |                     |                | PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows    |
 +------------+---------------------+----------------+--------------------------------------------------------------------+
 
 +---------------------+
 | int8_t[] dk_indices |
-+-------+-------------+
-| n_0   | slot_0      |
-+-------+-------------+
-| 0     | EMPTY       |
-| 1     | 0           |
-| 2     | EMPTY       |
-| 3     | EMPTY       |
-| 4     | EMPTY       |
-| 5     | EMPTY       |
-| 6     | EMPTY       |
-| 7     | EMPTY       |
-+-------+-------------+
++--------+------------+
+| n_0    | ix_0       |
++--------+------------+
+| 0      | EMPTY      |
+| 1      | 0          |
+| 2      | EMPTY      |
+| 3      | EMPTY      |
+| 4      | EMPTY      |
+| 5      | EMPTY      |
+| 6      | EMPTY      |
+| 7      | EMPTY      |
++--------+------------+
 
 +------------------------------------------------------+
 |             PyDictKeyEntry[] dk_entries              |

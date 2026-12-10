@@ -1,18 +1,34 @@
 ```
+Probing for key 1
+  hash = 0x1
+  mask = 0x7 (dk_size = 8)
+  initial i = hash & mask = 1
+  initial perturb = hash & 0xffffffffffffffff = 0x1
+  next_i = (5 * i + 1 + perturb) & mask
+
++---------------------------------------------------+
+|                   Probing steps                   |
++---+---+---------+---------------------------------+
+| n | i | perturb | comment                         |
++---+---+---------+---------------------------------+
+| 0 | 1 | 0x1     | ix = dk_indices[1] = -1 (EMPTY) |
+|   |   |         | KEY_NOT_FOUND                   |
++---+---+---------+---------------------------------+
+
 From: {'one': 1, 'tmp': 2}
 To:   {'one': 1, 'tmp': 2, 1: 1}
 
 Values changed:
-  INFO: ma_keys->dk_indices[6]                                  EMPTY => 2
+  INFO: ma_keys->dk_indices[1]                                  EMPTY => 2
   INFO: ma_keys->dk_kind                                      UNICODE => GENERAL
-  _info_ptr_ma_keys                                    0x7f6d442e9930 => 0x7f6d443443f0
-  ma_keys->dk_indices[6]                                           -1 => 2
+  _info_ptr_ma_keys                                    0x7215ded5ceb0 => 0x7215dec15d90
+  ma_keys->dk_indices[1]                                           -1 => 2
   ma_keys->dk_kind                                                  1 => 0
   ma_keys->dk_nentries                                              2 => 3
   ma_keys->dk_usable                                                3 => 2
   ma_keys._info_dk_entries_elem_size                               16 => 24
   ma_keys._info_dk_entries_elem_type               PyDictUnicodeEntry => PyDictKeyEntry
-  ma_keys._info_ptr_dk_indices                         0x7f6d442e9950 => 0x7f6d44344410
+  ma_keys._info_ptr_dk_indices                         0x7215ded5ced0 => 0x7215dec15db0
   ma_used                                                           2 => 3
 Iterable item added:
   *ma_keys->dk_entries[2]                {'me_key': 1, 'me_value': 1}
