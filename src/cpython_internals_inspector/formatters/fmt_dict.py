@@ -28,6 +28,7 @@ def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> Pretty
             "ma_keys": "Shared keys/indices/entries table.",
             "ma_values": "Per-instance values for split dicts, NULL for combined.",
         },
+        max_width={"comment": 40, "value": 10},
     )
     return table
 
@@ -73,6 +74,7 @@ def _getstruct_dict_keys_object_table(
                 ]
             ),
         },
+        max_width={"comment": 40, "field": 13, "value": 10},
     )
     return table
 
@@ -185,6 +187,7 @@ def _getstruct_dict_values_object_table(
             "valid": "1 if the values array is in a consistent state.",
             "values": "Flexible array of value pointers (values[0..size-1]).",
         },
+        max_width={"comment": 40, "value": 10},
     )
     return table
 
