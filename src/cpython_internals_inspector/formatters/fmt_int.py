@@ -12,74 +12,76 @@ from .. import utils
 
 
 def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
-    src = dict(structure)
+    src = structure.copy()
+
+    info_layout = src["_info_layout"]
+    src["_info_layout"] = info_layout.split(" ")[0]
+
     fields = ["ob_digit"]
+    extra_fields = [
+        "_info_digit_size",
+        "_info_ndigits",
+        "_info_layout",
+        "_info_bits_per_digit",
+        "_info_sign",
+    ]
     if "ob_size" in structure:
         fields.append("ob_size")
     if "lv_tag" in structure:
         fields.append("lv_tag")
+        extra_fields.extend(
+            [
+                "_info_lv_tag_digit_count",
+                "_info_lv_tag_sign_bits",
+            ]
+        )
 
     table = utils.create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=fields,
         comments={
-            "ob_digit": "\n".join(
-                [
-                    "Array of digits (base 2**PyLong_SHIFT). ",
-                    "The least significant digit is ob_digit[0].",
-                    "",
-                    "Size of one digit in bytes (sizeof(digit))."
-                    f"digit_size: {structure['_info_digit_size']}",
-                    "",
-                    "Number of bits per digit (PyLong_SHIFT). ",
-                    "30 on most platforms, 15 on some.",
-                    f"bits_per_digit: {structure['_info_bits_per_digit']}",
-                ]
+            "ob_digit": (
+                "Array of digits (base 2**PyLong_SHIFT). "
+                "The least significant digit is ob_digit[0]."
             ),
-            "ob_size": "\n".join(
-                [
-                    "Py_ssize_t ob_size (3.11 only): sign and number of digits.",
-                    "Internal layout of PyLongObject: 'legacy (ob_size + ob_digit)'",
-                    "",
-                    "Sign: 0 — positive, 1 — zero, 2 — negative.",
-                    f"sign: {structure.get('_info_sign')}",
-                    "",
-                    "Number of digits in ob_digit[].",
-                    f"ndigits: {structure.get('_info_ndigits')}",
-                ]
+            "ob_size": ("Py_ssize_t ob_size (3.11 only): sign and number of digits."),
+            "lv_tag": "uintptr_t lv_tag (3.12+ only): ",
+            "_info_digit_size": "Size of one digit in bytes (sizeof(digit)).",
+            "_info_ndigits": "Number of digits in ob_digit[].",
+            "_info_layout": (f"Internal layout of PyLongObject: {info_layout}"),
+            "_info_bits_per_digit": (
+                "Number of bits per digit (PyLong_SHIFT). "
+                "30 on most platforms, 15 on some."
             ),
-            "lv_tag": "\n".join(
-                [
-                    "uintptr_t lv_tag (3.12+ only): ",
-                    "bits 0-1 — sign, bit 2 — reserved, bits 3+ — digit count.",
-                    "",
-                    "Internal layout of PyLongObject: 'compact (_PyLongValue with lv_tag)'",
-                    "",
-                    "Sign bits extracted from lv_tag (lv_tag & 3).",
-                    "0 — positive, 1 — zero, 2 — negative.",
-                    f"lv_tag_sign_bits: {structure.get('_info_lv_tag_sign_bits')}",
-                    "",
-                    "Digit count extracted from lv_tag (lv_tag >> 3).",
-                    f"lv_tag_digit_count: {structure.get('_info_lv_tag_digit_count')}",
-                ]
-            ),
+            "_info_sign": "Sign: 0 — positive, 1 — zero, 2 — negative.",
+            "_info_lv_tag_sign_bits": ("Sign bits extracted from lv_tag (lv_tag & 3)."),
+            "_info_lv_tag_digit_count": "Digit count extracted from lv_tag (lv_tag >> 3).",
         },
+        max_width={"comment": 40, "value": 15},
+        extra_fields=extra_fields,
     )
     return table
 
 
-def _get_int_digits_table(structure: struct_int.IntStructure) -> PrettyTable:
-    table = PrettyTable(
+def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
+    table_entries_cnt = PrettyTable(field_names=["n"])
+    table_entries_struct = PrettyTable(
         title=f"{structure['_info_type_ob_digit']}ob_digit",
         align="l",
-        field_names=("n", "digit"),
+        field_names=["digit"],
     )
 
     for idx, digit in enumerate(structure["ob_digit"]):
-        table.add_row([idx, digit])
+        table_entries_cnt.add_row([idx])
+        table_entries_struct.add_row([digit])
 
-    return table
+    return utils.join_tables(
+        table_entries_cnt,
+        table_entries_struct,
+        separator="",
+        offsets=[2, 0],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +94,6 @@ def inspect_int(structure: struct_int.IntStructure) -> str:
     parts = [
         utils._get_greeting(structure),
         str(_get_int_object_table(structure)),
-        str(_get_int_digits_table(structure)),
+        _get_int_digits_table_str(structure),
     ]
     return "\n\n".join(parts)

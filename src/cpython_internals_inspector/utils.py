@@ -66,6 +66,7 @@ def create_base_structure_table(
     fields: Iterable[str],
     comments: dict[str, str],
     max_width: dict[str, int] | None = None,
+    extra_fields: Iterable[str] | None = None,
 ) -> PrettyTable:
     table = PrettyTable(
         title=title, align="l", field_names=("type", "field", "value", "comment")
@@ -87,6 +88,21 @@ def create_base_structure_table(
         table.add_row(
             [src[f"_info_type_{field}"], field, value, comments.get(field, "")]
         )
+
+    if extra_fields:
+        table.add_divider()
+
+        for extra_field in extra_fields:
+            cutted_field_name = extra_field.removeprefix("_info_")
+            table.add_row(
+                [
+                    "",
+                    cutted_field_name,
+                    src.get(extra_field),
+                    comments.get(extra_field, ""),
+                ]
+            )
+
     return table
 
 

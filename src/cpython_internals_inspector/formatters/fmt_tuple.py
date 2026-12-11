@@ -12,7 +12,7 @@ from .. import utils
 
 
 def _get_tuple_object_table(structure: struct_tuple.TupleStructure) -> PrettyTable:
-    src = dict(structure)
+    src = structure.copy()
     table = utils.create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,

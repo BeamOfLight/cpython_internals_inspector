@@ -19,10 +19,9 @@ class IntStructure(CommonFields, TypedDict):
     _info_bits_per_digit: int
     _info_ptr_ob_digit: int | None
     _info_type_ob_digit: str  # "digit *"
+    # "legacy (ob_size + ob_digit)" | "compact (_PyLongValue with lv_tag)"
+    _info_layout: str
     ob_digit: list[int]
-    _info_layout: (
-        str  # "legacy (ob_size + ob_digit)" | "compact (_PyLongValue with lv_tag)"
-    )
 
     # Python 3.11
     ob_size: NotRequired[int]
