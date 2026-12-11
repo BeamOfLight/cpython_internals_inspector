@@ -229,7 +229,7 @@ def _getstruct_dict_values_object_table(
             "valid": "1 if the values array is in a consistent state.",
             "values": "Flexible array of value pointers (values[0..size-1]).",
         },
-        max_width={"comment": 47, "value": 15},
+        max_width={"comment": 40, "value": 15},
     )
     return table
 

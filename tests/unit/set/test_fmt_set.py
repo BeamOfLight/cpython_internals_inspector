@@ -182,46 +182,40 @@ def test_get_set_object_table_does_not_mutate_source(structure_simple_set):
 
 
 # ---------------------------------------------------------------------------
-# _get_set_table
+# _get_set_table_str
 # ---------------------------------------------------------------------------
 
 
-def test_get_set_table_returns_prettytable(structure_simple_set):
-    table = fmt_set._get_set_table(structure_simple_set)
-    assert isinstance(table, PrettyTable)
+def test_get_set_table_str_returns_str(structure_simple_set):
+    text = fmt_set._get_set_table_str(structure_simple_set)
+    assert isinstance(text, str)
 
 
-def test_get_set_table_title_default(structure_simple_set):
-    table = fmt_set._get_set_table(structure_simple_set)
-    assert "setentry *table" in str(table)
+def test_get_set_table_str_title_default(structure_simple_set):
+    text = fmt_set._get_set_table_str(structure_simple_set)
+    assert "setentry *table" in text
 
 
-def test_get_set_table_title_smalltable(structure_simple_set):
-    table = fmt_set._get_set_table(structure_simple_set, is_smalltable=True)
-    assert "setentry *smalltable" in str(table)
+def test_get_set_table_str_title_smalltable(structure_simple_set):
+    text = fmt_set._get_set_table_str(structure_simple_set, is_smalltable=True)
+    assert "setentry *smalltable" in text
 
 
-def test_get_set_table_row_count(structure_simple_set):
-    table = fmt_set._get_set_table(structure_simple_set)
-    assert len(table.rows) == 8
-
-
-def test_get_set_table_contains_active_keys(structure_simple_set):
-    text = str(fmt_set._get_set_table(structure_simple_set))
+def test_get_set_table_str_contains_active_keys(structure_simple_set):
+    text = fmt_set._get_set_table_str(structure_simple_set)
     assert "a" in text
     assert "b" in text
     assert "0x2000" in text
     assert "0x2001" in text
 
 
-def test_get_set_table_empty_slots_show_null(structure_empty_set):
-    text = str(fmt_set._get_set_table(structure_empty_set))
+def test_get_set_table_str_empty_slots_show_null(structure_empty_set):
+    text = fmt_set._get_set_table_str(structure_empty_set)
     assert text.count("NULL") == 8
 
 
-def test_get_set_table_uses_smalltable_key(structure_simple_set):
-    table = fmt_set._get_set_table(structure_simple_set, is_smalltable=True)
-    text = str(table)
+def test_get_set_table_str_uses_smalltable_key(structure_simple_set):
+    text = fmt_set._get_set_table_str(structure_simple_set, is_smalltable=True)
     assert "a" in text
     assert "b" in text
 
