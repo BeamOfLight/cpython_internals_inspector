@@ -83,3 +83,33 @@ groups:
       - - "s.show()"
       - - "s.pop()"
       - - "s.clear()"
+  readme_dict:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show({1:5})"
+  readme_set:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(set(\"abc\"))"
+  readme_list:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show([1, 2, 3])"
+  readme_int:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.show(1)"
+  readme_compare:
+    python_versions: ["3.14"]
+    steps:
+      - - "cii.compare((\"a\",\"b\",),(1,))"
+  readme_tracker:
+    python_versions: ["3.14"]
+    steps:
+      - - "s = cii.SetTracker(set(\"lemon\"))"
+        - "s.add(1)"
+  readme_tracker_dict_emulate_probing:
+    python_versions: ["3.14"]
+    steps:
+      - - "d = cii.DictTracker({1:10})"
+        - "d[\"a\"] = 20"

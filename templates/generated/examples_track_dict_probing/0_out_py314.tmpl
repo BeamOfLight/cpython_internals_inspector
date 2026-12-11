@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x7cdce749acc0
+ptr: 0x6fff70e9acc0
 repr: {-1: 1}
 
 +----------------------------------------------------------------------------------+
@@ -10,7 +10,7 @@ repr: {-1: 1}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x7cdce6271070 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x6fff6fc71070 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -34,7 +34,7 @@ repr: {-1: 1}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 1              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x7cdce6271090 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x6fff6fc71090 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |
@@ -42,8 +42,10 @@ repr: {-1: 1}
 |            |                      |                | PyDictUnicodeEntry             |
 |            |                      |                | dk_entries[] array follows     |
 +------------+----------------------+----------------+--------------------------------+
-|            | dk_indices_elem_size | 1              | Size of an element in the      |
-|            |                      |                | dk_indices array               |
+|            | dk_indices_elem_size | 1              | Size of an element in bytes    |
+|            |                      |                | within the dk_indices array    |
+|            | dk_entries_elem_size | 24             | Size of an element in bytes    |
+|            |                      |                | within the dk_entries array    |
 |            | dk_kind              | GENERAL        | Text version of dk_kind:       |
 |            |                      |                | GENERAL / UNICODE / SPLIT      |
 |            | dk_size              | 8              | 1 << dk_log2_size              |

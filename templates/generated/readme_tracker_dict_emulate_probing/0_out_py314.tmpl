@@ -1,0 +1,31 @@
+```
+Probing for key 'a'
+  hash = 0x4e785d772d3d62dd
+  mask = 0x7 (dk_size = 8)
+  initial i = hash & mask = 5
+  initial perturb = hash & 0xffffffffffffffff = 0x4e785d772d3d62dd
+  next_i = (5 * i + 1 + perturb) & mask
+
++-----------------------------------------------------+
+|                    Probing steps                    |
++---+---+-----------+---------------------------------+
+| n | i | perturb   | comment                         |
++---+---+-----------+---------------------------------+
+| 0 | 5 | 0x4e785d7 | ix = dk_indices[5] = -1 (EMPTY) |
+|   |   | 72d3d62dd | KEY_NOT_FOUND                   |
++---+---+-----------+---------------------------------+
+
+From: {1: 10}
+To:   {1: 10, 'a': 20}
+
+Values changed:
+  INFO: ma_keys->dk_indices[5]                            EMPTY => 1
+  ma_keys->dk_indices[5]                                     -1 => 1
+  ma_keys->dk_nentries                                        1 => 2
+  ma_keys->dk_usable                                          4 => 3
+  ma_used                                                     1 => 2
+Iterable item added:
+  *ma_keys->dk_entries[1]        {'me_key': 'a', 'me_value': 20}
+  ma_keys->dk_entries[1]         {'hash': 5654372098605146845, 'me_key': 11436784, 'me_value': 11370704}
+
+```

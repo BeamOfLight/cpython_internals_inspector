@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x78900f622900
+ptr: 0x78cfced1e8c0
 repr: {'one': 1, 'tmp': 2, 1: 1}
 
 +----------------------------------------------------------------------------------+
@@ -10,7 +10,7 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 3              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x78900e399e30 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x78cfcdaede30 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -34,7 +34,7 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 3              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x78900e399e50 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x78cfcdaede50 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |
@@ -42,8 +42,10 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 |            |                      |                | PyDictUnicodeEntry             |
 |            |                      |                | dk_entries[] array follows     |
 +------------+----------------------+----------------+--------------------------------+
-|            | dk_indices_elem_size | 1              | Size of an element in the      |
-|            |                      |                | dk_indices array               |
+|            | dk_indices_elem_size | 1              | Size of an element in bytes    |
+|            |                      |                | within the dk_indices array    |
+|            | dk_entries_elem_size | 24             | Size of an element in bytes    |
+|            |                      |                | within the dk_entries array    |
 |            | dk_kind              | GENERAL        | Text version of dk_kind:       |
 |            |                      |                | GENERAL / UNICODE / SPLIT      |
 |            | dk_size              | 8              | 1 << dk_log2_size              |
@@ -62,8 +64,8 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | 3 || EMPTY      |
 | 4 || 0          |
 | 5 || EMPTY      |
-| 6 || 1          |
-| 7 || EMPTY      |
+| 6 || EMPTY      |
+| 7 || 1          |
 +---++------------+
 
      +-------------------------------------------------+
@@ -71,8 +73,8 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 +---++---------------------+----------------+----------++---------+-----------+
 | n ||         hash        |     me_key     | me_value || *me_key | *me_value |
 +---++---------------------+----------------+----------++---------+-----------+
-| 0 || -0x70be7c4dde3dbc34 | 0x78900f6280c0 | 0xad7e70 ||   one   |     1     |
-| 1 || -0x4efefae10c0e37c4 | 0x78900f628120 | 0xad7e90 ||   tmp   |     2     |
+| 0 || -0x503287216ee796a4 | 0x78cfced240c0 | 0xad7e70 ||   one   |     1     |
+| 1 ||  0xe4b19126b716f47  | 0x78cfced24120 | 0xad7e90 ||   tmp   |     2     |
 | 2 ||         0x1         |    0xad7e70    | 0xad7e70 ||    1    |     1     |
 +---++---------------------+----------------+----------++---------+-----------+
 

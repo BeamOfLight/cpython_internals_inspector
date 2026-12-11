@@ -16,7 +16,7 @@ Output:
 <!-- docsub: include templates/generated/examples_show_tuple/0_out_py314.tmpl -->
 ```
 type: tuple
-ptr: 0x78dd8501a1b0
+ptr: 0x738683716160
 repr: (1, 2, 3)
 
 +-----------------------------------------------------------------------------------+
@@ -26,7 +26,7 @@ repr: (1, 2, 3)
 +-------------+---------+----------------+------------------------------------------+
 | Py_ssize_t  | ob_size | 3              | Number of items in the tuple (len of the |
 |             |         |                | tuple).                                  |
-| PyObject ** | ob_item | 0x78dd8501a1d0 | Array of PyObject * pointers with        |
+| PyObject ** | ob_item | 0x738683716180 | Array of PyObject * pointers with        |
 |             |         |                | ob_size slots. A tuple is immutable, so  |
 |             |         |                | ob_size is fixed at creation and there   |
 |             |         |                | is no separate allocated capacity.       |

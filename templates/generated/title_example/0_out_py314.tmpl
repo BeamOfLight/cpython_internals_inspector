@@ -1,7 +1,7 @@
 ```
 type: set
-ptr: 0x7e0e9730d9a0
-repr: {'a', 't', 'c'}
+ptr: 0x7022d0f0d9a0
+repr: {'a', 'c', 't'}
 
 +-------------------------------------------------------------------------------------+
 |                                 PySetObject *object                                 |
@@ -18,11 +18,11 @@ repr: {'a', 't', 'c'}
 |            |            |                | field is not used.                       |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
 |            |            |                | next lookup.                             |
-| setentry * | table      | 0x7e0e9730d9e0 | Hash table with mask+1 entries. Entries  |
+| setentry * | table      | 0x7022d0f0d9e0 | Hash table with mask+1 entries. Entries  |
 |            |            |                | are setentry {key, hash}. key == NULL    |
 |            |            |                | means empty slot, key == _PySet_Dummy    |
 |            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7e0e9730d9e0 | The table points to a fixed-size         |
+| setentry[] | smalltable | 0x7022d0f0d9e0 | The table points to a fixed-size         |
 |            |            |                | smalltable for small tables or to        |
 |            |            |                | additional malloc'ed memory for bigger   |
 |            |            |                | tables. The table pointer is never NULL  |
@@ -35,13 +35,13 @@ repr: {'a', 't', 'c'}
 +---++---------------------+----------++------+
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
-| 0 || -0x3e8be17f1d5815e8 | 0xae82f0 ||  a   |
-| 1 || 0x399edc50d29f8b21  | 0xae8680 ||  t   |
+| 0 || 0x0                 | NULL     ||      |
+| 1 || -0x720e689f091f993f | 0xae82f0 ||  a   |
 | 2 || 0x0                 | NULL     ||      |
-| 3 || -0x702175e528cc9115 | 0xae8350 ||  c   |
+| 3 || 0x0                 | NULL     ||      |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || 0x0                 | NULL     ||      |
-| 6 || 0x0                 | NULL     ||      |
+| 5 || -0x797569af4ef6d36b | 0xae8350 ||  c   |
+| 6 || -0x4547af52ed7423ca | 0xae8680 ||  t   |
 | 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 

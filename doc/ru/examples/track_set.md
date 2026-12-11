@@ -22,13 +22,13 @@ From: {'c', 'b', 'a'}
 To:   {'c', 'b', 'd', 'a'}
 
 Values changed:
-  _info_values_smalltable[4]                             NULL => d
-  _info_values_table[4]                                  NULL => d
+  _info_values_smalltable[5]                             NULL => d
+  _info_values_table[5]                                  NULL => d
   fill                                                      3 => 4
-  smalltable[4].hash                                      0x0 => 0x8f13d82d54a92724
-  smalltable[4].key                                      NULL => 11436928
-  table[4].hash                                           0x0 => 0x8f13d82d54a92724
-  table[4].key                                           NULL => 11436928
+  smalltable[5].hash                                      0x0 => 0xb84086da6304be69
+  smalltable[5].key                                      NULL => 11436928
+  table[5].hash                                           0x0 => 0xb84086da6304be69
+  table[5].key                                           NULL => 11436928
   used                                                      3 => 4
 
 ```
@@ -48,7 +48,7 @@ s.show()
 <!-- docsub: include templates/generated/examples_track_set/1_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x7c11334119a0
+ptr: 0x715dcc20d9a0
 repr: {'c', 'b', 'd', 'a'}
 
 +-------------------------------------------------------------------------------------+
@@ -66,11 +66,11 @@ repr: {'c', 'b', 'd', 'a'}
 |            |            |                | field is not used.                       |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
 |            |            |                | next lookup.                             |
-| setentry * | table      | 0x7c11334119e0 | Hash table with mask+1 entries. Entries  |
+| setentry * | table      | 0x715dcc20d9e0 | Hash table with mask+1 entries. Entries  |
 |            |            |                | are setentry {key, hash}. key == NULL    |
 |            |            |                | means empty slot, key == _PySet_Dummy    |
 |            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7c11334119e0 | The table points to a fixed-size         |
+| setentry[] | smalltable | 0x715dcc20d9e0 | The table points to a fixed-size         |
 |            |            |                | smalltable for small tables or to        |
 |            |            |                | additional malloc'ed memory for bigger   |
 |            |            |                | tables. The table pointer is never NULL  |
@@ -83,13 +83,13 @@ repr: {'c', 'b', 'd', 'a'}
 +---++---------------------+----------++------+
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
-| 0 || 0x45f49556c34a400   | 0xae8350 ||  c   |
-| 1 || 0x0                 | NULL     ||      |
-| 2 || 0x2b818b0baac51c22  | 0xae8320 ||  b   |
+| 0 || 0x0                 | NULL     ||      |
+| 1 || 0x42a464dabe7bcf49  | 0xae8350 ||  c   |
+| 2 || -0x4f28e1c595d4bef6 | 0xae8320 ||  b   |
 | 3 || 0x0                 | NULL     ||      |
-| 4 || -0x70ec27d2ab56d8dc | 0xae8380 ||  d   |
-| 5 || 0x0                 | NULL     ||      |
-| 6 || -0x5c2bb1f09681ec62 | 0xae82f0 ||  a   |
+| 4 || 0x0                 | NULL     ||      |
+| 5 || -0x47bf79259cfb4197 | 0xae8380 ||  d   |
+| 6 || -0x73c1b4b717d67b32 | 0xae82f0 ||  a   |
 | 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 
@@ -113,13 +113,13 @@ From: {'c', 'b', 'd', 'a'}
 To:   {'b', 'd', 'a'}
 
 Values changed:
-  _info_values_smalltable[0]                                c => NULL
-  _info_values_table[0]                                     c => NULL
-  finger                                                    0 => 1
-  smalltable[0].hash                        0x45f49556c34a400 => 0xffffffffffffffff
-  smalltable[0].key                                  11436880 => NULL
-  table[0].hash                             0x45f49556c34a400 => 0xffffffffffffffff
-  table[0].key                                       11436880 => NULL
+  _info_values_smalltable[1]                                c => NULL
+  _info_values_table[1]                                     c => NULL
+  finger                                                    0 => 2
+  smalltable[1].hash                       0x42a464dabe7bcf49 => 0xffffffffffffffff
+  smalltable[1].key                                  11436880 => NULL
+  table[1].hash                            0x42a464dabe7bcf49 => 0xffffffffffffffff
+  table[1].key                                       11436880 => NULL
   used                                                      4 => 3
 
 ```
@@ -143,25 +143,25 @@ To:   set()
 
 Values changed:
   _info_values_smalltable[2]                                b => NULL
-  _info_values_smalltable[4]                                d => NULL
+  _info_values_smalltable[5]                                d => NULL
   _info_values_smalltable[6]                                a => NULL
   _info_values_table[2]                                     b => NULL
-  _info_values_table[4]                                     d => NULL
+  _info_values_table[5]                                     d => NULL
   _info_values_table[6]                                     a => NULL
   fill                                                      4 => 0
-  smalltable[0].hash                       0xffffffffffffffff => 0x0
-  smalltable[2].hash                       0x2b818b0baac51c22 => 0x0
+  smalltable[1].hash                       0xffffffffffffffff => 0x0
+  smalltable[2].hash                       0xb0d71e3a6a2b410a => 0x0
   smalltable[2].key                                  11436832 => NULL
-  smalltable[4].hash                       0x8f13d82d54a92724 => 0x0
-  smalltable[4].key                                  11436928 => NULL
-  smalltable[6].hash                       0xa3d44e0f697e139e => 0x0
+  smalltable[5].hash                       0xb84086da6304be69 => 0x0
+  smalltable[5].key                                  11436928 => NULL
+  smalltable[6].hash                       0x8c3e4b48e82984ce => 0x0
   smalltable[6].key                                  11436784 => NULL
-  table[0].hash                            0xffffffffffffffff => 0x0
-  table[2].hash                            0x2b818b0baac51c22 => 0x0
+  table[1].hash                            0xffffffffffffffff => 0x0
+  table[2].hash                            0xb0d71e3a6a2b410a => 0x0
   table[2].key                                       11436832 => NULL
-  table[4].hash                            0x8f13d82d54a92724 => 0x0
-  table[4].key                                       11436928 => NULL
-  table[6].hash                            0xa3d44e0f697e139e => 0x0
+  table[5].hash                            0xb84086da6304be69 => 0x0
+  table[5].key                                       11436928 => NULL
+  table[6].hash                            0x8c3e4b48e82984ce => 0x0
   table[6].key                                       11436784 => NULL
   used                                                      3 => 0
 

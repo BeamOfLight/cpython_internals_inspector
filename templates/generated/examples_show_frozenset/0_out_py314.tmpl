@@ -1,7 +1,7 @@
 ```
 type: frozenset
-ptr: 0x7a2709a119a0
-repr: frozenset({'a', 'c', 't'})
+ptr: 0x732f45e119a0
+repr: frozenset({'c', 'a', 't'})
 
 +-------------------------------------------------------------------------------------+
 |                                 PySetObject *object                                 |
@@ -18,11 +18,11 @@ repr: frozenset({'a', 'c', 't'})
 |            |            |                | field is not used.                       |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
 |            |            |                | next lookup.                             |
-| setentry * | table      | 0x7a2709a119e0 | Hash table with mask+1 entries. Entries  |
+| setentry * | table      | 0x732f45e119e0 | Hash table with mask+1 entries. Entries  |
 |            |            |                | are setentry {key, hash}. key == NULL    |
 |            |            |                | means empty slot, key == _PySet_Dummy    |
 |            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7a2709a119e0 | The table points to a fixed-size         |
+| setentry[] | smalltable | 0x732f45e119e0 | The table points to a fixed-size         |
 |            |            |                | smalltable for small tables or to        |
 |            |            |                | additional malloc'ed memory for bigger   |
 |            |            |                | tables. The table pointer is never NULL  |
@@ -30,19 +30,19 @@ repr: frozenset({'a', 'c', 't'})
 |            |            |                | null-tests.                              |
 +------------+------------+----------------+------------------------------------------+
 
-     +--------------------------------+
-     |      setentry *smalltable      |
-+---++---------------------+----------++------+
-| n || hash                | key      || *key |
-+---++---------------------+----------++------+
-| 0 || 0x0                 | NULL     ||      |
-| 1 || -0x4aa51973bf4f592f | 0xae82f0 ||  a   |
-| 2 || 0x0                 | NULL     ||      |
-| 3 || 0x6cbbfa18aa2a29a3  | 0xae8350 ||  c   |
-| 4 || 0x3133b4832e31e114  | 0xae8680 ||  t   |
-| 5 || 0x0                 | NULL     ||      |
-| 6 || 0x0                 | NULL     ||      |
-| 7 || 0x0                 | NULL     ||      |
-+---++---------------------+----------++------+
+     +-------------------------------+
+     |      setentry *smalltable     |
++---++--------------------+----------++------+
+| n || hash               | key      || *key |
++---++--------------------+----------++------+
+| 0 || 0x7334a8310cdc8538 | 0xae8350 ||  c   |
+| 1 || 0x1456bc6e1ffe6af1 | 0xae82f0 ||  a   |
+| 2 || 0x0                | NULL     ||      |
+| 3 || 0x0                | NULL     ||      |
+| 4 || 0x1dc424a8b32590a4 | 0xae8680 ||  t   |
+| 5 || 0x0                | NULL     ||      |
+| 6 || 0x0                | NULL     ||      |
+| 7 || 0x0                | NULL     ||      |
++---++--------------------+----------++------+
 
 ```

@@ -1,0 +1,39 @@
+```
+type: int
+ptr: 0xad7e70
+repr: 1
+
++--------------------------------------------------------------------------------------+
+|                                 PyLongObject *object                                 |
++-----------+--------------------+----------+------------------------------------------+
+| type      | field              | value    | comment                                  |
++-----------+--------------------+----------+------------------------------------------+
+| digit *   | ob_digit           | 0xad7e88 | Array of digits (base 2**PyLong_SHIFT).  |
+|           |                    |          | The least significant digit is           |
+|           |                    |          | ob_digit[0].                             |
+| uintptr_t | lv_tag             | 12       | uintptr_t lv_tag (3.12+ only):           |
++-----------+--------------------+----------+------------------------------------------+
+|           | digit_size         | 4        | Size of one digit in bytes               |
+|           |                    |          | (sizeof(digit)).                         |
+|           | ndigits            | 1        | Number of digits in ob_digit[].          |
+|           | layout             | compact  | Internal layout of PyLongObject: compact |
+|           |                    |          | (_PyLongValue with lv_tag)               |
+|           | bits_per_digit     | 30       | Number of bits per digit (PyLong_SHIFT). |
+|           |                    |          | 30 on most platforms, 15 on some.        |
+|           | sign               | 0        | Sign: 0 — positive, 1 — zero, 2 —        |
+|           |                    |          | negative.                                |
+|           | lv_tag_digit_count | 1        | Digit count extracted from lv_tag        |
+|           |                    |          | (lv_tag >> 3).                           |
+|           | lv_tag_sign_bits   | 0        | Sign bits extracted from lv_tag (lv_tag  |
+|           |                    |          | & 3).                                    |
++-----------+--------------------+----------+------------------------------------------+
+
+     +-----------------+
+     | digit *ob_digit |
++---++-----------------+
+| n || digit           |
++---++-----------------+
+| 0 || 1               |
++---++-----------------+
+
+```
