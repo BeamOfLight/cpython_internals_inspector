@@ -28,7 +28,7 @@ def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> Pretty
             "ma_keys": "Shared keys/indices/entries table.",
             "ma_values": "Per-instance values for split dicts, NULL for combined.",
         },
-        max_width={"comment": 40, "value": 10},
+        max_width={"comment": 30, "value": 15},
     )
     return table
 
@@ -36,13 +36,13 @@ def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> Pretty
 def _getstruct_dict_keys_object_table(
     structure: struct_dict.DictStructure, keys: struct_dict.MaKeys
 ) -> PrettyTable:
-    kind = keys["_info_dk_kind"]
-    dk_size = 1 << keys["dk_log2_size"]
-    dk_size_in_bytes = 1 << keys["dk_log2_index_bytes"]
+    src = dict(keys)
+    src["_info_dk_size"] = 1 << keys["dk_log2_size"]
+    src["_info_dk_index_bytes"] = 1 << keys["dk_log2_index_bytes"]
 
     table = utils.create_base_structure_table(
         title=f"{structure['_info_type_ma_keys']}ma_keys",
-        src=keys,
+        src=src,
         fields=(
             "dk_refcnt",
             "dk_log2_size",
@@ -55,26 +55,31 @@ def _getstruct_dict_keys_object_table(
         ),
         comments={
             "dk_refcnt": "How many dicts currently share this keys object.",
-            "dk_log2_size": (
-                f"Logarithmic size of the hash table (dk_indices). Size = {dk_size}"
-            ),
+            "dk_log2_size": ("Logarithmic size of the hash table (dk_indices)."),
             "dk_log2_index_bytes": (
                 "Logarithmic size of the hash table (dk_indices) by bytes."
-                f" Size = {dk_size_in_bytes}"
             ),
-            "dk_kind": f"Kind of keys: {kind}",
+            "dk_kind": "Kind of keys: 0 / 1 / 2",
             "dk_version": "Version number. Reset to 0 by any modification to keys.",
             "dk_usable": "Number of usable entries in dk_entries.",
             "dk_nentries": "Number of used entries in dk_entries.",
-            "dk_indices": "\n".join(
-                [
-                    "Actual hash table of dk_size entries. It holds indices",
-                    "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2)",
-                    "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows",
-                ]
+            "dk_indices": (
+                "Actual hash table of dk_size entries. It holds indices "
+                "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
+                "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
             ),
+            "_info_dk_indices_elem_size": "Size of an element in the dk_indices array",
+            "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
+            "_info_dk_size": "1 << dk_log2_size",
+            "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
         },
-        max_width={"comment": 40, "field": 13, "value": 10},
+        max_width={"comment": 30, "field": 20, "value": 14},
+        extra_fields=[
+            "_info_dk_indices_elem_size",
+            "_info_dk_kind",
+            "_info_dk_size",
+            "_info_dk_index_bytes",
+        ],
     )
     return table
 

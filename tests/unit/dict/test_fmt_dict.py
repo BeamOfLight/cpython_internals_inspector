@@ -192,7 +192,6 @@ def test_keys_object_table_general(structure_general, keys_general):
     text = str(table)
     assert "PyDictKeysObject *ma_keys" in text
     assert "GENERAL" in text
-    assert "Size = 8" in text
 
 
 def test_keys_object_table_unicode(keys_unicode):
