@@ -1,8 +1,25 @@
 [English](../../en/examples/show_set.md) | [Русский](show_set.md)
 
-# Примеры с множествами
+# Примеры множества
+
+`set` и `frozenset` используют одинаковый layout `PySetObject`.
+Разница — в поле `hash`: для `set` оно всегда `-1` (не используется),
+для `frozenset` — кэшированный хэш (или `-1`, если ещё не вычислен).
+
+О значении полей `_info_*` и разделителе `||` в таблицах массивов см.
+[Условные обозначения](../legend.md).
 
 ## Set
+
+`cii.show(set("cat"))` — обратите внимание:
+
+- `fill = 3`: три заполненных слота (активные + dummy). Удалений ещё
+  не было, поэтому `fill == used`.
+- `used = 3`: три активных элемента (`len(set("cat")) == 3`).
+- `mask = 0x7`: таблица имеет `mask + 1 = 8` слотов.
+- `hash = -0x1`: обычный `set` не использует поле кэшированного хэша.
+- `smalltable` имеет `PySet_MINSIZE = 8` строк; три из них содержат
+  ключ (`c`, `a`, `t`), остальные — `NULL`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_set/0_code_py314.tmpl -->
@@ -14,6 +31,7 @@ cii.show(set("cat"))
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_set/0_out_py314.tmpl -->
 ```
@@ -66,7 +84,20 @@ repr: {'c', 'a', 't'}
 ```
 <!-- docsub: end #code -->
 
+Строки `smalltable` показывают `hash` и `key` (адрес) плюс `*key`
+(разыменованное значение). Строки с `key = NULL` — пустые слоты.
+Порядок `c`, `a`, `t` в таблице — это порядок их хэш-слотов, а не
+порядок вставки: `set` не сохраняет порядок вставки.
+
 ## Frozenset
+
+`cii.show(frozenset("cat"))` — обратите внимание:
+
+- `hash = -0x1`, если хэш ещё не вычислен. Если вызвать
+  `hash(frozenset("cat"))` до `cii.show`, поле будет содержать
+  кэшированный хэш.
+- Всё остальное такое же, как у `set`: `fill`, `used`, `mask` и layout
+  `smalltable` не зависят от изменяемости.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_frozenset/0_code_py314.tmpl -->
@@ -78,6 +109,7 @@ cii.show(frozenset("cat"))
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_frozenset/0_out_py314.tmpl -->
 ```
@@ -130,10 +162,15 @@ repr: frozenset({'c', 'a', 't'})
 ```
 <!-- docsub: end #code -->
 
-<!-- docsub: begin -->
-<!-- docsub: include templates/static/en/see_also_examples.tmpl -->
-## See also
+`frozenset` неизменяем, поэтому `fill` и `used` никогда не меняются
+после создания. Поле `hash` может быть `-1` (не вычислен) или числом
+(кэшировано после вызова `hash()`). Для обычного `set` `hash` всегда
+`-1`.
 
-- [Index](../index.md) — documentation index.
-- [README](../../../README.md) — project overview.
+<!-- docsub: begin -->
+<!-- docsub: include templates/static/ru/see_also_examples.tmpl -->
+## См. также
+
+- [Документация](../index.md)
+- [README](../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->

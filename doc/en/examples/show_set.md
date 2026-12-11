@@ -2,7 +2,24 @@
 
 # Set examples
 
+A `set` and a `frozenset` share the same `PySetObject` layout. The
+difference is the `hash` field: for `set` it is always `-1` (not used),
+for `frozenset` it is the cached hash (or `-1` if not computed yet).
+
+For the meaning of `_info_*` fields and the `||` separator in array
+tables, see [Legend](../legend.md).
+
 ## Set
+
+`cii.show(set("cat"))` — look at:
+
+- `fill = 3`: three filled slots (active + dummy). No deletions yet, so
+  `fill == used`.
+- `used = 3`: three active entries (`len(set("cat")) == 3`).
+- `mask = 0x7`: the table has `mask + 1 = 8` slots.
+- `hash = -0x1`: a regular `set` does not use the cached hash field.
+- `smalltable` has `PySet_MINSIZE = 8` rows; three of them have a key
+  (`c`, `a`, `t`), the rest are `NULL`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_set/0_code_py314.tmpl -->
@@ -14,6 +31,7 @@ cii.show(set("cat"))
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_set/0_out_py314.tmpl -->
 ```
@@ -66,7 +84,20 @@ repr: {'c', 'a', 't'}
 ```
 <!-- docsub: end #code -->
 
+The `smalltable` rows show `hash` and `key` (address) plus `*key`
+(dereferenced value). Rows with `key = NULL` are empty slots. The order
+of `c`, `a`, `t` in the table is the order of their hash slots, not the
+order of insertion — a `set` does not preserve insertion order.
+
 ## Frozenset
+
+`cii.show(frozenset("cat"))` — look at:
+
+- `hash = -0x1` if the hash was not computed yet. If you call
+  `hash(frozenset("cat"))` before `cii.show`, the field will contain the
+  cached hash.
+- Everything else is the same as for `set`: `fill`, `used`, `mask`, and
+  `smalltable` layout do not depend on mutability.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_frozenset/0_code_py314.tmpl -->
@@ -78,6 +109,7 @@ cii.show(frozenset("cat"))
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_frozenset/0_out_py314.tmpl -->
 ```
@@ -129,6 +161,10 @@ repr: frozenset({'c', 'a', 't'})
 
 ```
 <!-- docsub: end #code -->
+
+`frozenset` is immutable, so `fill` and `used` never change after
+creation. The `hash` field may be `-1` (not computed) or a value (cached
+after `hash()` is called). For a regular `set`, `hash` is always `-1`.
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also_examples.tmpl -->

@@ -2,7 +2,23 @@
 
 # Dictionary examples
 
+A `dict` has three storage modes: `GENERAL` (non-string keys), `UNICODE`
+(all keys are strings), and `SPLIT` (shared keys for instance
+`__dict__`). The mode is shown in `dk_kind` (numeric) and in the
+`dk_kind` metadata row (`GENERAL`/`UNICODE`/`SPLIT`). The examples below
+show all three modes.
+
+For the meaning of `_info_*` fields and the `||` separator in array
+tables, see [Legend](../legend.md).
+
 ## General-mode
+
+`{1: 1}` uses an integer key, so the dict is in `GENERAL` mode. Look at:
+
+- `dk_kind = 0` and the metadata row `dk_kind = GENERAL`.
+- `dk_entries_elem_size = 24`, because `PyDictKeyEntry` stores `me_hash`,
+  `me_key`, and `me_value`.
+- `dk_entries` has a `hash` column: the hash is stored in the entry.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_general/0_code_py314.tmpl -->
@@ -14,6 +30,7 @@ cii.show({1:1})
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
@@ -97,7 +114,21 @@ repr: {1: 1}
 ```
 <!-- docsub: end #code -->
 
+In `dk_indices`, one slot contains `0` (the index of the only entry),
+the rest are `EMPTY`. That slot points to `dk_entries[0]`, which has a
+`hash` column (the hash of the key), `me_key` and `me_value` (addresses),
+and the metadata columns `*me_key` and `*me_value` (dereferenced values).
+For `{1: 1}` both dereferenced values are `1`.
+
 ## Unicode-mode
+
+`dict(a=1)` uses a string key, so the dict is in `UNICODE` mode. Look at:
+
+- `dk_kind = 1` and the metadata row `dk_kind = UNICODE`.
+- `dk_entries_elem_size = 16`, because `PyDictUnicodeEntry` stores only
+  `me_key` and `me_value` — the hash is cached inside the `str` object.
+- `dk_entries` has no `hash` column, but has `hash_from_key`: the hash
+  is computed from the key on the fly.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_code_py314.tmpl -->
@@ -109,6 +140,7 @@ cii.show(dict(a=1))
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
 ```
@@ -192,7 +224,29 @@ repr: {'a': 1}
 ```
 <!-- docsub: end #code -->
 
+`hash_from_key` is computed by the inspector via `hash(me_key)`, because
+`PyDictUnicodeEntry` does not store the hash. The `*me_key` and
+`*me_value` columns show the dereferenced key and value: `a` and `1`.
+
 ## Split-mode
+
+`vars(obj)` returns the instance `__dict__`, which uses a `SPLIT` table:
+keys are shared across all instances of `MyClass`, and values are stored
+per instance. Look at:
+
+- `dk_kind = 2` and the metadata row `dk_kind = SPLIT`.
+- `dk_refcnt` is greater than `1`: the keys object is shared between the
+  instance `__dict__` and, possibly, the class's own dict.
+- `dk_log2_size = 6`: the table has `2**6 = 64` slots, because split
+  tables are allocated with room for all class attributes (up to 30).
+- `dk_indices` is split into four tables by the inspector because 64
+  slots do not fit in one column; each table has its own `n || ix` pair.
+- `dk_entries` has `me_value = NULL` for all entries: in `SPLIT` mode,
+  values are not stored in `dk_entries`, they are stored in
+  `ma_values.values`.
+- `ma_values` is present (not `NULL`): it shows `capacity`, `size`,
+  `embedded`, `valid`, and the parallel lists `values` (addresses) and
+  `_info_values_values` (real values).
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_split/0_code_py314.tmpl -->
@@ -210,6 +264,7 @@ cii.show(vars(obj))
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
@@ -327,6 +382,13 @@ repr: {'a': 1, 'b': 2}
 
 ```
 <!-- docsub: end #code -->
+
+In `ma_values`, `capacity` is larger than `size`: the block can hold
+more values than are currently in use. `values` has one address per
+used slot, and `_info_values_values` has the dereferenced values (`1`
+and `2` for `MyClass(1, 2)`). The `dk_entries` table shows
+`me_value = NULL` because split entries do not store values — this is
+not a bug, it is how `SPLIT` mode works.
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also_examples.tmpl -->

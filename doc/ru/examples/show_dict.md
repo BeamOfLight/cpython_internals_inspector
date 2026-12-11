@@ -1,8 +1,24 @@
 [English](../../en/examples/show_dict.md) | [Русский](show_dict.md)
 
-# Примеры со словарями
+# Примеры словаря
+
+У `dict` три режима хранения: `GENERAL` (нестроковые ключи), `UNICODE`
+(все ключи — строки) и `SPLIT` (общие ключи для `__dict__` экземпляра).
+Режим виден в `dk_kind` (число) и в строке метаданных `dk_kind`
+(`GENERAL`/`UNICODE`/`SPLIT`). Примеры ниже показывают все три режима.
+
+О значении полей `_info_*` и разделителе `||` в таблицах массивов см.
+[Условные обозначения](../legend.md).
 
 ## General-режим
+
+`{1: 1}` использует целочисленный ключ, поэтому словарь в режиме
+`GENERAL`. Обратите внимание:
+
+- `dk_kind = 0` и строка метаданных `dk_kind = GENERAL`.
+- `dk_entries_elem_size = 24`, потому что `PyDictKeyEntry` хранит
+  `me_hash`, `me_key` и `me_value`.
+- В `dk_entries` есть колонка `hash`: хэш хранится в записи.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_general/0_code_py314.tmpl -->
@@ -14,6 +30,7 @@ cii.show({1:1})
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
@@ -97,7 +114,22 @@ repr: {1: 1}
 ```
 <!-- docsub: end #code -->
 
+В `dk_indices` один слот содержит `0` (индекс единственной записи),
+остальные — `EMPTY`. Этот слот указывает на `dk_entries[0]`, где есть
+колонка `hash` (хэш ключа), `me_key` и `me_value` (адреса), а также
+колонки метаданных `*me_key` и `*me_value` (разыменованные значения).
+Для `{1: 1}` оба разыменованных значения равны `1`.
+
 ## Unicode-режим
+
+`dict(a=1)` использует строковый ключ, поэтому словарь в режиме
+`UNICODE`. Обратите внимание:
+
+- `dk_kind = 1` и строка метаданных `dk_kind = UNICODE`.
+- `dk_entries_elem_size = 16`, потому что `PyDictUnicodeEntry` хранит
+  только `me_key` и `me_value` — хэш кэшируется внутри объекта `str`.
+- В `dk_entries` нет колонки `hash`, но есть `hash_from_key`: хэш
+  вычисляется из ключа на лету.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_code_py314.tmpl -->
@@ -109,6 +141,7 @@ cii.show(dict(a=1))
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
 ```
@@ -192,7 +225,30 @@ repr: {'a': 1}
 ```
 <!-- docsub: end #code -->
 
+`hash_from_key` вычисляется инспектором через `hash(me_key)`, потому
+что `PyDictUnicodeEntry` не хранит хэш. Колонки `*me_key` и `*me_value`
+показывают разыменованные ключ и значение: `a` и `1`.
+
 ## Split-режим
+
+`vars(obj)` возвращает `__dict__` экземпляра, который использует
+таблицу `SPLIT`: ключи общие для всех экземпляров `MyClass`, а значения
+хранятся у каждого экземпляра свои. Обратите внимание:
+
+- `dk_kind = 2` и строка метаданных `dk_kind = SPLIT`.
+- `dk_refcnt` больше `1`: keys-объект разделяется между `__dict__`
+  экземпляра и, возможно, собственным словарём класса.
+- `dk_log2_size = 6`: таблица имеет `2**6 = 64` слота, потому что
+  split-таблицы выделяются с запасом под все атрибуты класса (до 30).
+- `dk_indices` разбит инспектором на четыре таблицы, потому что 64
+  слота не помещаются в одну колонку; у каждой таблицы своя пара
+  `n || ix`.
+- В `dk_entries` у всех записей `me_value = NULL`: в режиме `SPLIT`
+  значения не хранятся в `dk_entries`, они хранятся в
+  `ma_values.values`.
+- `ma_values` присутствует (не `NULL`): показаны `capacity`, `size`,
+  `embedded`, `valid` и параллельные списки `values` (адреса) и
+  `_info_values_values` (реальные значения).
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_split/0_code_py314.tmpl -->
@@ -210,6 +266,7 @@ cii.show(vars(obj))
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
@@ -327,6 +384,13 @@ repr: {'a': 1, 'b': 2}
 
 ```
 <!-- docsub: end #code -->
+
+В `ma_values` `capacity` больше `size`: блок может хранить больше
+значений, чем используется сейчас. В `values` по одному адресу на
+используемый слот, в `_info_values_values` — разыменованные значения
+(`1` и `2` для `MyClass(1, 2)`). В таблице `dk_entries` у записей
+`me_value = NULL`, потому что split-записи не хранят значения — это не
+ошибка, а то, как работает режим `SPLIT`.
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/ru/see_also_examples.tmpl -->
