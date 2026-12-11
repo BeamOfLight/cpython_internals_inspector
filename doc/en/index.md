@@ -2,16 +2,16 @@
 
 [English](index.md) | [Русский](../ru/index.md)
 
-A tool for inspecting the internal layout of CPython objects:
-dictionaries, sets, and (in future) lists, tuples, and integers.
+Inspect CPython internal structures (dict, set, list, tuple, int): layout, pointers, probing emulation, and diff after mutations. Human-readable PrettyTable reports. CPython 3.11–3.15, internal headers, not a stable API.
 
 ## Contents
 
+- [Legend](legend.md) — C types, column names, and `_info_*` metadata.
 - [API](api.md) — public functions and trackers.
-- [Building wheels locally](building_wheels.md).
-- [Developemnt](development.md) — environment preparation.
-- [Examples](examples/index.md) — more examples.
 - [Supported types](supported_types.md) — type matrix and version support.
+- [Examples](examples/index.md) — dict, set, list, tuple, int, compare, trackers.
+- [Building wheels locally](building_wheels.md).
+- [Development](development.md) — environment preparation.
 
 ## Quick start
 
@@ -26,6 +26,6 @@ cii.show(d)
 <!-- docsub: include templates/static/en/see_also.tmpl -->
 ## See also
 
-- [Index](index.md) — documentation index.
+- [Legend](legend.md) — C types, column names, and `_info_*` metadata.
 - [README](../../README.md) — project overview.
 <!-- docsub: end -->
