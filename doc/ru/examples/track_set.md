@@ -1,8 +1,28 @@
 [English](../../en/examples/track_set.md) | [Русский](track_set.md)
 
-# Примеры с трекером для множеств - SetTracker
+# Примеры SetTracker
 
-## 1. Начало
+`SetTracker` оборачивает `set` и печатает diff внутренней структуры
+после каждой мутации. Diff использует тот же формат, что и `compare()`:
+шапка `From:`/`To:` с `repr`, затем секции `Values changed:` и
+`Iterable item removed:`.
+
+О значении полей `_info_*` и разделителе `||` в таблицах массивов см.
+[Условные обозначения](../legend.md).
+
+## 1. Add
+
+`SetTracker(set("abc"))`, затем `add("d")`. Обратите внимание:
+
+- `fill: 3 => 4`, `used: 3 => 4` — один новый активный слот.
+- `table[N].hash` и `smalltable[N].hash` — слот, который был пустым
+  (`hash = 0x0`, `key = NULL`), теперь содержит хэш и адрес ключа.
+- `_info_values_table[N]` и `_info_values_smalltable[N]` —
+  разыменованное значение изменилось с `NULL` на `d`.
+
+`table` и `smalltable` указывают на одну память для маленького set,
+поэтому diff показывает изменения в обоих: инспектор печатает оба
+массива, хотя они алиасят.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/0_code_py314.tmpl -->
@@ -15,6 +35,7 @@ s.add("d")
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/0_out_py314.tmpl -->
 ```
@@ -34,7 +55,14 @@ Values changed:
 ```
 <!-- docsub: end #code -->
 
-## 2. Отображаем структуру
+## 2. Show
+
+`tracker.show()` печатает полный отчёт `inspect()`. Обратите внимание:
+
+- `fill = 4`, `used = 4`: четыре заполненных слота, удалений не было.
+- `smalltable` имеет `PySet_MINSIZE = 8` строк; четыре содержат ключ,
+  четыре — `NULL`.
+- `hash = -0x1`: обычный `set` не использует поле кэшированного хэша.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/1_code_py314.tmpl -->
@@ -44,6 +72,7 @@ s.show()
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/1_out_py314.tmpl -->
 ```
@@ -96,7 +125,22 @@ repr: {'c', 'b', 'd', 'a'}
 ```
 <!-- docsub: end #code -->
 
-## 3. Извлекаем элемент
+## 3. Pop
+
+`pop()` удаляет произвольный элемент. Обратите внимание:
+
+- `used: 4 => 3` — один активный элемент удалён.
+- `fill` **не** меняется: `pop` помечает слот как `DUMMY`, а не
+  освобождает его. Поэтому `fill` остаётся `4`, а `used` падает до `3`.
+- `smalltable[N].hash` и `table[N].hash` изменились с реального хэша на
+  `0xffffffffffffffff` — это `-1`, маркер `_PySet_Dummy`.
+- `smalltable[N].key` и `table[N].key` стали `NULL`.
+- `_info_values_table[N]` и `_info_values_smalltable[N]` стали `NULL`.
+- `finger` изменился: это стартовый индекс для следующего поиска, и
+  `pop` его обновляет.
+
+Слот `DUMMY` пропускается при probing, но всё ещё считается в `fill`.
+Resize произойдёт, когда `fill` превысит `mask/2`, а не когда `used`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/2_code_py314.tmpl -->
@@ -106,6 +150,7 @@ s.pop()
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/2_out_py314.tmpl -->
 ```
@@ -125,7 +170,19 @@ Values changed:
 ```
 <!-- docsub: end #code -->
 
-## 4. Очищаем множество
+## 4. Clear
+
+`clear()` удаляет все элементы. Обратите внимание:
+
+- `fill: 4 => 0`, `used: 3 => 0` — множество пусто.
+- Каждый `table[N].hash` и `smalltable[N].hash` становится `0x0`,
+  каждый `key` — `NULL`. Маркер `DUMMY` от предыдущего `pop` заменяется
+  на `EMPTY` (`hash = 0x0`, `key = NULL`).
+- `_info_values_table[N]` и `_info_values_smalltable[N]` становятся
+  `NULL` для всех слотов.
+
+После `clear()` множество в том же состоянии, что и только что
+созданное пустое множество: `fill = 0`, `used = 0`, все слоты пусты.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/3_code_py314.tmpl -->
@@ -135,6 +192,7 @@ s.clear()
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_set/3_out_py314.tmpl -->
 ```

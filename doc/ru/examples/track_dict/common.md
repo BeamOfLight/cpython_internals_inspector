@@ -1,8 +1,33 @@
-[English](common.md) | [Русский](../../../ru/examples/dict_tracker/common.md)
+[English](../../../en/examples/track_dict/common.md) | [Русский](common.md)
 
-# Общие примеры с трекером DictTracker
+# Общие примеры DictTracker
 
-## 1. Подготовка данных
+`DictTracker` оборачивает `dict` и печатает diff внутренней структуры
+после каждой мутации. Для `__getitem__`, `__setitem__` и `__delitem__`
+он также печатает шаги probing перед diff (см.
+[Probing](probing.md) для отдельного примера).
+
+О значении полей `_info_*` и разделителе `||` в таблицах массивов см.
+[Условные обозначения](../../legend.md).
+
+## 1. Start
+
+`DictTracker(dict(one=1))`, затем `d["tmp"] = 2`. Обратите внимание:
+
+- Таблица probing: `ix = dk_indices[N] = -1 (EMPTY)`, значит ключа в
+  словаре нет и probing останавливается на первом слоте.
+- `ma_keys->dk_indices[N]: -1 => M` — пустой слот теперь указывает на
+  новую запись.
+- `ma_keys->dk_nentries: 1 => 2` — на одну запись больше в
+  `dk_entries`.
+- `ma_keys->dk_usable: 4 => 3` — на один доступный слот меньше до
+  resize.
+- `Iterable item added:` — новая запись в `dk_entries` показана как
+  словарь с `hash`, `me_key`, `me_value` (адреса) и как разыменованное
+  значение (`{'me_key': 'tmp', 'me_value': 2}`).
+
+Словарь остаётся в режиме `UNICODE`: оба ключа (`one`, `tmp`) —
+строки.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_code_py314.tmpl -->
@@ -15,6 +40,7 @@ d["tmp"] = 2
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_out_py314.tmpl -->
 ```
@@ -50,7 +76,26 @@ Iterable item added:
 ```
 <!-- docsub: end #code -->
 
-## 2. Добавление элемента
+## 2. Set item
+
+`d[1] = 1` добавляет целочисленный ключ в словарь, где были только
+строковые ключи. Обратите внимание:
+
+- `ma_keys->dk_kind: 1 => 0` и `_info_dk_kind: UNICODE => GENERAL` —
+  словарь переключился с `UNICODE` на `GENERAL`, потому что теперь
+  есть нестроковый ключ.
+- `_info_dk_entries_elem_size: 16 => 24` и
+  `_info_dk_entries_elem_type: PyDictUnicodeEntry => PyDictKeyEntry` —
+  тип записи изменился, потому что записи `GENERAL` хранят `me_hash`.
+- `_info_ptr_ma_keys` изменился — CPython аллоцировал новый
+  keys-объект под новый режим; старый отбрасывается.
+- `Dictionary item added: ma_keys->dk_entries[0].hash` и `[1].hash` —
+  существующие записи получили поле `hash`, потому что у
+  `PyDictKeyEntry` оно есть, а у `PyDictUnicodeEntry` его не было.
+
+Это единственная мутация в этих примерах, которая меняет `dk_kind`.
+Она показывает, почему словарь со смешанными ключами всегда
+`GENERAL`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_code_py314.tmpl -->
@@ -60,6 +105,7 @@ d[1] = 1
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_out_py314.tmpl -->
 ```
@@ -104,7 +150,15 @@ Dictionary item added:
 ```
 <!-- docsub: end #code -->
 
-## 3. Смотрим состояние
+## 3. Show
+
+`tracker.show()` печатает полный отчёт `inspect()`. Обратите внимание:
+
+- `dk_kind = 0` и `dk_kind = GENERAL`: словарь теперь в режиме
+  `GENERAL`.
+- В `dk_entries` есть колонка `hash`: `PyDictKeyEntry` хранит хэш.
+- В `dk_indices` два непустых слота: один указывает на `one`, другой
+  на `1`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_code_py314.tmpl -->
@@ -114,6 +168,7 @@ d.show()
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_out_py314.tmpl -->
 ```
@@ -199,7 +254,21 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 ```
 <!-- docsub: end #code -->
 
-## 4. Извлекаем элемент
+## 4. Pop
+
+`pop("tmp")` удаляет ключ. Обратите внимание:
+
+- `ma_used: 3 => 2` — один элемент удалён.
+- `ma_keys->dk_indices[N]: M => -2` и `_info_dk_indices[N]: M => DUMMY`
+  — слот помечается `DUMMY`, а не `EMPTY`. `DUMMY` означает «здесь была
+  запись, probing должен продолжиться дальше». Позднее `insert` может
+  переиспользовать слот, но поиск на нём не остановится.
+- `ma_keys->dk_entries[M]` стал `NULL` — сама запись очищена.
+- `dk_nentries` **не** меняется: `pop` не уплотняет `dk_entries`, он
+  только помечает слот в `dk_indices`.
+
+Если `dk_nentries` намного больше `ma_used`, в словаре много слотов
+`DUMMY`, и рано или поздно произойдёт resize для их уплотнения.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_code_py314.tmpl -->
@@ -209,6 +278,7 @@ d.pop("tmp")
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_out_py314.tmpl -->
 ```
@@ -225,7 +295,25 @@ Values changed:
 ```
 <!-- docsub: end #code -->
 
-## 5. Очищаем словарь
+## 5. Clear
+
+`clear()` удаляет все элементы и сбрасывает keys-объект. Обратите
+внимание:
+
+- `ma_used: 2 => 0` — словарь пуст.
+- `ma_keys->dk_kind: 0 => 1` и `_info_dk_kind: GENERAL => UNICODE` —
+  `clear()` заменяет keys-объект на свежий пустой, который по
+  умолчанию `UNICODE`.
+- `dk_log2_size: 3 => 0` и `dk_nentries: 3 => 0` — новый keys-объект
+  минимален (один слот, записей нет).
+- `dk_refcnt` становится очень большим отрицательным числом — это
+  `dk_refcnt` для общего singleton пустых ключей в CPython; не
+  интерпретируйте его как реальный счётчик.
+- `Iterable item removed:` перечисляет каждый старый слот в
+  `dk_entries` и каждый старый слот в `dk_indices`.
+
+После `clear()` словарь выглядит как только что созданный пустой
+словарь.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_code_py314.tmpl -->
@@ -235,6 +323,7 @@ d.clear()
 <!-- docsub: end #code -->
 
 Вывод:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_out_py314.tmpl -->
 ```
@@ -280,7 +369,6 @@ Iterable item removed:
 
 ```
 <!-- docsub: end #code -->
-
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/ru/see_also_examples.tmpl -->

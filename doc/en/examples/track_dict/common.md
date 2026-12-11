@@ -1,8 +1,30 @@
-[English](common.md) | [Русский](../../../ru/examples/dict_tracker/common.md)
+[English](common.md) | [Русский](../../../ru/examples/track_dict/common.md)
 
 # Common DictTracker examples
 
+`DictTracker` wraps a `dict` and prints a diff of its internal structure
+after each mutation. For `__getitem__`, `__setitem__`, and `__delitem__`,
+it also prints the probing steps before the diff (see
+[Probing](probing.md) for a focused example).
+
+For the meaning of `_info_*` fields and the `||` separator in array
+tables, see [Legend](../../legend.md).
+
 ## 1. Start
+
+`DictTracker(dict(one=1))` then `d["tmp"] = 2`. Look at:
+
+- The probing table: `ix = dk_indices[N] = -1 (EMPTY)`, so the key is
+  not in the dict and probing stops at the first slot.
+- `ma_keys->dk_indices[N]: -1 => M` — the empty slot now points to the
+  new entry.
+- `ma_keys->dk_nentries: 1 => 2` — one more entry in `dk_entries`.
+- `ma_keys->dk_usable: 4 => 3` — one less usable slot before resize.
+- `Iterable item added:` — the new entry in `dk_entries` is shown as a
+  dict with `hash`, `me_key`, `me_value` (addresses) and as a dereferenced
+  value (`{'me_key': 'tmp', 'me_value': 2}`).
+
+The dict stays in `UNICODE` mode: both keys (`one`, `tmp`) are strings.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_code_py314.tmpl -->
@@ -15,6 +37,7 @@ d["tmp"] = 2
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_out_py314.tmpl -->
 ```
@@ -52,6 +75,24 @@ Iterable item added:
 
 ## 2. Set item
 
+`d[1] = 1` adds an integer key to a dict that had only string keys.
+Look at:
+
+- `ma_keys->dk_kind: 1 => 0` and `_info_dk_kind: UNICODE => GENERAL` —
+  the dict switched from `UNICODE` to `GENERAL` mode, because it now has
+  a non-string key.
+- `_info_dk_entries_elem_size: 16 => 24` and
+  `_info_dk_entries_elem_type: PyDictUnicodeEntry => PyDictKeyEntry` —
+  the entry type changed, because `GENERAL` entries store `me_hash`.
+- `_info_ptr_ma_keys` changed — CPython allocated a new keys object for
+  the new mode; the old one is discarded.
+- `Dictionary item added: ma_keys->dk_entries[0].hash` and `[1].hash` —
+  the existing entries got a `hash` field, because `PyDictKeyEntry` has
+  it and `PyDictUnicodeEntry` did not.
+
+This is the only mutation in these examples that changes `dk_kind`. It
+shows why a dict with mixed keys is always `GENERAL`.
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_code_py314.tmpl -->
 ```python
@@ -60,6 +101,7 @@ d[1] = 1
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_out_py314.tmpl -->
 ```
@@ -106,6 +148,14 @@ Dictionary item added:
 
 ## 3. Show
 
+`tracker.show()` prints the full `inspect()` report. Look at:
+
+- `dk_kind = 0` and `dk_kind = GENERAL`: the dict is now in `GENERAL`
+  mode.
+- `dk_entries` has a `hash` column: `PyDictKeyEntry` stores the hash.
+- `dk_indices` has two non-empty slots: one points to `one`, one points
+  to `1`.
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_code_py314.tmpl -->
 ```python
@@ -114,6 +164,7 @@ d.show()
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_out_py314.tmpl -->
 ```
@@ -201,6 +252,20 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 
 ## 4. Pop
 
+`pop("tmp")` removes a key. Look at:
+
+- `ma_used: 3 => 2` — one item removed.
+- `ma_keys->dk_indices[N]: M => -2` and `_info_dk_indices[N]: M => DUMMY`
+  — the slot is marked `DUMMY`, not `EMPTY`. `DUMMY` means "there was an
+  entry here, probing must continue past it". A later `insert` can reuse
+  the slot, but a lookup will not stop on it.
+- `ma_keys->dk_entries[M]` became `NULL` — the entry itself is cleared.
+- `dk_nentries` does **not** change: `pop` does not compact `dk_entries`,
+  it only marks the slot in `dk_indices`.
+
+If `dk_nentries` is much larger than `ma_used`, the dict has many `DUMMY`
+slots and will eventually resize to compact them.
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_code_py314.tmpl -->
 ```python
@@ -209,6 +274,7 @@ d.pop("tmp")
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_out_py314.tmpl -->
 ```
@@ -227,6 +293,22 @@ Values changed:
 
 ## 5. Clear
 
+`clear()` removes all items and resets the keys object. Look at:
+
+- `ma_used: 2 => 0` — the dict is empty.
+- `ma_keys->dk_kind: 0 => 1` and `_info_dk_kind: GENERAL => UNICODE` —
+  `clear()` replaces the keys object with a fresh empty one, which is
+  `UNICODE` by default.
+- `dk_log2_size: 3 => 0` and `dk_nentries: 3 => 0` — the new keys object
+  is minimal (one slot, no entries).
+- `dk_refcnt` becomes a very large negative number — this is CPython's
+  `dk_refcnt` for the shared empty-keys singleton; do not interpret it
+  as a real count.
+- `Iterable item removed:` lists every old slot in `dk_entries` and
+  every old slot in `dk_indices`.
+
+After `clear()`, the dict looks like a freshly created empty dict.
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_code_py314.tmpl -->
 ```python
@@ -235,6 +317,7 @@ d.clear()
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_out_py314.tmpl -->
 ```
@@ -280,7 +363,6 @@ Iterable item removed:
 
 ```
 <!-- docsub: end #code -->
-
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also_examples.tmpl -->
