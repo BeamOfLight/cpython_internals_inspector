@@ -1,27 +1,29 @@
 ```
 type: tuple
-ptr: 0x7249adf16160
+ptr: 0x78dd8501a1b0
 repr: (1, 2, 3)
 
-+-------------------------------------------------------------------------------------------------+
-|                                      PyTupleObject *object                                      |
-+-------------+---------+----------------+--------------------------------------------------------+
-| type        | field   | value          | comment                                                |
-+-------------+---------+----------------+--------------------------------------------------------+
-| Py_ssize_t  | ob_size | 3              | Number of items in the tuple (len of the tuple).       |
-| PyObject ** | ob_item | 0x7249adf16180 | Array of PyObject * pointers with ob_size slots.       |
-|             |         |                | A tuple is immutable, so ob_size is fixed at creation  |
-|             |         |                | and there is no separate allocated capacity.           |
-+-------------+---------+----------------+--------------------------------------------------------+
++-----------------------------------------------------------------------------------+
+|                               PyTupleObject *object                               |
++-------------+---------+----------------+------------------------------------------+
+| type        | field   | value          | comment                                  |
++-------------+---------+----------------+------------------------------------------+
+| Py_ssize_t  | ob_size | 3              | Number of items in the tuple (len of the |
+|             |         |                | tuple).                                  |
+| PyObject ** | ob_item | 0x78dd8501a1d0 | Array of PyObject * pointers with        |
+|             |         |                | ob_size slots. A tuple is immutable, so  |
+|             |         |                | ob_size is fixed at creation and there   |
+|             |         |                | is no separate allocated capacity.       |
++-------------+---------+----------------+------------------------------------------+
 
-+-------------------------------+
-|       PyObject **ob_item      |
-+---+-----------+---------------+
-| n | _info_ptr | comment_value |
-+---+-----------+---------------+
-| 0 | 0xad7e70  | 1             |
-| 1 | 0xad7e90  | 2             |
-| 2 | 0xad7eb0  | 3             |
-+---+-----------+---------------+
+     +--------------------+
+     | PyObject **ob_item |
++---++--------------------++------+
+| n || ptr                || *ptr |
++---++--------------------++------+
+| 0 || 0xad7e70           ||  1   |
+| 1 || 0xad7e90           ||  2   |
+| 2 || 0xad7eb0           ||  3   |
++---++--------------------++------+
 
 ```

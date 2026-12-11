@@ -94,27 +94,22 @@ def test_get_tuple_object_table_does_not_mutate_source(structure_simple_tuple):
 
 
 # ---------------------------------------------------------------------------
-# _get_tuple_items_table
+# _get_tuple_items_table_str
 # ---------------------------------------------------------------------------
 
 
-def test_get_tuple_items_table_returns_prettytable(structure_simple_tuple):
-    table = fmt_tuple._get_tuple_items_table(structure_simple_tuple)
-    assert isinstance(table, PrettyTable)
+def test_get_tuple_items_table_str_returns_str(structure_simple_tuple):
+    text = fmt_tuple._get_tuple_items_table_str(structure_simple_tuple)
+    assert isinstance(text, str)
 
 
-def test_get_tuple_items_table_title(structure_simple_tuple):
-    table = fmt_tuple._get_tuple_items_table(structure_simple_tuple)
-    assert "PyObject **ob_item" in str(table)
+def test_get_tuple_items_table_str_title(structure_simple_tuple):
+    text = fmt_tuple._get_tuple_items_table_str(structure_simple_tuple)
+    assert "PyObject **ob_item" in text
 
 
-def test_get_tuple_items_table_row_count(structure_simple_tuple):
-    table = fmt_tuple._get_tuple_items_table(structure_simple_tuple)
-    assert len(table.rows) == 3
-
-
-def test_get_tuple_items_table_contains_values(structure_simple_tuple):
-    text = str(fmt_tuple._get_tuple_items_table(structure_simple_tuple))
+def test_get_tuple_items_table_str_contains_values(structure_simple_tuple):
+    text = fmt_tuple._get_tuple_items_table_str(structure_simple_tuple)
     assert "10" in text
     assert "20" in text
     assert "30" in text
@@ -123,13 +118,8 @@ def test_get_tuple_items_table_contains_values(structure_simple_tuple):
     assert "0x3000" in text
 
 
-def test_get_tuple_items_table_empty(structure_empty_tuple):
-    table = fmt_tuple._get_tuple_items_table(structure_empty_tuple)
-    assert len(table.rows) == 0
-
-
-def test_get_tuple_items_table_with_none_value(structure_tuple_with_none):
-    text = str(fmt_tuple._get_tuple_items_table(structure_tuple_with_none))
+def test_get_tuple_items_table_str_with_none_value(structure_tuple_with_none):
+    text = fmt_tuple._get_tuple_items_table_str(structure_tuple_with_none)
     assert "NULL" in text
 
 

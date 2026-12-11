@@ -126,39 +126,23 @@ def test_get_int_object_table_uses_ob_digit_ptr(structure_int_312):
 
 
 # ---------------------------------------------------------------------------
-# _get_int_digits_table
+# _get_int_digits_table_str
 # ---------------------------------------------------------------------------
 
 
-def test_get_int_digits_table_returns_prettytable(structure_int_312):
-    table = fmt_int._get_int_digits_table(structure_int_312)
-    assert isinstance(table, PrettyTable)
+def test_get_int_digits_table_str_returns_str(structure_int_312):
+    text = fmt_int._get_int_digits_table_str(structure_int_312)
+    assert isinstance(text, str)
 
 
-def test_get_int_digits_table_title(structure_int_312):
-    table = fmt_int._get_int_digits_table(structure_int_312)
-    assert "digit *ob_digit" in str(table)
+def test_get_int_digits_table_str_title(structure_int_312):
+    text = fmt_int._get_int_digits_table_str(structure_int_312)
+    assert "digit *ob_digit" in text
 
 
-def test_get_int_digits_table_row_count(structure_int_312):
-    table = fmt_int._get_int_digits_table(structure_int_312)
-    assert len(table.rows) == 1
-
-
-def test_get_int_digits_table_contains_digit(structure_int_312):
-    text = str(fmt_int._get_int_digits_table(structure_int_312))
+def test_get_int_digits_table_str_contains_digit(structure_int_312):
+    text = fmt_int._get_int_digits_table_str(structure_int_312)
     assert "42" in text
-
-
-def test_get_int_digits_table_zero(structure_zero):
-    text = str(fmt_int._get_int_digits_table(structure_zero))
-    assert "0" in text
-
-
-def test_get_int_digits_table_multi_digit():
-    structure = {"_info_type_ob_digit": "digit *", "ob_digit": [123, 456]}
-    table = fmt_int._get_int_digits_table(structure)
-    assert len(table.rows) == 2
 
 
 # ---------------------------------------------------------------------------

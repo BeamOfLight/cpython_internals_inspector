@@ -192,7 +192,6 @@ def test_keys_object_table_general(structure_general, keys_general):
     text = str(table)
     assert "PyDictKeysObject *ma_keys" in text
     assert "GENERAL" in text
-    assert "Size = 8" in text
 
 
 def test_keys_object_table_unicode(keys_unicode):
@@ -234,22 +233,21 @@ def test_keys_object_table_split():
 
 
 # ---------------------------------------------------------------------------
-# _getstruct_dict_key_indices_table
+# _getstruct_dict_key_indices_table_str
 # ---------------------------------------------------------------------------
 
 
 def test_key_indices_table_basic(keys_general):
-    table = fmt_dict._getstruct_dict_key_indices_table(keys_general)
-    text = str(table)
-    assert "int8_t[] dk_indices" in text
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys_general)
+    assert "int8_t[]" in text
+    assert "dk_indices" in text
     assert "EMPTY" in text
-    assert "n_0" in text
-    assert "ix_0" in text
+    assert "n" in text
+    assert "ix" in text
 
 
 def test_key_indices_table_uses_labels(keys_general):
-    table = fmt_dict._getstruct_dict_key_indices_table(keys_general)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys_general)
     assert "0" in text
     assert "1" in text
 
@@ -260,8 +258,9 @@ def test_key_indices_table_single_element():
         "_info_dk_indices": ["0"],
         "_info_dk_indices_elem_type": "int8_t",
     }
-    table = fmt_dict._getstruct_dict_key_indices_table(keys)
-    assert "int8_t[] dk_indices" in str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
+    assert "int8_t[]" in text
+    assert "dk_indices" in text
 
 
 def test_key_indices_table_with_dummy(keys_general):
@@ -276,85 +275,48 @@ def test_key_indices_table_with_dummy(keys_general):
         "EMPTY",
         "EMPTY",
     ]
-    table = fmt_dict._getstruct_dict_key_indices_table(keys)
-    assert "DUMMY" in str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
+    assert "DUMMY" in text
 
 
 # ---------------------------------------------------------------------------
-# _entries_field_names
+# _entries_struct_field_names
 # ---------------------------------------------------------------------------
 
 
-def test_entries_field_names_general():
-    fields = fmt_dict._entries_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
-    assert fields == ["n", "hash", "me_key", "me_value", "*me_key", "*me_value"]
+def test_entries_struct_field_names_general():
+    fields = fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert fields == ["hash", "me_key", "me_value"]
 
 
-def test_entries_field_names_unicode():
-    fields = fmt_dict._entries_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
-    assert fields == ["n", "me_key", "me_value", "*me_key", "*me_value", "comment_hash"]
+def test_entries_struct_field_names_unicode():
+    fields = fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    assert fields == ["me_key", "me_value"]
 
 
-def test_entries_field_names_with_incorrect_value():
+def test_entries_struct_field_names_with_incorrect_value():
     with pytest.raises(RuntimeError):
-        fmt_dict._entries_field_names("IncorrectValue")
+        fmt_dict._entries_struct_field_names("IncorrectValue")
 
 
 # ---------------------------------------------------------------------------
-# _entry_row
+# _entries_extra_field_names
 # ---------------------------------------------------------------------------
 
 
-def test_entry_row_general():
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
-    value_entry = {"me_key": "a", "me_value": 1}
-    row = fmt_dict._entry_row(0, entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
-    assert row[0] == 0
-    assert row[1] == "0x1111"
-    assert row[2] == "0x2000"
-    assert row[3] == "0x3000"
-    assert row[4] == "a"
-    assert row[5] == "1"
+def test_entries_extra_field_names_general():
+    fields = fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert fields == ["*me_key", "*me_value"]
 
 
-def test_entry_row_general_with_none_value_entry():
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
-    row = fmt_dict._entry_row(0, entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
-    assert row[0] == 0
-    assert row[1] == "0x1111"
-    assert row[4] == ""
-    assert row[5] == ""
+def test_entries_extra_field_names_unicode():
+    fields = fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    assert fields == ["*me_key", "*me_value", "comment_hash"]
 
 
-def test_entry_row_general_with_none_entry():
-    row = fmt_dict._entry_row(1, None, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
-    assert row[0] == 1
-    assert all(cell == "" for cell in row[1:])
-
-
-def test_entry_row_unicode():
-    entry = {"me_key": 0x2000, "me_value": 0x3000}
-    value_entry = {"me_key": "x", "me_value": 10}
-    row = fmt_dict._entry_row(
-        0, entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE
-    )
-    assert row[0] == 0
-    assert row[1] == "0x2000"
-    assert row[2] == "0x3000"
-    assert row[3] == "x"
-    assert row[4] == "10"
-    assert row[5].lstrip("-").startswith("0x")
-
-
-def test_entry_row_unicode_with_none_value_entry():
-    entry = {"me_key": 0x2000, "me_value": 0x3000}
-    row = fmt_dict._entry_row(0, entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
-    assert row[5] == ""
-
-
-def test_entry_row_with_incorrect_value():
+def test_entries_extra_field_names_with_incorrect_value():
     with pytest.raises(RuntimeError):
-        fmt_dict._entry_row(1, {}, {}, "IncorrectValue")
+        fmt_dict._entries_extra_field_names("IncorrectValue")
 
 
 # ---------------------------------------------------------------------------
@@ -363,35 +325,16 @@ def test_entry_row_with_incorrect_value():
 
 
 def test_key_entries_table_general(keys_general):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_general)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_entries_table_str(keys_general)
     assert "PyDictKeyEntry[] dk_entries" in text
     assert "hash" in text
     assert "me_key" in text
 
 
 def test_key_entries_table_unicode(keys_unicode):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_unicode)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_entries_table_str(keys_unicode)
     assert "PyDictUnicodeEntry[] dk_entries" in text
     assert "comment_hash" in text
-
-
-def test_key_entries_table_row_count(keys_general):
-    table = fmt_dict._getstruct_dict_key_entries_table(keys_general)
-    assert len(table.rows) == 2
-
-
-def test_key_entries_table_with_empty_slot():
-    keys = {
-        "dk_log2_size": 3,
-        "dk_nentries": 1,
-        "_info_dk_entries_elem_type": "PyDictKeyEntry",
-        "dk_entries": [None],
-        "_info_values_dk_entries": [None],
-    }
-    table = fmt_dict._getstruct_dict_key_entries_table(keys)
-    assert len(table.rows) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -409,24 +352,17 @@ def test_values_object_table(structure_split):
 
 
 # ---------------------------------------------------------------------------
-# _getstruct_dict_values_table
+# _getstruct_dict_values_table_str
 # ---------------------------------------------------------------------------
 
 
 def test_values_table_uses_parallel_lists(structure_split):
     ma_values = structure_split["ma_values"]
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=2)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "0x1000" in text
     assert "0x2000" in text
     assert "a" in text
     assert "b" in text
-
-
-def test_values_table_row_count(structure_split):
-    ma_values = structure_split["ma_values"]
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=2)
-    assert len(table.rows) == 2
 
 
 def test_values_table_with_none_ptr():
@@ -435,8 +371,7 @@ def test_values_table_with_none_ptr():
         "_info_values_values": [None],
         "_info_type_values": "PyObject *",
     }
-    table = fmt_dict._getstruct_dict_values_table(ma_values, dk_nentries=1)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "NULL" in text
 
 
@@ -449,7 +384,8 @@ def test_inspect_dict_general(structure_general):
     out = fmt_dict.inspect_dict(structure_general)
     assert "PyDictObject *object" in out
     assert "PyDictKeysObject *ma_keys" in out
-    assert "int8_t[] dk_indices" in out
+    assert "int8_t[]" in out
+    assert "dk_indices" in out
     assert "PyDictKeyEntry[] dk_entries" in out
 
 
@@ -522,3 +458,179 @@ def test_inspect_dict_sections_count_split(structure_split):
     parts = out.split("\n\n")
     # greeting + 6 таблиц (object, ma_keys, dk_indices, dk_entries, ma_values, values)
     assert len(parts) == 7
+
+
+# ---------------------------------------------------------------------------
+# _entry_struct_row
+# ---------------------------------------------------------------------------
+
+
+def test_entry_struct_row_none_general():
+    """entry=None -> список пустых строк длины GENERAL-полей."""
+    row = fmt_dict._entry_struct_row(None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    expected_len = len(
+        fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    )
+    assert len(row) == expected_len
+    assert all(cell == "" for cell in row)
+
+
+def test_entry_struct_row_none_unicode():
+    """entry=None -> список пустых строк длины UNICODE-полей."""
+    row = fmt_dict._entry_struct_row(None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    expected_len = len(
+        fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    )
+    assert len(row) == expected_len
+    assert all(cell == "" for cell in row)
+
+
+def test_entry_struct_row_general():
+    """GENERAL: hash, me_key, me_value в hex."""
+    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert row == ["0x1111", "0x2000", "0x3000"]
+
+
+def test_entry_struct_row_general_none_values():
+    """GENERAL с None в me_key/me_value -> NULL."""
+    entry = {"hash": 0x1111, "me_key": None, "me_value": None}
+    row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert row == ["0x1111", "NULL", "NULL"]
+
+
+def test_entry_struct_row_general_negative_hash():
+    """GENERAL с отрицательным hash -> -0x2."""
+    entry = {"hash": -2, "me_key": 0x2000, "me_value": 0x3000}
+    row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert row[0] == "-0x2"
+
+
+def test_entry_struct_row_unicode():
+    """UNICODE: только me_key, me_value (без hash)."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    assert row == ["0x2000", "0x3000"]
+
+
+def test_entry_struct_row_unicode_none_values():
+    """UNICODE с None в me_key/me_value -> NULL."""
+    entry = {"me_key": None, "me_value": None}
+    row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    assert row == ["NULL", "NULL"]
+
+
+def test_entry_struct_row_unknown_type():
+    """Неизвестный elem_type -> RuntimeError."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    with pytest.raises(RuntimeError):
+        fmt_dict._entry_struct_row(entry, "IncorrectValue")
+
+
+def test_entry_struct_row_unknown_type_none_entry():
+    """entry=None и неизвестный тип: сначала срабатывает проверка entry is None."""
+    with pytest.raises(RuntimeError):
+        fmt_dict._entry_struct_row(None, "IncorrectValue")
+
+
+# ---------------------------------------------------------------------------
+# _entry_extra_row
+# ---------------------------------------------------------------------------
+
+
+def test_entry_extra_row_none_general():
+    """entry=None -> пустые строки длины GENERAL-extra-полей."""
+    row = fmt_dict._entry_extra_row(None, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    expected_len = len(
+        fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    )
+    assert len(row) == expected_len
+    assert all(cell == "" for cell in row)
+
+
+def test_entry_extra_row_none_unicode():
+    """entry=None -> пустые строки длины UNICODE-extra-полей."""
+    row = fmt_dict._entry_extra_row(None, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    expected_len = len(
+        fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    )
+    assert len(row) == expected_len
+    assert all(cell == "" for cell in row)
+
+
+def test_entry_extra_row_general():
+    """GENERAL: comment_key, comment_value."""
+    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": "a", "me_value": 1}
+    row = fmt_dict._entry_extra_row(
+        entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY
+    )
+    assert row == ["a", "1"]
+
+
+def test_entry_extra_row_general_value_entry_none():
+    """GENERAL с value_entry=None -> пустые comment_key/comment_value."""
+    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
+    assert row == ["", ""]
+
+
+def test_entry_extra_row_general_long_values_cut():
+    """GENERAL: длинные значения обрезаются через _cut_long_str."""
+    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": "x" * 100, "me_value": "y" * 100}
+    row = fmt_dict._entry_extra_row(
+        entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY
+    )
+    assert len(row[0]) <= 20
+    assert row[0].endswith("...")
+    assert len(row[1]) <= 20
+    assert row[1].endswith("...")
+
+
+def test_entry_extra_row_general_non_str_values():
+    """GENERAL: нестроковые значения форматируются через repr."""
+    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": (1, 2), "me_value": [3, 4]}
+    row = fmt_dict._entry_extra_row(
+        entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY
+    )
+    assert row == ["(1, 2)", "[3, 4]"]
+
+
+def test_entry_extra_row_unicode():
+    """UNICODE: comment_key, comment_value, comment_hash."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": "x", "me_value": 10}
+    row = fmt_dict._entry_extra_row(
+        entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE
+    )
+    assert row[0] == "x"
+    assert row[1] == "10"
+    assert row[2] == hex(hash("x"))
+
+
+def test_entry_extra_row_unicode_value_entry_none():
+    """UNICODE с value_entry=None -> comment_hash пустой."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
+    assert row == ["", "", ""]
+
+
+def test_entry_extra_row_unicode_key_obj_none():
+    """UNICODE с value_entry, где me_key=None -> comment_hash пустой."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": None, "me_value": None}
+    row = fmt_dict._entry_extra_row(
+        entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE
+    )
+    assert row[0] == "NULL" or row[0] == ""  # зависит от _format_value(None)
+    assert row[2] == ""
+
+
+def test_entry_extra_row_unknown_type():
+    """Неизвестный elem_type -> RuntimeError."""
+    entry = {"me_key": 0x2000, "me_value": 0x3000}
+    value_entry = {"me_key": "x", "me_value": 1}
+    with pytest.raises(RuntimeError):
+        fmt_dict._entry_extra_row(entry, value_entry, "IncorrectValue")

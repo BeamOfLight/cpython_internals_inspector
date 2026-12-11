@@ -65,10 +65,14 @@ def create_base_structure_table(
     src: Mapping[str, object],
     fields: Iterable[str],
     comments: dict[str, str],
+    max_width: dict[str, int] | None = None,
+    extra_fields: Iterable[str] | None = None,
 ) -> PrettyTable:
     table = PrettyTable(
         title=title, align="l", field_names=("type", "field", "value", "comment")
     )
+    if max_width:
+        table.max_width = max_width
 
     for field in fields:
         if f"_info_type_{field}" not in src:
@@ -84,4 +88,93 @@ def create_base_structure_table(
         table.add_row(
             [src[f"_info_type_{field}"], field, value, comments.get(field, "")]
         )
+
+    if extra_fields:
+        table.add_divider()
+
+        for extra_field in extra_fields:
+            cutted_field_name = extra_field.removeprefix("_info_")
+            table.add_row(
+                [
+                    "",
+                    cutted_field_name,
+                    src.get(extra_field),
+                    comments.get(extra_field, ""),
+                ]
+            )
+
     return table
+
+
+def _join_tables(
+    *tables: PrettyTable,
+    separator: str = " ",
+    offsets: list[int] | None = None,
+) -> str:
+    """
+    Функция позволяет располагать рядом несколько таблиц PrettyTable
+    с опциональным вертикальным сдвигом каждой таблицы.
+
+    Параметр offsets задаёт сдвиг каждой таблицы вниз на указанное
+    число строк. Длина offsets должна совпадать с числом таблиц.
+    Например, для трёх таблиц offsets=[2, 0, 2] означает, что первая
+    и третья таблицы начинаются на 2 строки позже второй.
+
+                      +--------------+
+    +--------------+  |    title     |
+    |    title     |  +------+-------+  +--------------+
+    +------+-------+  | type | field |  |    title     |
+    | type | field |  +------+-------+  +------+-------+
+    +------+-------+  | a2   | b2    |  | type | field |
+    | a    | b     |  | a3   | b3    |  +------+-------+
+    | a    | b     |  | a4   | b4    |  | a    | b     |
+    +------+-------+  | a    | b     |  | a    | b     |
+                      +------+-------+  +------+-------+
+
+    """
+    if not tables:
+        return ""
+
+    n = len(tables)
+
+    if offsets is None:
+        offsets = [0] * n
+    elif len(offsets) != n:
+        raise ValueError(
+            f"offsets length ({len(offsets)}) must match number of tables ({n})"
+        )
+
+    if any(offset < 0 for offset in offsets):
+        raise ValueError("offsets must be non-negative")
+
+    # Разбиваем каждую таблицу на строки и запоминаем её ширину
+    # (максимальная длина строки в этой таблице).
+    blocks: list[list[str]] = []
+    widths: list[int] = []
+    for table in tables:
+        rows = str(table).split("\n")
+        width = max(len(row) for row in rows)
+        blocks.append(rows)
+        widths.append(width)
+
+    # Применяем сдвиг: добавляем сверху offset пустых строк ширины таблицы.
+    shifted: list[list[str]] = []
+    for block, width, offset in zip(blocks, widths, offsets):
+        empty = " " * width
+        shifted.append([empty] * offset + block)
+
+    # Выравниваем все таблицы по высоте: короткие дополняются
+    # пустыми строками, длина которых равна ширине этой таблицы.
+    max_height = max(len(block) for block in shifted)
+    padded: list[list[str]] = []
+    for block, width in zip(shifted, widths):
+        empty = " " * width
+        padded.append(block + [empty] * (max_height - len(block)))
+
+    # Склеиваем построчно: для каждой строки берём i-ю строку из каждой
+    # таблицы и соединяем через separator.
+    result: list[str] = []
+    for row_idx in range(max_height):
+        parts = [block[row_idx] for block in padded]
+        result.append(separator.join(parts).rstrip())
+    return "\n".join(result)

@@ -19,44 +19,35 @@ def _get_set_object_table(structure: struct_set.SetStructure) -> PrettyTable:
         src=src,
         fields=("fill", "used", "mask", "hash", "finger", "table", "smalltable"),
         comments={
-            "fill": "\n".join(
-                (
-                    "Number of filled slots (active + dummy). ",
-                    "Resize is triggered when fill > mask/2.",
-                )
+            "fill": (
+                "Number of filled slots (active + dummy). "
+                "Resize is triggered when fill > mask/2."
             ),
             "used": "Number of active entries (len of the set).",
             "mask": "Mask for table index: idx = hash & mask.",
-            "hash": "\n".join(
-                (
-                    "Cached hash of the frozenset (-1 if not yet computed). ",
-                    "For a regular set this field is not used.",
-                )
+            "hash": (
+                "Cached hash of the frozenset (-1 if not yet computed). "
+                "For a regular set this field is not used."
             ),
             "finger": "Search finger: starting index for the next lookup.",
-            "table": "\n".join(
-                (
-                    "Hash table with mask+1 entries. Entries are setentry ",
-                    "{key, hash}. key == NULL means empty slot, ",
-                    "key == _PySet_Dummy means deleted slot.",
-                )
+            "table": (
+                "Hash table with mask+1 entries. Entries are setentry "
+                "{key, hash}. key == NULL means empty slot, "
+                "key == _PySet_Dummy means deleted slot."
             ),
-            "smalltable": "\n".join(
-                (
-                    "The table points to a fixed-size smalltable for small tables",
-                    "or to additional malloc'ed memory for bigger tables.",
-                    "The table pointer is never NULL which saves us from repeated",
-                    "runtime null-tests.",
-                )
+            "smalltable": (
+                "The table points to a fixed-size smalltable for small tables "
+                "or to additional malloc'ed memory for bigger tables. "
+                "The table pointer is never NULL which saves us from repeated "
+                "runtime null-tests."
             ),
         },
+        max_width={"comment": 40, "value": 15},
     )
     return table
 
 
-def _get_set_table(
-    structure: struct_set.SetStructure, is_smalltable=False
-) -> PrettyTable:
+def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) -> str:
     if is_smalltable:
         table_name = "smalltable"
         table_structure = structure["smalltable"]
@@ -66,23 +57,33 @@ def _get_set_table(
         table_structure = structure["table"]
         table_values = structure["_info_values_table"]
 
-    table = PrettyTable(
+    table_entries_cnt = PrettyTable(field_names=["n"])
+    table_entries_struct = PrettyTable(
         title=f"{structure['_info_type_table']}{table_name}",
         align="l",
-        field_names=("n", "hash", "key", "*key"),
+        field_names=("hash", "key"),
     )
+    table_entries_extra = PrettyTable(field_names=["*key"])
 
     for idx, entry in enumerate(table_structure):
-        table.add_row(
+        table_entries_cnt.add_row([idx])
+        table_entries_struct.add_row(
             [
-                idx,
                 utils._hex_format(entry.get("hash")),
                 utils._hex_address_format(entry.get("key")),
-                utils._cut_long_str(utils._format_value(table_values[idx])),
             ]
         )
+        table_entries_extra.add_row(
+            [utils._cut_long_str(utils._format_value(table_values[idx]))]
+        )
 
-    return table
+    return utils._join_tables(
+        table_entries_cnt,
+        table_entries_struct,
+        table_entries_extra,
+        separator="",
+        offsets=[2, 0, 2],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -95,9 +96,9 @@ def inspect_set(structure: struct_set.SetStructure) -> str:
     parts = [
         utils._get_greeting(structure),
         str(_get_set_object_table(structure)),
-        str(_get_set_table(structure, is_smalltable=True)),
+        _get_set_table_str(structure, is_smalltable=True),
     ]
 
     if structure["_info_ptr_smalltable"] != structure["_info_ptr_table"]:
-        parts.append(str(_get_set_table(structure)))
+        parts.append(_get_set_table_str(structure))
     return "\n\n".join(parts)
