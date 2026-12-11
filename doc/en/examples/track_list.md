@@ -43,31 +43,34 @@ Output:
 <!-- docsub: include templates/generated/examples_track_list/1_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7d697a99e140
+ptr: 0x7e7a6429a0c0
 repr: [1, 2, 3, 4]
 
-+----------------------------------------------------------------------------------------------------------+
-|                                           PyListObject *object                                           |
-+-------------+-----------+----------------+---------------------------------------------------------------+
-| type        | field     | value          | comment                                                       |
-+-------------+-----------+----------------+---------------------------------------------------------------+
-| Py_ssize_t  | ob_size   | 4              | Number of items in the list (len of the list).                |
-| Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[]. ob_size <= allocated. |
-|             |           |                | Resize is triggered when ob_size == allocated.                |
-| PyObject ** | ob_item   | 0x7d6979b69350 | Array of PyObject * pointers with allocated slots.            |
-|             |           |                | Only the first ob_size slots are in use; the rest are NULL.   |
-+-------------+-----------+----------------+---------------------------------------------------------------+
++-------------------------------------------------------------------------------------+
+|                                 PyListObject *object                                |
++-------------+-----------+----------------+------------------------------------------+
+| type        | field     | value          | comment                                  |
++-------------+-----------+----------------+------------------------------------------+
+| Py_ssize_t  | ob_size   | 4              | Number of items in the list (len of the  |
+|             |           |                | list).                                   |
+| Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[].  |
+|             |           |                | ob_size <= allocated. Resize is          |
+|             |           |                | triggered when ob_size == allocated.     |
+| PyObject ** | ob_item   | 0x7e7a63385350 | Array of PyObject * pointers with        |
+|             |           |                | allocated slots. Only the first ob_size  |
+|             |           |                | slots are in use; the rest are NULL.     |
++-------------+-----------+----------------+------------------------------------------+
 
-+------------------------------+
-|      PyObject **ob_item      |
-+---+----------+---------------+
-| n | value    | comment_value |
-+---+----------+---------------+
-| 0 | 0xad7e70 | 1             |
-| 1 | 0xad7e90 | 2             |
-| 2 | 0xad7eb0 | 3             |
-| 3 | 0xad7ed0 | 4             |
-+---+----------+---------------+
+     +--------------------+
+     | PyObject **ob_item |
++---++--------------------++------+
+| n || ptr                || *ptr |
++---++--------------------++------+
+| 0 || 0xad7e70           ||  1   |
+| 1 || 0xad7e90           ||  2   |
+| 2 || 0xad7eb0           ||  3   |
+| 3 || 0xad7ed0           ||  4   |
++---++--------------------++------+
 
 ```
 <!-- docsub: end #code -->
@@ -113,7 +116,7 @@ From: [1, 2, 3]
 To:   []
 
 Values changed:
-  _info_ptr_ob_item                   0x7d6979b69350 => NULL
+  _info_ptr_ob_item                   0x7e7a63385350 => NULL
   allocated                                        4 => 0
   ob_size                                          3 => 0
 Iterable item removed:

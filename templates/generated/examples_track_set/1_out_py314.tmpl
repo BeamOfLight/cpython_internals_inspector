@@ -1,42 +1,48 @@
 ```
 type: set
-ptr: 0x7140cff0d9a0
-repr: {'b', 'd', 'c', 'a'}
+ptr: 0x7c11334119a0
+repr: {'c', 'b', 'd', 'a'}
 
-+---------------------------------------------------------------------------------------------------------+
-|                                           PySetObject *object                                           |
-+------------+------------+----------------+--------------------------------------------------------------+
-| type       | field      | value          | comment                                                      |
-+------------+------------+----------------+--------------------------------------------------------------+
-| Py_ssize_t | fill       | 4              | Number of filled slots (active + dummy).                     |
-|            |            |                | Resize is triggered when fill > mask/2.                      |
-| Py_ssize_t | used       | 4              | Number of active entries (len of the set).                   |
-| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask.                     |
-| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not yet computed).       |
-|            |            |                | For a regular set this field is not used.                    |
-| Py_ssize_t | finger     | 0              | Search finger: starting index for the next lookup.           |
-| setentry * | table      | 0x7140cff0d9e0 | Hash table with mask+1 entries. Entries are setentry         |
-|            |            |                | {key, hash}. key == NULL means empty slot,                   |
-|            |            |                | key == _PySet_Dummy means deleted slot.                      |
-| setentry[] | smalltable | 0x7140cff0d9e0 | The table points to a fixed-size smalltable for small tables |
-|            |            |                | or to additional malloc'ed memory for bigger tables.         |
-|            |            |                | The table pointer is never NULL which saves us from repeated |
-|            |            |                | runtime null-tests.                                          |
-+------------+------------+----------------+--------------------------------------------------------------+
++-------------------------------------------------------------------------------------+
+|                                 PySetObject *object                                 |
++------------+------------+----------------+------------------------------------------+
+| type       | field      | value          | comment                                  |
++------------+------------+----------------+------------------------------------------+
+| Py_ssize_t | fill       | 4              | Number of filled slots (active + dummy). |
+|            |            |                | Resize is triggered when fill > mask/2.  |
+| Py_ssize_t | used       | 4              | Number of active entries (len of the     |
+|            |            |                | set).                                    |
+| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask. |
+| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not  |
+|            |            |                | yet computed). For a regular set this    |
+|            |            |                | field is not used.                       |
+| Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
+|            |            |                | next lookup.                             |
+| setentry * | table      | 0x7c11334119e0 | Hash table with mask+1 entries. Entries  |
+|            |            |                | are setentry {key, hash}. key == NULL    |
+|            |            |                | means empty slot, key == _PySet_Dummy    |
+|            |            |                | means deleted slot.                      |
+| setentry[] | smalltable | 0x7c11334119e0 | The table points to a fixed-size         |
+|            |            |                | smalltable for small tables or to        |
+|            |            |                | additional malloc'ed memory for bigger   |
+|            |            |                | tables. The table pointer is never NULL  |
+|            |            |                | which saves us from repeated runtime     |
+|            |            |                | null-tests.                              |
++------------+------------+----------------+------------------------------------------+
 
-+-------------------------------------------+
-|            setentry *smalltable           |
-+---+---------------------+----------+------+
-| n | hash                | key      | *key |
-+---+---------------------+----------+------+
-| 0 | 0x674ee4f79ce48e30  | 0xae8320 | b    |
-| 1 | 0x0                 | NULL     |      |
-| 2 | -0x3191fa0415fa79ce | 0xae8380 | d    |
-| 3 | 0x0                 | NULL     |      |
-| 4 | 0x0                 | NULL     |      |
-| 5 | 0x0                 | NULL     |      |
-| 6 | -0x1d13e18bb6d5ce52 | 0xae8350 | c    |
-| 7 | -0x738f1787a0127371 | 0xae82f0 | a    |
-+---+---------------------+----------+------+
+     +--------------------------------+
+     |      setentry *smalltable      |
++---++---------------------+----------++------+
+| n || hash                | key      || *key |
++---++---------------------+----------++------+
+| 0 || 0x45f49556c34a400   | 0xae8350 ||  c   |
+| 1 || 0x0                 | NULL     ||      |
+| 2 || 0x2b818b0baac51c22  | 0xae8320 ||  b   |
+| 3 || 0x0                 | NULL     ||      |
+| 4 || -0x70ec27d2ab56d8dc | 0xae8380 ||  d   |
+| 5 || 0x0                 | NULL     ||      |
+| 6 || -0x5c2bb1f09681ec62 | 0xae82f0 ||  a   |
+| 7 || 0x0                 | NULL     ||      |
++---++---------------------+----------++------+
 
 ```
