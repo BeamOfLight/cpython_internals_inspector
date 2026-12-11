@@ -233,22 +233,21 @@ def test_keys_object_table_split():
 
 
 # ---------------------------------------------------------------------------
-# _getstruct_dict_key_indices_table
+# _getstruct_dict_key_indices_table_str
 # ---------------------------------------------------------------------------
 
 
 def test_key_indices_table_basic(keys_general):
-    table = fmt_dict._getstruct_dict_key_indices_table(keys_general)
-    text = str(table)
-    assert "int8_t[] dk_indices" in text
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys_general)
+    assert "int8_t[]" in text
+    assert "dk_indices" in text
     assert "EMPTY" in text
-    assert "n_0" in text
-    assert "ix_0" in text
+    assert "n" in text
+    assert "ix" in text
 
 
 def test_key_indices_table_uses_labels(keys_general):
-    table = fmt_dict._getstruct_dict_key_indices_table(keys_general)
-    text = str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys_general)
     assert "0" in text
     assert "1" in text
 
@@ -259,8 +258,9 @@ def test_key_indices_table_single_element():
         "_info_dk_indices": ["0"],
         "_info_dk_indices_elem_type": "int8_t",
     }
-    table = fmt_dict._getstruct_dict_key_indices_table(keys)
-    assert "int8_t[] dk_indices" in str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
+    assert "int8_t[]" in text
+    assert "dk_indices" in text
 
 
 def test_key_indices_table_with_dummy(keys_general):
@@ -275,8 +275,8 @@ def test_key_indices_table_with_dummy(keys_general):
         "EMPTY",
         "EMPTY",
     ]
-    table = fmt_dict._getstruct_dict_key_indices_table(keys)
-    assert "DUMMY" in str(table)
+    text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
+    assert "DUMMY" in text
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +384,8 @@ def test_inspect_dict_general(structure_general):
     out = fmt_dict.inspect_dict(structure_general)
     assert "PyDictObject *object" in out
     assert "PyDictKeysObject *ma_keys" in out
-    assert "int8_t[] dk_indices" in out
+    assert "int8_t[]" in out
+    assert "dk_indices" in out
     assert "PyDictKeyEntry[] dk_entries" in out
 
 

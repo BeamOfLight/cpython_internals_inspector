@@ -84,31 +84,36 @@ def _getstruct_dict_keys_object_table(
     return table
 
 
-def _getstruct_dict_key_indices_table(keys: struct_dict.MaKeys) -> PrettyTable:
+def _getstruct_dict_key_indices_table_str(keys: struct_dict.MaKeys) -> str:
     dk_size = 1 << keys["dk_log2_size"]
     labels = keys["_info_dk_indices"]
     dk_indices_elem_type = keys["_info_dk_indices_elem_type"]
 
-    rows_per_column = 1
+    rows_per_table = 1
     if dk_size > 1:
-        rows_per_column = max(MIN_COLUMN_HEIGHT, dk_size >> 2)
-    columns_cnt = (dk_size + rows_per_column - 1) // rows_per_column
+        rows_per_table = max(MIN_COLUMN_HEIGHT, dk_size >> 2)
+    tables_groups_cnt = (dk_size + rows_per_table - 1) // rows_per_table
 
-    table = PrettyTable(title=f"{dk_indices_elem_type}[] dk_indices")
-    headers: list[str] = []
-    for c in range(columns_cnt):
-        headers += [f"n_{c}", f"ix_{c}"]
-    table.field_names = headers
-    table.align = "l"
+    table_groups = []
+    offsets = []
+    for table_idx in range(tables_groups_cnt):
+        table_indices_n = PrettyTable(field_names=["n"])
+        table_indices_struct = PrettyTable(
+            title=f"{dk_indices_elem_type}[]\ndk_indices", field_names=["ix"], align="l"
+        )
 
-    for row_idx in range(rows_per_column):
-        row: list[str] = []
-        for col_idx in range(columns_cnt):
-            idx = col_idx * rows_per_column + row_idx
-            row += [str(idx), labels[idx]]
-        table.add_row(row)
+        for row_idx in range(rows_per_table):
+            idx = table_idx * rows_per_table + row_idx
+            table_indices_n.add_row([idx])
+            table_indices_struct.add_row([labels[idx]])
+        table_groups.extend([table_indices_n, table_indices_struct])
+        offsets.extend([3, 0])
 
-    return table
+    return utils._join_tables(
+        *table_groups,
+        separator="",
+        offsets=offsets,
+    )
 
 
 def _entries_struct_field_names(dk_entries_elem_type: str) -> list[str]:
@@ -277,7 +282,7 @@ def inspect_dict(structure: struct_dict.DictStructure) -> str:
         utils._get_greeting(structure),
         str(_getstruct_dict_object_table(structure)),
         str(_getstruct_dict_keys_object_table(structure, ma_keys)),
-        str(_getstruct_dict_key_indices_table(ma_keys)),
+        _getstruct_dict_key_indices_table_str(ma_keys),
         _getstruct_dict_key_entries_table_str(ma_keys),
     ]
     if ma_values:
