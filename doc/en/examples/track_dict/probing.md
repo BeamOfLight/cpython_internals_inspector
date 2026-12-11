@@ -1,8 +1,26 @@
 [English](probing.md) | [Русский](../../../ru/examples/track_dict/probing.md)
 
-# DictTracker examples
+# DictTracker probing examples
+
+When you read, set, or delete a key in a `DictTracker`, it emulates the
+CPython probing algorithm and prints the probing steps before the diff.
+This page shows four scenarios: a dict with one key, a lookup for a key
+that is not in the dict, a lookup that finds the key on the first probe,
+and a lookup that has to probe through a collision.
+
+For the meaning of `_info_*` fields and the `||` separator in array
+tables, see [Legend](../../legend.md).
 
 ## 1. Preparing dict
+
+`DictTracker({-1: 1})` then `d.show()`. The dict has one key, `-1`, and
+`dk_indices` has `0` in the slot where probing would start for `-1`.
+Look at:
+
+- `dk_kind = 0` and `dk_kind = GENERAL`: the key is an integer.
+- `dk_entries[0]` has `hash = -0x2`: this is `hash(-1)`, CPython maps
+  `-1` to `-2` so that `-1` stays free as an error marker.
+- `dk_indices` has one non-empty slot, pointing to `dk_entries[0]`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/0_code_py314.tmpl -->
@@ -15,11 +33,12 @@ d.show()
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7cdce749acc0
+ptr: 0x6fff70e9acc0
 repr: {-1: 1}
 
 +----------------------------------------------------------------------------------+
@@ -29,7 +48,7 @@ repr: {-1: 1}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x7cdce6271070 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x6fff6fc71070 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -53,7 +72,7 @@ repr: {-1: 1}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 1              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x7cdce6271090 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x6fff6fc71090 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |
@@ -61,8 +80,10 @@ repr: {-1: 1}
 |            |                      |                | PyDictUnicodeEntry             |
 |            |                      |                | dk_entries[] array follows     |
 +------------+----------------------+----------------+--------------------------------+
-|            | dk_indices_elem_size | 1              | Size of an element in the      |
-|            |                      |                | dk_indices array               |
+|            | dk_indices_elem_size | 1              | Size of an element in bytes    |
+|            |                      |                | within the dk_indices array    |
+|            | dk_entries_elem_size | 24             | Size of an element in bytes    |
+|            |                      |                | within the dk_entries array    |
 |            | dk_kind              | GENERAL        | Text version of dk_kind:       |
 |            |                      |                | GENERAL / UNICODE / SPLIT      |
 |            | dk_size              | 8              | 1 << dk_log2_size              |
@@ -96,7 +117,18 @@ repr: {-1: 1}
 ```
 <!-- docsub: end #code -->
 
-## 2. Searching for a key that is not in the dictionary
+## 2. Key not in the dictionary
+
+`d[0]` — the key `0` is not in the dict. Look at:
+
+- `hash = 0x0`, `initial i = 0`: probing starts at slot `0`.
+- `ix = dk_indices[0] = -1 (EMPTY)`: the slot is empty.
+- `KEY_NOT_FOUND`: probing stops at the first `EMPTY` slot, because the
+  key cannot be further along the probe sequence.
+- `Key was not found: 0` after the table.
+
+When probing hits `EMPTY`, the key is guaranteed not to be in the dict.
+This is why `EMPTY` stops the search while `DUMMY` does not.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/1_code_py314.tmpl -->
@@ -106,6 +138,7 @@ d[0]
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/1_out_py314.tmpl -->
 ```
@@ -129,7 +162,19 @@ Key was not found: 0
 ```
 <!-- docsub: end #code -->
 
-## 3. Searching for a key that exists in the dictionary
+## 3. Key found on the first probe
+
+`d[-1]` — the key `-1` is in the dict. Look at:
+
+- `hash = -0x2` and `initial i = hash & mask`: probing starts at the
+  slot where `-1` was inserted.
+- `ix = dk_indices[N] = 0`: the slot points to `dk_entries[0]`.
+- `dk_entries[0] has matching hash and key -1`: both `hash` and `key`
+  match, so the key is found.
+- `FOUND`: probing stops after one step.
+
+This is the common case: the dict is kept under 2/3 full, so most
+lookups find the key on the first probe.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/2_code_py314.tmpl -->
@@ -139,6 +184,7 @@ d[-1]
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/2_out_py314.tmpl -->
 ```
@@ -162,7 +208,27 @@ Probing for key -1
 ```
 <!-- docsub: end #code -->
 
-## 4. Multiple probing
+## 4. Collision: multiple probing
+
+`d[-2]` — the key `-2` is not in the dict, but `hash(-2) == hash(-1)`,
+so probing starts at the same slot as for `-1`. Look at:
+
+- `step 0`: `ix = 0`, `hash matches dk_entries[0] but key differs`.
+  The slot is not empty, and the hash matches, but the key is `-1`, not
+  `-2`. Probing continues.
+- `next perturb` and `next i` show how the next slot is computed:
+  `perturb >>= PERTURB_SHIFT`, then `i = (5*i + 1 + perturb) & mask`.
+- Steps 1–12: the same slot is hit again and again, because `perturb`
+  keeps the low bits that map back to the same slot. `next_i` stays the
+  same until `perturb` becomes small enough for the low bits to change.
+- Step 13: `next_i` finally changes, and `ix = -1 (EMPTY)`, so probing
+  stops with `KEY_NOT_FOUND`.
+- `Key was not found: -2` after the table.
+
+This is the worst case for probing: many steps for a key that is not in
+the dict. It happens when the hash has many equal low bits and the
+table is small. In a real workload this is rare, but it shows why
+`PERTURB_SHIFT` matters.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/3_code_py314.tmpl -->
@@ -172,6 +238,7 @@ d[-2]
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict_probing/3_out_py314.tmpl -->
 ```
@@ -289,7 +356,6 @@ Key was not found: -2
 
 ```
 <!-- docsub: end #code -->
-
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also_examples.tmpl -->

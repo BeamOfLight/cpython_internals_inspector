@@ -68,7 +68,8 @@ def _getstruct_dict_keys_object_table(
                 "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
                 "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
             ),
-            "_info_dk_indices_elem_size": "Size of an element in the dk_indices array",
+            "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
+            "_info_dk_entries_elem_size": "Size of an element in bytes within the dk_entries array",
             "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
             "_info_dk_size": "1 << dk_log2_size",
             "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
@@ -76,6 +77,7 @@ def _getstruct_dict_keys_object_table(
         max_width={"comment": 30, "field": 20, "value": 14},
         extra_fields=[
             "_info_dk_indices_elem_size",
+            "_info_dk_entries_elem_size",
             "_info_dk_kind",
             "_info_dk_size",
             "_info_dk_index_bytes",
@@ -129,7 +131,7 @@ def _entries_extra_field_names(dk_entries_elem_type: str) -> list[str]:
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
         return ["*me_key", "*me_value"]
     elif dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
-        return ["*me_key", "*me_value", "comment_hash"]
+        return ["*me_key", "*me_value", "hash_from_key"]
     else:
         raise RuntimeError(f"Unknown dk_entries_elem_type: {dk_entries_elem_type}")
 
@@ -192,8 +194,8 @@ def _entry_extra_row(
 
     # DK_ENTRIES_ELEM_TYPE_UNICODE
     key_obj = value_entry.get("me_key") if value_entry else None
-    comment_hash = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
-    return [comment_key, comment_value, comment_hash]
+    hash_from_key = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
+    return [comment_key, comment_value, hash_from_key]
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:

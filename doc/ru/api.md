@@ -12,7 +12,7 @@
 | `show(obj)` | функция | Печатает отчёт в stdout. |
 | `compare(obj1, obj2)` | функция | Печатает diff двух объектов одного типа. |
 | `get_structure(obj)` | функция | Возвращает «сырую» структуру в виде словаря. |
-| `DictTracker` | класс | Отслеживает изменения в `dict`. |
+| `DictTracker` | класс | Отслеживает изменения в `dict`; эмулирует probing для `__getitem__`, `__setitem__`, `__delitem__`. |
 | `ListTracker` | класс | Отслеживает изменения в `list`. |
 | `SetTracker` | класс | Отслеживает изменения в `set`. |
 
@@ -52,9 +52,13 @@ cii.show({"a": 1, "b": 2})
 cii.compare({"a": 1}, {"a": 1, "b": 2})
 ```
 
-Вывод использует то же форматирование, что и diff трекеров
-(`DictTracker`, `ListTracker`, `SetTracker`): секции `Values changed:`,
-`Iterable item added:`, `Dictionary item added:`, `Iterable item removed:`.
+Вывод начинается с шапки `From:`/`To:`, показывающей `repr` обоих
+объектов, затем идут секции `Values changed:`, `Iterable item added:`,
+`Dictionary item added:`, `Iterable item removed:`. Поля, начинающиеся
+с `_info_`, — это метаданные, а не реальные поля структуры; используйте
+`show_info=True`, чтобы включить их в diff (по умолчанию изменения
+только в `_info_*` скрыты, но `_info_repr` всегда показывается в шапке).
+
 Если объекты идентичны, ничего не печатается (diff пуст).
 
 Бросает `TypeError`, если:
@@ -65,69 +69,108 @@ cii.compare({"a": 1}, {"a": 1, "b": 2})
 ## `get_structure(obj) -> dict`
 
 Вернуть «сырую» структуру объекта в виде словаря. Формат зависит от типа.
+Значение полей `_info_*` описано в [Условных обозначениях](legend.md).
+
+У каждого объекта есть общие поля:
+
+```
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py
+```
+
+`_info_repr` — это `repr(obj)`, `_info_ptr` — адрес `obj`, `_info_type` —
+имя C-типа (`"PyDictObject *"` и т.д.), `_info_type_py` — имя
+Python-типа (`"dict"`, `"set"` и т.д.).
 
 Для `dict` (`DictStructure`):
 
 ```python
 structure = cii.get_structure({"a": 1})
-# ключи: type, type_py, repr, ptr,
-#        ma_used, ma_used_type,
-#        ma_keys_ptr, ma_keys_type,
-#        ma_values_ptr, ma_values_type,
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py,
+#        ma_used, _info_type_ma_used,
+#        _info_ptr_ma_keys, _info_type_ma_keys,
+#        _info_ptr_ma_values, _info_type_ma_values,
 #        ma_keys, ma_values (опционально)
+#
+# внутри ma_keys:
+#   dk_refcnt, _info_type_dk_refcnt,
+#   dk_log2_size, _info_type_dk_log2_size,
+#   dk_log2_index_bytes, _info_type_dk_log2_index_bytes,
+#   dk_kind, _info_type_dk_kind, _info_dk_kind,
+#   dk_version, _info_type_dk_version,
+#   dk_usable, _info_type_dk_usable,
+#   dk_nentries, _info_type_dk_nentries,
+#   dk_indices, _info_dk_indices,
+#   _info_ptr_dk_indices, _info_type_dk_indices,
+#   _info_dk_indices_elem_size, _info_dk_indices_elem_type,
+#   dk_entries, _info_values_dk_entries,
+#   _info_dk_entries_elem_size, _info_dk_entries_elem_type
 ```
 
 Для `set` и `frozenset` (`SetStructure`):
 
 ```python
 structure = cii.get_structure({1, 2})
-# ключи: type, type_py, repr, ptr,
-#        fill, fill_type, used, used_type, mask, mask_type,
-#        hash, hash_type, finger, finger_type,
-#        table_ptr, table_type, table,
-#        smalltable_ptr, smalltable_size, smalltable_type, smalltable
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py,
+#        fill, _info_type_fill, used, _info_type_used,
+#        mask, _info_type_mask, hash, _info_type_hash,
+#        finger, _info_type_finger,
+#        _info_ptr_table, _info_type_table, table, _info_values_table,
+#        _info_ptr_smalltable, _info_type_smalltable, _info_size_smalltable,
+#        smalltable, _info_values_smalltable,
+#        weakreflist
 ```
 
 Для `list` (`ListStructure`):
 
 ```python
 structure = cii.get_structure([1, 2, 3])
-# ключи: type, type_py, repr, ptr,
-#        ob_size, ob_size_type,
-#        allocated, allocated_type,
-#        ob_item_ptr, ob_item_type, ob_item
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py,
+#        ob_size, _info_type_ob_size,
+#        allocated, _info_type_allocated,
+#        _info_ptr_ob_item, _info_type_ob_item,
+#        ob_item, _info_values_ob_item
 ```
 
 Для `tuple` (`TupleStructure`):
 
 ```python
 structure = cii.get_structure((1, 2, 3))
-# ключи: type, type_py, repr, ptr,
-#        ob_size, ob_size_type,
-#        ob_item_ptr, ob_item_type, ob_item
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py,
+#        ob_size, _info_type_ob_size,
+#        _info_ptr_ob_item, _info_type_ob_item,
+#        ob_item, _info_values_ob_item
+#        + ob_hash, _info_type_ob_hash (3.14+)
 ```
 
 Для `int` (`IntStructure`):
 
 ```python
 structure = cii.get_structure(42)
-# ключи: type, type_py, repr, ptr,
-#        ndigits, ndigits_type, sign, sign_type,
-#        digit_size, digit_size_type,
-#        bits_per_digit, bits_per_digit_type,
-#        ob_digit_ptr, ob_digit_type, ob_digit, layout
-#        + ob_size (3.11) или lv_tag, lv_tag_sign_bits, lv_tag_digit_count (3.12+)
+# ключи: _info_repr, _info_ptr, _info_type, _info_type_py,
+#        _info_ndigits, _info_sign,
+#        _info_digit_size, _info_bits_per_digit,
+#        _info_ptr_ob_digit, _info_type_ob_digit,
+#        ob_digit, _info_layout
+#        + ob_size, _info_type_ob_size (3.11)
+#        + lv_tag, _info_type_lv_tag,
+#          _info_lv_tag_sign_bits, _info_lv_tag_digit_count (3.12+)
 ```
 
-У каждого скалярного поля есть парное `<field>_type` (имя C-типа). У
-полей-указателей есть парное `<field>_ptr` (адрес как целое число или
-`None`). Общее поле `type` — это имя C-типа (`"PyDictObject *"` и т.д.),
-`type_py` — имя Python-типа (`"dict"`, `"set"` и т.д.).
+Поля без префикса `_info_` — это реальные поля структуры. Поля с
+префиксом — метаданные: `_info_type_<field>` — имя C-типа,
+`_info_ptr_<field>` — адрес поля, `_info_values_<array>` — параллельный
+список реальных значений для массива, который хранит адреса.
+`_info_dk_indices` — параллельный список строковых меток (`"EMPTY"`,
+`"DUMMY"` или `str(index)`) для `dk_indices`. `_info_dk_kind` —
+строковое имя `dk_kind` (`"GENERAL"`, `"UNICODE"`, `"SPLIT"`).
 
 ## `DictTracker`
 
 Оборачивает `dict` и печатает diff внутренней структуры после каждой
-мутации.
+мутации. Для `__getitem__`, `__setitem__` и `__delitem__` он также
+эмулирует алгоритм пробирования CPython
+(`perturb >>= PERTURB_SHIFT; i = (5*i + 1 + perturb) & mask`) и печатает
+шаги пробирования в виде `PrettyTable` перед diff.
 
 ```python
 from cpython_internals_inspector.trackers.trk_dict import DictTracker
@@ -143,9 +186,9 @@ tracker.pop("b")
 
 | Метод | Описание |
 |-------|----------|
-| `tracker[key]` | Прочитать значение. |
-| `tracker[key] = value` | Записать значение и напечатать diff. |
-| `del tracker[key]` | Удалить ключ и напечатать diff. |
+| `tracker[key]` | Прочитать значение; напечатать шаги пробирования. |
+| `tracker[key] = value` | Записать значение; напечатать шаги пробирования и diff. |
+| `del tracker[key]` | Удалить ключ; напечатать шаги пробирования и diff. |
 | `tracker.pop(key)` | Извлечь ключ и напечатать diff. |
 | `tracker.popitem()` | Извлечь последний элемент и напечатать diff. |
 | `tracker.setdefault(key, default)` | Установить default и напечатать diff. |
@@ -155,6 +198,16 @@ tracker.pop("b")
 | `tracker.state` | Вернуть последнюю снятую структуру. |
 | `tracker.inspect()` | Вернуть отчёт `inspect()` для обёрнутого объекта. |
 | `tracker.show()` | Напечатать отчёт `show()` для обёрнутого объекта. |
+
+Чтобы запустить пробирование без трекера, используйте `emulate_probing`
+из `cpython_internals_inspector.trackers.probing`:
+
+```python
+from cpython_internals_inspector.trackers.probing import emulate_probing
+
+structure = cii.get_structure({"a": 1, "b": 2})
+print(emulate_probing("b", structure))
+```
 
 ## `ListTracker`
 
@@ -244,6 +297,7 @@ Inspectable = (
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
-- [Документация](index.md)
+- [Индекс](index.md) — оглавление документации.
+- [Условные обозначения](legend.md) — C-типы, названия колонок и метаданные `_info_*`.
 - [README](../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->

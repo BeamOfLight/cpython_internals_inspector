@@ -12,7 +12,7 @@ The package exposes four public functions and three tracker classes:
 | `show(obj)` | function | Prints the report to stdout. |
 | `compare(obj1, obj2)` | function | Prints the diff between two objects of the same type. |
 | `get_structure(obj)` | function | Returns the raw structure as a dict. |
-| `DictTracker` | class | Tracks changes to a `dict`. |
+| `DictTracker` | class | Tracks changes to a `dict`; emulates probing for `__getitem__`, `__setitem__`, `__delitem__`. |
 | `ListTracker` | class | Tracks changes to a `list`. |
 | `SetTracker` | class | Tracks changes to a `set`. |
 
@@ -53,11 +53,14 @@ is raised.
 cii.compare({"a": 1}, {"a": 1, "b": 2})
 ```
 
-The output uses the same formatting as the diff printed by trackers
-(`DictTracker`, `ListTracker`, `SetTracker`): sections like
-`Values changed:`, `Iterable item added:`, `Dictionary item added:`,
-`Iterable item removed:`. If the objects are identical, nothing is printed
-(the diff is empty).
+The output starts with a `From:`/`To:` header showing the `repr` of both
+objects, followed by sections like `Values changed:`,
+`Iterable item added:`, `Dictionary item added:`, `Iterable item removed:`.
+Fields starting with `_info_` are metadata, not real struct fields; use
+`show_info=True` to include them in the diff (by default `_info_*`-only
+changes are hidden, but `_info_repr` is always shown in the header).
+
+If the objects are identical, nothing is printed (the diff is empty).
 
 Raises `TypeError` if:
 - the two objects have different Python types;
@@ -66,70 +69,109 @@ Raises `TypeError` if:
 ## `get_structure(obj) -> dict`
 
 Return the raw structure of the object as a dictionary. The shape depends on
-the object type.
+the object type. For the meaning of `_info_*` fields, see
+[Legend](legend.md).
+
+Every object has the common fields:
+
+```
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py
+```
+
+`_info_repr` is `repr(obj)`, `_info_ptr` is the address of `obj`,
+`_info_type` is the C type name (`"PyDictObject *"`, etc.), and
+`_info_type_py` is the Python type name (`"dict"`, `"set"`, etc.).
 
 For `dict` (`DictStructure`):
 
 ```python
 structure = cii.get_structure({"a": 1})
-# keys: type, type_py, repr, ptr,
-#       ma_used, ma_used_type,
-#       ma_keys_ptr, ma_keys_type,
-#       ma_values_ptr, ma_values_type,
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py,
+#       ma_used, _info_type_ma_used,
+#       _info_ptr_ma_keys, _info_type_ma_keys,
+#       _info_ptr_ma_values, _info_type_ma_values,
 #       ma_keys, ma_values (optional)
+#
+# inside ma_keys:
+#   dk_refcnt, _info_type_dk_refcnt,
+#   dk_log2_size, _info_type_dk_log2_size,
+#   dk_log2_index_bytes, _info_type_dk_log2_index_bytes,
+#   dk_kind, _info_type_dk_kind, _info_dk_kind,
+#   dk_version, _info_type_dk_version,
+#   dk_usable, _info_type_dk_usable,
+#   dk_nentries, _info_type_dk_nentries,
+#   dk_indices, _info_dk_indices,
+#   _info_ptr_dk_indices, _info_type_dk_indices,
+#   _info_dk_indices_elem_size, _info_dk_indices_elem_type,
+#   dk_entries, _info_values_dk_entries,
+#   _info_dk_entries_elem_size, _info_dk_entries_elem_type
 ```
 
 For `set` and `frozenset` (`SetStructure`):
 
 ```python
 structure = cii.get_structure({1, 2})
-# keys: type, type_py, repr, ptr,
-#       fill, fill_type, used, used_type, mask, mask_type,
-#       hash, hash_type, finger, finger_type,
-#       table_ptr, table_type, table,
-#       smalltable_ptr, smalltable_size, smalltable_type, smalltable
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py,
+#       fill, _info_type_fill, used, _info_type_used,
+#       mask, _info_type_mask, hash, _info_type_hash,
+#       finger, _info_type_finger,
+#       _info_ptr_table, _info_type_table, table, _info_values_table,
+#       _info_ptr_smalltable, _info_type_smalltable, _info_size_smalltable,
+#       smalltable, _info_values_smalltable,
+#       weakreflist
 ```
 
 For `list` (`ListStructure`):
 
 ```python
 structure = cii.get_structure([1, 2, 3])
-# keys: type, type_py, repr, ptr,
-#       ob_size, ob_size_type,
-#       allocated, allocated_type,
-#       ob_item_ptr, ob_item_type, ob_item
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py,
+#       ob_size, _info_type_ob_size,
+#       allocated, _info_type_allocated,
+#       _info_ptr_ob_item, _info_type_ob_item,
+#       ob_item, _info_values_ob_item
 ```
 
 For `tuple` (`TupleStructure`):
 
 ```python
 structure = cii.get_structure((1, 2, 3))
-# keys: type, type_py, repr, ptr,
-#       ob_size, ob_size_type,
-#       ob_item_ptr, ob_item_type, ob_item
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py,
+#       ob_size, _info_type_ob_size,
+#       _info_ptr_ob_item, _info_type_ob_item,
+#       ob_item, _info_values_ob_item
+#       + ob_hash, _info_type_ob_hash (3.14+)
 ```
 
 For `int` (`IntStructure`):
 
 ```python
 structure = cii.get_structure(42)
-# keys: type, type_py, repr, ptr,
-#       ndigits, ndigits_type, sign, sign_type,
-#       digit_size, digit_size_type,
-#       bits_per_digit, bits_per_digit_type,
-#       ob_digit_ptr, ob_digit_type, ob_digit, layout
-#       + ob_size (3.11) or lv_tag, lv_tag_sign_bits, lv_tag_digit_count (3.12+)
+# keys: _info_repr, _info_ptr, _info_type, _info_type_py,
+#       _info_ndigits, _info_sign,
+#       _info_digit_size, _info_bits_per_digit,
+#       _info_ptr_ob_digit, _info_type_ob_digit,
+#       ob_digit, _info_layout
+#       + ob_size, _info_type_ob_size (3.11)
+#       + lv_tag, _info_type_lv_tag,
+#         _info_lv_tag_sign_bits, _info_lv_tag_digit_count (3.12+)
 ```
 
-Every scalar field has a companion `<field>_type` (the C type name). Pointer
-fields have a companion `<field>_ptr` (the address as an integer or `None`).
-The common `type` field is the C type name (`"PyDictObject *"`, etc.),
-`type_py` is the Python type name (`"dict"`, `"set"`, etc.).
+Fields without the `_info_` prefix are real struct fields. Fields with the
+prefix are metadata: `_info_type_<field>` is the C type name,
+`_info_ptr_<field>` is the address of the field, `_info_values_<array>` is
+a parallel list of real values for an array that stores addresses.
+`_info_dk_indices` is a parallel list of string labels (`"EMPTY"`,
+`"DUMMY"`, or `str(index)`) for `dk_indices`. `_info_dk_kind` is the
+string name of `dk_kind` (`"GENERAL"`, `"UNICODE"`, `"SPLIT"`).
 
 ## `DictTracker`
 
 Wraps a `dict` and prints a diff of its internal structure after each
-mutation.
+mutation. For `__getitem__`, `__setitem__`, and `__delitem__`, it also
+emulates the CPython probing algorithm
+(`perturb >>= PERTURB_SHIFT; i = (5*i + 1 + perturb) & mask`) and prints
+the probing steps as a `PrettyTable` before the diff.
 
 ```python
 from cpython_internals_inspector.trackers.trk_dict import DictTracker
@@ -145,9 +187,9 @@ Supported operations:
 
 | Method | Description |
 |--------|-------------|
-| `tracker[key]` | Read a value. |
-| `tracker[key] = value` | Set a value and print the diff. |
-| `del tracker[key]` | Delete a key and print the diff. |
+| `tracker[key]` | Read a value; print probing steps. |
+| `tracker[key] = value` | Set a value; print probing steps and the diff. |
+| `del tracker[key]` | Delete a key; print probing steps and the diff. |
 | `tracker.pop(key)` | Pop a key and print the diff. |
 | `tracker.popitem()` | Pop the last item and print the diff. |
 | `tracker.setdefault(key, default)` | Set default and print the diff. |
@@ -157,6 +199,16 @@ Supported operations:
 | `tracker.state` | Return the last captured structure. |
 | `tracker.inspect()` | Return the `inspect()` report for the wrapped object. |
 | `tracker.show()` | Print the `show()` report for the wrapped object. |
+
+To run probing without a tracker, use `emulate_probing` from
+`cpython_internals_inspector.trackers.probing`:
+
+```python
+from cpython_internals_inspector.trackers.probing import emulate_probing
+
+structure = cii.get_structure({"a": 1, "b": 2})
+print(emulate_probing("b", structure))
+```
 
 ## `ListTracker`
 
@@ -247,5 +299,6 @@ type.
 ## See also
 
 - [Index](index.md) — documentation index.
+- [Legend](legend.md) — C types, column names, and `_info_*` metadata.
 - [README](../../README.md) — project overview.
 <!-- docsub: end -->

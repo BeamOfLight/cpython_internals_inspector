@@ -1,8 +1,30 @@
-[English](common.md) | [Русский](../../../ru/examples/dict_tracker/common.md)
+[English](common.md) | [Русский](../../../ru/examples/track_dict/common.md)
 
 # Common DictTracker examples
 
+`DictTracker` wraps a `dict` and prints a diff of its internal structure
+after each mutation. For `__getitem__`, `__setitem__`, and `__delitem__`,
+it also prints the probing steps before the diff (see
+[Probing](probing.md) for a focused example).
+
+For the meaning of `_info_*` fields and the `||` separator in array
+tables, see [Legend](../../legend.md).
+
 ## 1. Start
+
+`DictTracker(dict(one=1))` then `d["tmp"] = 2`. Look at:
+
+- The probing table: `ix = dk_indices[N] = -1 (EMPTY)`, so the key is
+  not in the dict and probing stops at the first slot.
+- `ma_keys->dk_indices[N]: -1 => M` — the empty slot now points to the
+  new entry.
+- `ma_keys->dk_nentries: 1 => 2` — one more entry in `dk_entries`.
+- `ma_keys->dk_usable: 4 => 3` — one less usable slot before resize.
+- `Iterable item added:` — the new entry in `dk_entries` is shown as a
+  dict with `hash`, `me_key`, `me_value` (addresses) and as a dereferenced
+  value (`{'me_key': 'tmp', 'me_value': 2}`).
+
+The dict stays in `UNICODE` mode: both keys (`one`, `tmp`) are strings.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_code_py314.tmpl -->
@@ -15,50 +37,61 @@ d["tmp"] = 2
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/0_out_py314.tmpl -->
 ```
 Probing for key 'tmp'
-  hash = -0x4efefae10c0e37c4
+  hash = 0xe4b19126b716f47
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 4
-  initial perturb = hash & 0xffffffffffffffff = 0xb101051ef3f1c83c
+  initial i = hash & mask = 7
+  initial perturb = hash & 0xffffffffffffffff = 0xe4b19126b716f47
   next_i = (5 * i + 1 + perturb) & mask
 
-+------------------------------------------------------------------------+
-|                             Probing steps                              |
-+---+---+-----------+----------------------------------------------------+
-| n | i | perturb   | comment                                            |
-+---+---+-----------+----------------------------------------------------+
-| 0 | 4 | 0xb101051 | ix = dk_indices[4] = 0                             |
-|   |   | ef3f1c83c | dk_entries[0].hash = -0x70be7c4dde3dbc34 differs   |
-|   |   |           | from -0x4efefae10c0e37c4                           |
-|   |   |           | next_perturb = 0xb101051ef3f1c83c >> 5 =           |
-|   |   |           | 0x5880828f79f8e41                                  |
-|   |   |           | next_i = (5*4 + 1 + 0x5880828f79f8e41) & 0x7 = 6   |
-|   |   |           | HASH_DIFFERS => continue probing                   |
-+---+---+-----------+----------------------------------------------------+
-| 1 | 6 | 0x5880828 | ix = dk_indices[6] = -1 (EMPTY)                    |
-|   |   | f79f8e41  | KEY_NOT_FOUND                                      |
-+---+---+-----------+----------------------------------------------------+
++-----------------------------------------------------+
+|                    Probing steps                    |
++---+---+-----------+---------------------------------+
+| n | i | perturb   | comment                         |
++---+---+-----------+---------------------------------+
+| 0 | 7 | 0xe4b1912 | ix = dk_indices[7] = -1 (EMPTY) |
+|   |   | 6b716f47  | KEY_NOT_FOUND                   |
++---+---+-----------+---------------------------------+
 
 From: {'one': 1}
 To:   {'one': 1, 'tmp': 2}
 
 Values changed:
-  INFO: ma_keys->dk_indices[6]                            EMPTY => 1
-  ma_keys->dk_indices[6]                                     -1 => 1
+  INFO: ma_keys->dk_indices[7]                            EMPTY => 1
+  ma_keys->dk_indices[7]                                     -1 => 1
   ma_keys->dk_nentries                                        1 => 2
   ma_keys->dk_usable                                          4 => 3
   ma_used                                                     1 => 2
 Iterable item added:
   *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value': 2}
-  ma_keys->dk_entries[1]         {'me_key': 132560128737568, 'me_value': 11370128}
+  ma_keys->dk_entries[1]         {'me_key': 132833923449120, 'me_value': 11370128}
 
 ```
 <!-- docsub: end #code -->
 
 ## 2. Set item
+
+`d[1] = 1` adds an integer key to a dict that had only string keys.
+Look at:
+
+- `ma_keys->dk_kind: 1 => 0` and `_info_dk_kind: UNICODE => GENERAL` —
+  the dict switched from `UNICODE` to `GENERAL` mode, because it now has
+  a non-string key.
+- `_info_dk_entries_elem_size: 16 => 24` and
+  `_info_dk_entries_elem_type: PyDictUnicodeEntry => PyDictKeyEntry` —
+  the entry type changed, because `GENERAL` entries store `me_hash`.
+- `_info_ptr_ma_keys` changed — CPython allocated a new keys object for
+  the new mode; the old one is discarded.
+- `Dictionary item added: ma_keys->dk_entries[0].hash` and `[1].hash` —
+  the existing entries got a `hash` field, because `PyDictKeyEntry` has
+  it and `PyDictUnicodeEntry` did not.
+
+This is the only mutation in these examples that changes `dk_kind`. It
+shows why a dict with mixed keys is always `GENERAL`.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_code_py314.tmpl -->
@@ -68,6 +101,7 @@ d[1] = 1
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/1_out_py314.tmpl -->
 ```
@@ -93,14 +127,14 @@ To:   {'one': 1, 'tmp': 2, 1: 1}
 Values changed:
   INFO: ma_keys->dk_indices[1]                                  EMPTY => 2
   INFO: ma_keys->dk_kind                                      UNICODE => GENERAL
-  _info_ptr_ma_keys                                    0x78900e5210b0 => 0x78900e399e30
+  _info_ptr_ma_keys                                    0x78cfcdc5d0b0 => 0x78cfcdaede30
   ma_keys->dk_indices[1]                                           -1 => 2
   ma_keys->dk_kind                                                  1 => 0
   ma_keys->dk_nentries                                              2 => 3
   ma_keys->dk_usable                                                3 => 2
   ma_keys._info_dk_entries_elem_size                               16 => 24
   ma_keys._info_dk_entries_elem_type               PyDictUnicodeEntry => PyDictKeyEntry
-  ma_keys._info_ptr_dk_indices                         0x78900e5210d0 => 0x78900e399e50
+  ma_keys._info_ptr_dk_indices                         0x78cfcdc5d0d0 => 0x78cfcdaede50
   ma_used                                                           2 => 3
 Iterable item added:
   *ma_keys->dk_entries[2]                {'me_key': 1, 'me_value': 1}
@@ -114,6 +148,14 @@ Dictionary item added:
 
 ## 3. Show
 
+`tracker.show()` prints the full `inspect()` report. Look at:
+
+- `dk_kind = 0` and `dk_kind = GENERAL`: the dict is now in `GENERAL`
+  mode.
+- `dk_entries` has a `hash` column: `PyDictKeyEntry` stores the hash.
+- `dk_indices` has two non-empty slots: one points to `one`, one points
+  to `1`.
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_code_py314.tmpl -->
 ```python
@@ -122,11 +164,12 @@ d.show()
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/2_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x78900f622900
+ptr: 0x78cfced1e8c0
 repr: {'one': 1, 'tmp': 2, 1: 1}
 
 +----------------------------------------------------------------------------------+
@@ -136,7 +179,7 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 3              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x78900e399e30 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x78cfcdaede30 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -160,7 +203,7 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 3              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x78900e399e50 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x78cfcdaede50 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |
@@ -168,8 +211,10 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 |            |                      |                | PyDictUnicodeEntry             |
 |            |                      |                | dk_entries[] array follows     |
 +------------+----------------------+----------------+--------------------------------+
-|            | dk_indices_elem_size | 1              | Size of an element in the      |
-|            |                      |                | dk_indices array               |
+|            | dk_indices_elem_size | 1              | Size of an element in bytes    |
+|            |                      |                | within the dk_indices array    |
+|            | dk_entries_elem_size | 24             | Size of an element in bytes    |
+|            |                      |                | within the dk_entries array    |
 |            | dk_kind              | GENERAL        | Text version of dk_kind:       |
 |            |                      |                | GENERAL / UNICODE / SPLIT      |
 |            | dk_size              | 8              | 1 << dk_log2_size              |
@@ -188,8 +233,8 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | 3 || EMPTY      |
 | 4 || 0          |
 | 5 || EMPTY      |
-| 6 || 1          |
-| 7 || EMPTY      |
+| 6 || EMPTY      |
+| 7 || 1          |
 +---++------------+
 
      +-------------------------------------------------+
@@ -197,8 +242,8 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 +---++---------------------+----------------+----------++---------+-----------+
 | n ||         hash        |     me_key     | me_value || *me_key | *me_value |
 +---++---------------------+----------------+----------++---------+-----------+
-| 0 || -0x70be7c4dde3dbc34 | 0x78900f6280c0 | 0xad7e70 ||   one   |     1     |
-| 1 || -0x4efefae10c0e37c4 | 0x78900f628120 | 0xad7e90 ||   tmp   |     2     |
+| 0 || -0x503287216ee796a4 | 0x78cfced240c0 | 0xad7e70 ||   one   |     1     |
+| 1 ||  0xe4b19126b716f47  | 0x78cfced24120 | 0xad7e90 ||   tmp   |     2     |
 | 2 ||         0x1         |    0xad7e70    | 0xad7e70 ||    1    |     1     |
 +---++---------------------+----------------+----------++---------+-----------+
 
@@ -206,6 +251,20 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 <!-- docsub: end #code -->
 
 ## 4. Pop
+
+`pop("tmp")` removes a key. Look at:
+
+- `ma_used: 3 => 2` — one item removed.
+- `ma_keys->dk_indices[N]: M => -2` and `_info_dk_indices[N]: M => DUMMY`
+  — the slot is marked `DUMMY`, not `EMPTY`. `DUMMY` means "there was an
+  entry here, probing must continue past it". A later `insert` can reuse
+  the slot, but a lookup will not stop on it.
+- `ma_keys->dk_entries[M]` became `NULL` — the entry itself is cleared.
+- `dk_nentries` does **not** change: `pop` does not compact `dk_entries`,
+  it only marks the slot in `dk_indices`.
+
+If `dk_nentries` is much larger than `ma_used`, the dict has many `DUMMY`
+slots and will eventually resize to compact them.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_code_py314.tmpl -->
@@ -215,6 +274,7 @@ d.pop("tmp")
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/3_out_py314.tmpl -->
 ```
@@ -223,15 +283,31 @@ To:   {'one': 1, 1: 1}
 
 Values changed:
   *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value... => NULL
-  INFO: ma_keys->dk_indices[6]                                1 => DUMMY
-  ma_keys->dk_entries[1]         {'hash': -56922628235197296... => NULL
-  ma_keys->dk_indices[6]                                      1 => -2
+  INFO: ma_keys->dk_indices[7]                                1 => DUMMY
+  ma_keys->dk_entries[1]         {'hash': 102994450668699219... => NULL
+  ma_keys->dk_indices[7]                                      1 => -2
   ma_used                                                     3 => 2
 
 ```
 <!-- docsub: end #code -->
 
 ## 5. Clear
+
+`clear()` removes all items and resets the keys object. Look at:
+
+- `ma_used: 2 => 0` — the dict is empty.
+- `ma_keys->dk_kind: 0 => 1` and `_info_dk_kind: GENERAL => UNICODE` —
+  `clear()` replaces the keys object with a fresh empty one, which is
+  `UNICODE` by default.
+- `dk_log2_size: 3 => 0` and `dk_nentries: 3 => 0` — the new keys object
+  is minimal (one slot, no entries).
+- `dk_refcnt` becomes a very large negative number — this is CPython's
+  `dk_refcnt` for the shared empty-keys singleton; do not interpret it
+  as a real count.
+- `Iterable item removed:` lists every old slot in `dk_entries` and
+  every old slot in `dk_indices`.
+
+After `clear()`, the dict looks like a freshly created empty dict.
 
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_code_py314.tmpl -->
@@ -241,6 +317,7 @@ d.clear()
 <!-- docsub: end #code -->
 
 Output:
+
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/examples_track_dict/4_out_py314.tmpl -->
 ```
@@ -251,7 +328,7 @@ Values changed:
   INFO: ma_keys->dk_indices_elem_size                                1 => 8
   INFO: ma_keys->dk_indices_elem_type                           int8_t => int64_t
   INFO: ma_keys->dk_kind                                       GENERAL => UNICODE
-  _info_ptr_ma_keys                                     0x78900e399e30 => 0xaab7c0
+  _info_ptr_ma_keys                                     0x78cfcdaede30 => 0xaab7c0
   ma_keys->dk_kind                                                   0 => 1
   ma_keys->dk_log2_size                                              3 => 0
   ma_keys->dk_nentries                                               3 => 0
@@ -260,7 +337,7 @@ Values changed:
   ma_keys->dk_version                                                0 => 1
   ma_keys._info_dk_entries_elem_size                                24 => 16
   ma_keys._info_dk_entries_elem_type                    PyDictKeyEntry => PyDictUnicodeEntry
-  ma_keys._info_ptr_dk_indices                          0x78900e399e50 => 0xaab7e0
+  ma_keys._info_ptr_dk_indices                          0x78cfcdaede50 => 0xaab7e0
   ma_used                                                            2 => 0
 Iterable item removed:
   *ma_keys->dk_entries[0]               {'me_key': 'one', 'me_value': 1}
@@ -271,9 +348,9 @@ Iterable item removed:
   INFO: ma_keys->dk_indices[3]                                   EMPTY
   INFO: ma_keys->dk_indices[4]                                       0
   INFO: ma_keys->dk_indices[5]                                   EMPTY
-  INFO: ma_keys->dk_indices[6]                                   DUMMY
-  INFO: ma_keys->dk_indices[7]                                   EMPTY
-  ma_keys->dk_entries[0]                {'hash': -8124067451705867316, 'me_key': 132560128737472, 'me_value': 11370096}
+  INFO: ma_keys->dk_indices[6]                                   EMPTY
+  INFO: ma_keys->dk_indices[7]                                   DUMMY
+  ma_keys->dk_entries[0]                {'hash': -5778829849534109348, 'me_key': 132833923449024, 'me_value': 11370096}
   ma_keys->dk_entries[1]                                          None
   ma_keys->dk_entries[2]                {'hash': 1, 'me_key': 11370096, 'me_value': 11370096}
   ma_keys->dk_indices[1]                                             2
@@ -281,12 +358,11 @@ Iterable item removed:
   ma_keys->dk_indices[3]                                            -1
   ma_keys->dk_indices[4]                                             0
   ma_keys->dk_indices[5]                                            -1
-  ma_keys->dk_indices[6]                                            -2
-  ma_keys->dk_indices[7]                                            -1
+  ma_keys->dk_indices[6]                                            -1
+  ma_keys->dk_indices[7]                                            -2
 
 ```
 <!-- docsub: end #code -->
-
 
 <!-- docsub: begin -->
 <!-- docsub: include templates/static/en/see_also_examples.tmpl -->

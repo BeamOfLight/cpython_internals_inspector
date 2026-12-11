@@ -40,6 +40,7 @@ CIBW_BUILD="cp313-*" uvx cibuildwheel --output-dir wheelhouse
 <!-- docsub: include templates/static/ru/see_also.tmpl -->
 ## См. также
 
-- [Документация](index.md)
+- [Индекс](index.md) — оглавление документации.
+- [Условные обозначения](legend.md) — C-типы, названия колонок и метаданные `_info_*`.
 - [README](../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->
