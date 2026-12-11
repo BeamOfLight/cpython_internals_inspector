@@ -311,7 +311,7 @@ def test_entries_extra_field_names_general():
 
 def test_entries_extra_field_names_unicode():
     fields = fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
-    assert fields == ["*me_key", "*me_value", "comment_hash"]
+    assert fields == ["*me_key", "*me_value", "hash_from_key"]
 
 
 def test_entries_extra_field_names_with_incorrect_value():
@@ -334,7 +334,7 @@ def test_key_entries_table_general(keys_general):
 def test_key_entries_table_unicode(keys_unicode):
     text = fmt_dict._getstruct_dict_key_entries_table_str(keys_unicode)
     assert "PyDictUnicodeEntry[] dk_entries" in text
-    assert "comment_hash" in text
+    assert "hash_from_key" in text
 
 
 # ---------------------------------------------------------------------------
@@ -599,7 +599,7 @@ def test_entry_extra_row_general_non_str_values():
 
 
 def test_entry_extra_row_unicode():
-    """UNICODE: comment_key, comment_value, comment_hash."""
+    """UNICODE: *key, *value, hash_from_key."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "x", "me_value": 10}
     row = fmt_dict._entry_extra_row(
@@ -611,14 +611,14 @@ def test_entry_extra_row_unicode():
 
 
 def test_entry_extra_row_unicode_value_entry_none():
-    """UNICODE с value_entry=None -> comment_hash пустой."""
+    """UNICODE с value_entry=None -> hash_from_key пустой."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     assert row == ["", "", ""]
 
 
 def test_entry_extra_row_unicode_key_obj_none():
-    """UNICODE с value_entry, где me_key=None -> comment_hash пустой."""
+    """UNICODE с value_entry, где me_key=None -> hash_from_key пустой."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": None, "me_value": None}
     row = fmt_dict._entry_extra_row(
