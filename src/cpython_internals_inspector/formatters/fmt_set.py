@@ -47,9 +47,7 @@ def _get_set_object_table(structure: struct_set.SetStructure) -> PrettyTable:
     return table
 
 
-def _get_set_table_str(
-    structure: struct_set.SetStructure, is_smalltable=False
-) -> PrettyTable:
+def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) -> str:
     if is_smalltable:
         table_name = "smalltable"
         table_structure = structure["smalltable"]

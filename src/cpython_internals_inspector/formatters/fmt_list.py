@@ -19,46 +19,50 @@ def _get_list_object_table(structure: struct_list.ListStructure) -> PrettyTable:
         fields=("ob_size", "allocated", "ob_item"),
         comments={
             "ob_size": "Number of items in the list (len of the list).",
-            "allocated": "\n".join(
-                [
-                    "Number of slots allocated in ob_item[]. ob_size <= allocated.",
-                    "Resize is triggered when ob_size == allocated.",
-                ]
+            "allocated": (
+                "Number of slots allocated in ob_item[]. ob_size <= allocated. "
+                "Resize is triggered when ob_size == allocated."
             ),
-            "ob_item": "\n".join(
-                [
-                    "Array of PyObject * pointers with allocated slots. ",
-                    "Only the first ob_size slots are in use; the rest are NULL.",
-                ]
+            "ob_item": (
+                "Array of PyObject * pointers with allocated slots. "
+                "Only the first ob_size slots are in use; the rest are NULL."
             ),
         },
+        max_width={"comment": 40, "value": 15},
     )
     return table
 
 
-def _get_list_items_table(structure: struct_list.ListStructure) -> PrettyTable:
-    table = PrettyTable(
+def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
+    table_entries_cnt = PrettyTable(field_names=["n"])
+    table_entries_struct = PrettyTable(
         title=f"{structure['_info_type_ob_item']}ob_item",
         align="l",
-        field_names=("n", "value", "comment_value"),
+        field_names=["ptr"],
     )
+    table_entries_extra = PrettyTable(field_names=["*ptr"])
 
     for idx in range(structure["allocated"]):
         if idx >= len(structure["ob_item"]):
-            table.add_row([idx, utils._hex_address_format(None), ""])
+            table_entries_cnt.add_row([idx])
+            table_entries_struct.add_row([utils._hex_address_format(None)])
+            table_entries_extra.add_row([""])
             continue
 
         ptr = structure["ob_item"][idx]
         value = structure["_info_values_ob_item"][idx]
-        table.add_row(
-            [
-                idx,
-                utils._hex_address_format(ptr),
-                utils._format_value(value),
-            ]
-        )
 
-    return table
+        table_entries_cnt.add_row([idx])
+        table_entries_struct.add_row([utils._hex_address_format(ptr)])
+        table_entries_extra.add_row([utils._format_value(value)])
+
+    return utils.join_tables(
+        table_entries_cnt,
+        table_entries_struct,
+        table_entries_extra,
+        separator="",
+        offsets=[2, 0, 2],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -71,6 +75,6 @@ def inspect_list(structure: struct_list.ListStructure) -> str:
     parts = [
         utils._get_greeting(structure),
         str(_get_list_object_table(structure)),
-        str(_get_list_items_table(structure)),
+        _get_list_items_table_str(structure),
     ]
     return "\n\n".join(parts)

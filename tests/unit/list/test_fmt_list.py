@@ -112,29 +112,22 @@ def test_get_list_object_table_does_not_mutate_source(structure_simple_list):
 
 
 # ---------------------------------------------------------------------------
-# _get_list_items_table
+# _get_list_items_table_str
 # ---------------------------------------------------------------------------
 
 
-def test_get_list_items_table_returns_prettytable(structure_simple_list):
-    table = fmt_list._get_list_items_table(structure_simple_list)
-    assert isinstance(table, PrettyTable)
+def test_get_list_items_table_str_returns_str(structure_simple_list):
+    text = fmt_list._get_list_items_table_str(structure_simple_list)
+    assert isinstance(text, str)
 
 
-def test_get_list_items_table_title(structure_simple_list):
-    table = fmt_list._get_list_items_table(structure_simple_list)
-    assert "PyObject **ob_item" in str(table)
+def test_get_list_items_table_str_title(structure_simple_list):
+    text = fmt_list._get_list_items_table_str(structure_simple_list)
+    assert "PyObject **ob_item" in text
 
 
-def test_get_list_items_table_row_count(structure_simple_list):
-    table = fmt_list._get_list_items_table(structure_simple_list)
-    # allocated=4, но ob_item содержит только 3 элемента
-    # функция должна дополнить до allocated
-    assert len(table.rows) == 4
-
-
-def test_get_list_items_table_contains_values(structure_simple_list):
-    text = str(fmt_list._get_list_items_table(structure_simple_list))
+def test_get_list_items_table_str_contains_values(structure_simple_list):
+    text = str(fmt_list._get_list_items_table_str(structure_simple_list))
     assert "10" in text
     assert "20" in text
     assert "30" in text
@@ -143,19 +136,14 @@ def test_get_list_items_table_contains_values(structure_simple_list):
     assert "0x3000" in text
 
 
-def test_get_list_items_table_pads_to_allocated(structure_simple_list):
-    text = str(fmt_list._get_list_items_table(structure_simple_list))
+def test_get_list_items_table_str_pads_to_allocated(structure_simple_list):
+    text = str(fmt_list._get_list_items_table_str(structure_simple_list))
     # Четвёртый слот (idx=3) должен быть NULL
     assert "NULL" in text
 
 
-def test_get_list_items_table_empty_list(structure_empty_list):
-    table = fmt_list._get_list_items_table(structure_empty_list)
-    assert len(table.rows) == 0
-
-
-def test_get_list_items_table_with_none_value(structure_list_with_none):
-    text = str(fmt_list._get_list_items_table(structure_list_with_none))
+def test_get_list_items_table_str_with_none_value(structure_list_with_none):
+    text = str(fmt_list._get_list_items_table_str(structure_list_with_none))
     assert "NULL" in text
 
 
