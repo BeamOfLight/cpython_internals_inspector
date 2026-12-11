@@ -211,7 +211,7 @@ def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
             _entry_extra_row(entry, value_entry, dk_entries_elem_type)
         )
 
-    return utils.join_tables(
+    return utils._join_tables(
         table_entries_cnt,
         table_entries_struct,
         table_entries_extra,
@@ -254,7 +254,7 @@ def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
         table_values_struct.add_row([utils._hex_address_format(ptr)])
         table_values_extra.add_row([utils._format_value(value)])
 
-    return utils.join_tables(
+    return utils._join_tables(
         table_values_cnt,
         table_values_struct,
         table_values_extra,

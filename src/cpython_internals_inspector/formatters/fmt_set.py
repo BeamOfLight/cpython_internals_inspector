@@ -77,7 +77,7 @@ def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) 
             [utils._cut_long_str(utils._format_value(table_values[idx]))]
         )
 
-    return utils.join_tables(
+    return utils._join_tables(
         table_entries_cnt,
         table_entries_struct,
         table_entries_extra,

@@ -76,7 +76,7 @@ def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
         table_entries_cnt.add_row([idx])
         table_entries_struct.add_row([digit])
 
-    return utils.join_tables(
+    return utils._join_tables(
         table_entries_cnt,
         table_entries_struct,
         separator="",

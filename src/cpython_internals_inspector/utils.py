@@ -106,7 +106,7 @@ def create_base_structure_table(
     return table
 
 
-def join_tables(
+def _join_tables(
     *tables: PrettyTable,
     separator: str = " ",
     offsets: list[int] | None = None,

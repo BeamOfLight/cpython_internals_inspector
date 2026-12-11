@@ -418,23 +418,23 @@ def t3() -> PrettyTable:
 
 
 def test_join_tables_no_tables():
-    assert utils.join_tables() == ""
+    assert utils._join_tables() == ""
 
 
 def test_join_tables_single_table(t1):
-    result = utils.join_tables(t1)
+    result = utils._join_tables(t1)
     assert result == str(t1)
 
 
 def test_join_tables_two_tables_height(t1, t2):
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     lines = result.split("\n")
     expected_height = max(len(str(t1).split("\n")), len(str(t2).split("\n")))
     assert len(lines) == expected_height
 
 
 def test_join_tables_three_tables_height(t1, t2, t3):
-    result = utils.join_tables(t1, t2, t3)
+    result = utils._join_tables(t1, t2, t3)
     lines = result.split("\n")
     expected_height = max(
         len(str(t1).split("\n")),
@@ -445,7 +445,7 @@ def test_join_tables_three_tables_height(t1, t2, t3):
 
 
 def test_join_tables_no_trailing_spaces(t1, t2, t3):
-    result = utils.join_tables(t1, t2, t3)
+    result = utils._join_tables(t1, t2, t3)
     for line in result.split("\n"):
         assert line == line.rstrip(), f"trailing spaces in: {line!r}"
 
@@ -456,12 +456,12 @@ def test_join_tables_no_trailing_spaces(t1, t2, t3):
 
 
 def test_join_tables_custom_separator(t1, t2):
-    result = utils.join_tables(t1, t2, separator=" || ")
+    result = utils._join_tables(t1, t2, separator=" || ")
     assert " || " in result
 
 
 def test_join_tables_empty_separator(t1, t2):
-    result = utils.join_tables(t1, t2, separator="")
+    result = utils._join_tables(t1, t2, separator="")
     lines = result.split("\n")
     w1 = table_width(t1)
     w2 = table_width(t2)
@@ -475,15 +475,15 @@ def test_join_tables_empty_separator(t1, t2):
 
 
 def test_join_tables_offsets_none(t1, t2):
-    assert utils.join_tables(t1, t2) == utils.join_tables(t1, t2, offsets=[0, 0])
+    assert utils._join_tables(t1, t2) == utils._join_tables(t1, t2, offsets=[0, 0])
 
 
 def test_join_tables_offsets_all_zero(t1, t2):
-    assert utils.join_tables(t1, t2, offsets=[0, 0]) == utils.join_tables(t1, t2)
+    assert utils._join_tables(t1, t2, offsets=[0, 0]) == utils._join_tables(t1, t2)
 
 
 def test_join_tables_offsets_left(t1, t2):
-    result = utils.join_tables(t1, t2, offsets=[2, 0])
+    result = utils._join_tables(t1, t2, offsets=[2, 0])
     lines = result.split("\n")
     h1 = len(str(t1).split("\n"))
     h2 = len(str(t2).split("\n"))
@@ -491,7 +491,7 @@ def test_join_tables_offsets_left(t1, t2):
 
 
 def test_join_tables_offsets_right(t1, t2):
-    result = utils.join_tables(t1, t2, offsets=[0, 2])
+    result = utils._join_tables(t1, t2, offsets=[0, 2])
     lines = result.split("\n")
     h1 = len(str(t1).split("\n"))
     h2 = len(str(t2).split("\n"))
@@ -499,7 +499,7 @@ def test_join_tables_offsets_right(t1, t2):
 
 
 def test_join_tables_offsets_both(t1, t2):
-    result = utils.join_tables(t1, t2, offsets=[1, 1])
+    result = utils._join_tables(t1, t2, offsets=[1, 1])
     lines = result.split("\n")
     h1 = len(str(t1).split("\n"))
     h2 = len(str(t2).split("\n"))
@@ -507,7 +507,7 @@ def test_join_tables_offsets_both(t1, t2):
 
 
 def test_join_tables_offsets_three(t1, t2, t3):
-    result = utils.join_tables(t1, t2, t3, offsets=[2, 0, 2])
+    result = utils._join_tables(t1, t2, t3, offsets=[2, 0, 2])
     lines = result.split("\n")
     h1 = len(str(t1).split("\n"))
     h2 = len(str(t2).split("\n"))
@@ -516,7 +516,7 @@ def test_join_tables_offsets_three(t1, t2, t3):
 
 
 def test_join_tables_offsets_large(t1):
-    result = utils.join_tables(t1, offsets=[5])
+    result = utils._join_tables(t1, offsets=[5])
     lines = result.split("\n")
     h = len(str(t1).split("\n"))
     assert len(lines) == 5 + h
@@ -531,22 +531,22 @@ def test_join_tables_offsets_large(t1):
 
 def test_join_tables_offsets_wrong_length(t1, t2):
     with pytest.raises(ValueError, match="must match number of tables"):
-        utils.join_tables(t1, t2, offsets=[0])
+        utils._join_tables(t1, t2, offsets=[0])
 
 
 def test_join_tables_offsets_too_long(t1):
     with pytest.raises(ValueError, match="must match number of tables"):
-        utils.join_tables(t1, offsets=[0, 0])
+        utils._join_tables(t1, offsets=[0, 0])
 
 
 def test_join_tables_offsets_negative(t1):
     with pytest.raises(ValueError, match="must be non-negative"):
-        utils.join_tables(t1, offsets=[-1])
+        utils._join_tables(t1, offsets=[-1])
 
 
 def test_join_tables_offsets_negative_mixed(t1, t2):
     with pytest.raises(ValueError, match="must be non-negative"):
-        utils.join_tables(t1, t2, offsets=[0, -1])
+        utils._join_tables(t1, t2, offsets=[0, -1])
 
 
 # ---------------------------------------------------------------------------
@@ -555,7 +555,7 @@ def test_join_tables_offsets_negative_mixed(t1, t2):
 
 
 def test_join_tables_short_table_padded_with_own_width(t1, t2):
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     w1 = table_width(t1)
     w2 = table_width(t2)
     for line in result.split("\n"):
@@ -563,7 +563,7 @@ def test_join_tables_short_table_padded_with_own_width(t1, t2):
 
 
 def test_join_tables_prefix_columns_aligned(t1, t2):
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     t1_lines = str(t1).split("\n")
     result_lines = result.split("\n")
     for i, t1_line in enumerate(t1_lines):
@@ -575,7 +575,7 @@ def test_join_tables_prefix_columns_aligned(t1, t2):
 def test_join_tables_empty_table():
     t1 = make_table("t1", [("a", "b")])
     t2 = make_table("t2", [])
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     assert result
     w1 = table_width(t1)
     w2 = table_width(t2)
@@ -589,19 +589,19 @@ def test_join_tables_empty_table():
 
 
 def test_join_tables_contains_titles(t1, t2):
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     assert "t1" in result
     assert "t2" in result
 
 
 def test_join_tables_contains_all_values(t1, t2):
-    result = utils.join_tables(t1, t2)
+    result = utils._join_tables(t1, t2)
     for value in ("a", "b", "c", "d", "e", "f"):
         assert value in result
 
 
 def test_join_tables_preserves_table_order(t1, t2, t3):
-    result = utils.join_tables(t1, t2, t3)
+    result = utils._join_tables(t1, t2, t3)
     first_line = result.split("\n")[1]
     pos_t1 = first_line.find("t1")
     pos_t2 = first_line.find("t2")
@@ -610,7 +610,7 @@ def test_join_tables_preserves_table_order(t1, t2, t3):
 
 
 def test_join_tables_with_offsets_contains_all_values(t1, t2, t3):
-    result = utils.join_tables(t1, t2, t3, offsets=[2, 0, 1])
+    result = utils._join_tables(t1, t2, t3, offsets=[2, 0, 1])
     for value in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"):
         assert value in result
 
@@ -621,7 +621,7 @@ def test_join_tables_with_offsets_contains_all_values(t1, t2, t3):
 
 
 def test_join_tables_offsets_and_separator(t1, t2):
-    result = utils.join_tables(t1, t2, separator=" || ", offsets=[1, 0])
+    result = utils._join_tables(t1, t2, separator=" || ", offsets=[1, 0])
     assert " || " in result
     lines = result.split("\n")
     h1 = len(str(t1).split("\n"))
@@ -632,7 +632,7 @@ def test_join_tables_offsets_and_separator(t1, t2):
 def test_join_tables_many_tables():
     tables = [make_table(f"t{i}", [("x", "y")]) for i in range(5)]
     offsets = [0, 1, 2, 1, 0]
-    result = utils.join_tables(*tables, offsets=offsets)
+    result = utils._join_tables(*tables, offsets=offsets)
     lines = result.split("\n")
     heights = [len(str(t).split("\n")) for t in tables]
     expected = max(h + o for h, o in zip(heights, offsets))

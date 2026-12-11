@@ -56,7 +56,7 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
         table_entries_struct.add_row([utils._hex_address_format(ptr)])
         table_entries_extra.add_row([utils._format_value(value)])
 
-    return utils.join_tables(
+    return utils._join_tables(
         table_entries_cnt,
         table_entries_struct,
         table_entries_extra,
