@@ -395,5 +395,6 @@ not a bug, it is how `SPLIT` mode works.
 ## See also
 
 - [Index](../index.md) — documentation index.
+- [Legend](../legend.md) — C types, column names, and `_info_*` metadata.
 - [README](../../../README.md) — project overview.
 <!-- docsub: end -->

@@ -15,9 +15,10 @@ For the meaning of `_info_*` fields and the `||` separator in array
 tables, see [Legend](../../legend.md).
 
 <!-- docsub: begin -->
-<!-- docsub: include templates/static/en/see_also_examples.tmpl -->
+<!-- docsub: include templates/static/en/see_also_examples_subdir.tmpl -->
 ## See also
 
-- [Index](../index.md) — documentation index.
-- [README](../../../README.md) — project overview.
+- [Index](../../index.md) — documentation index.
+- [Legend](../../legend.md) — C types, column names, and `_info_*` metadata.
+- [README](../../../../README.md) — project overview.
 <!-- docsub: end -->

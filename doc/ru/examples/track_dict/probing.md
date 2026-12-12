@@ -360,9 +360,10 @@ Key was not found: -2
 <!-- docsub: end #code -->
 
 <!-- docsub: begin -->
-<!-- docsub: include templates/static/ru/see_also_examples.tmpl -->
+<!-- docsub: include templates/static/ru/see_also_examples_subdir.tmpl -->
 ## См. также
 
-- [Документация](../index.md)
-- [README](../../README.ru.md) — обзор проекта.
+- [Документация](../../index.md) — оглавление документации.
+- [Условные обозначения](../../legend.md) — C-типы, названия колонок и метаданные `_info_*`.
+- [README](../../../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->

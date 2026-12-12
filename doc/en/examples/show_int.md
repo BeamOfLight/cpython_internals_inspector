@@ -85,5 +85,6 @@ of `lv_tag`, and `layout` would be `legacy (ob_size + ob_digit)`.
 ## See also
 
 - [Index](../index.md) — documentation index.
+- [Legend](../legend.md) — C types, column names, and `_info_*` metadata.
 - [README](../../../README.md) — project overview.
 <!-- docsub: end -->

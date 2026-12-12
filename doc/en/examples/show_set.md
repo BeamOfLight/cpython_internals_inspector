@@ -171,5 +171,6 @@ after `hash()` is called). For a regular `set`, `hash` is always `-1`.
 ## See also
 
 - [Index](../index.md) — documentation index.
+- [Legend](../legend.md) — C types, column names, and `_info_*` metadata.
 - [README](../../../README.md) — project overview.
 <!-- docsub: end -->

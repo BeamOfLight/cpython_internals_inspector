@@ -189,6 +189,7 @@ Iterable item removed:
 <!-- docsub: include templates/static/ru/see_also_examples.tmpl -->
 ## См. также
 
-- [Документация](../index.md)
-- [README](../../README.ru.md) — обзор проекта.
+- [Документация](../index.md) — оглавление документации.
+- [Условные обозначения](../legend.md) — C-типы, названия колонок и метаданные `_info_*`.
+- [README](../../../README.ru.md) — обзор проекта.
 <!-- docsub: end -->
