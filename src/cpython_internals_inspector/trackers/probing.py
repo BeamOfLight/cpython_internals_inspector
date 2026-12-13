@@ -206,7 +206,7 @@ def emulate_probing(
                 entry_hash = None
 
             if entry_hash is not None and entry_hash == hash_value:
-                if entry_key == key:
+                if entry_key is key or entry_key == key:
                     _add_table_row(
                         table,
                         step,

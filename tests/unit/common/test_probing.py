@@ -354,3 +354,33 @@ def test_emulate_probing_max_steps_positive_works():
     }
     result = probing.emulate_probing("a", structure, max_steps=1)
     assert "KEY_NOT_FOUND" in result
+
+
+def test_emulate_probing_nan_key_found_by_identity():
+    """CPython находит NaN-ключ по идентичности, хотя NaN != NaN."""
+    nan = float("nan")
+
+    # Собираем структуру так, как её вернул бы get_structure для {nan: 1}.
+    # hash(nan) в CPython равен 0, но полагаться на это не будем:
+    # вычислим hash и поместим запись в соответствующий слот.
+    hash_value = hash(nan)
+    mask = 7
+    i = hash_value & mask
+
+    indices = [-1] * 8
+    indices[i] = 0
+    entries = [{"hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
+    info_values = [{"me_key": nan, "me_value": 1}]
+
+    structure = {
+        "ma_keys": {
+            "dk_indices": indices,
+            "dk_entries": entries,
+            "dk_nentries": 1,
+            "_info_values_dk_entries": info_values,
+        },
+    }
+
+    result = probing.emulate_probing(nan, structure)
+    assert "FOUND" in result
+    assert "matching hash and key" in result
