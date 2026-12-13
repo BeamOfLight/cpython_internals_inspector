@@ -314,3 +314,43 @@ def test_emulate_probing_entry_hash_none():
     # entry_hash = None -> HASH_DIFFERS с hash = NULL
     assert "HASH_DIFFERS" in result
     assert "hash = NULL" in result
+
+
+def test_emulate_probing_max_steps_zero():
+    structure = {
+        "ma_keys": {
+            "dk_indices": [-1],
+            "dk_entries": [],
+            "dk_nentries": 0,
+            "_info_values_dk_entries": [],
+        },
+    }
+    with pytest.raises(ValueError, match="max_steps must be positive"):
+        probing.emulate_probing("a", structure, max_steps=0)
+
+
+def test_emulate_probing_max_steps_negative():
+    structure = {
+        "ma_keys": {
+            "dk_indices": [-1],
+            "dk_entries": [],
+            "dk_nentries": 0,
+            "_info_values_dk_entries": [],
+        },
+    }
+    with pytest.raises(ValueError, match="max_steps must be positive"):
+        probing.emulate_probing("a", structure, max_steps=-1)
+
+
+def test_emulate_probing_max_steps_positive_works():
+    """Граничный случай: max_steps=1 должен выполнить ровно один шаг."""
+    structure = {
+        "ma_keys": {
+            "dk_indices": [-1],
+            "dk_entries": [],
+            "dk_nentries": 0,
+            "_info_values_dk_entries": [],
+        },
+    }
+    result = probing.emulate_probing("a", structure, max_steps=1)
+    assert "KEY_NOT_FOUND" in result
