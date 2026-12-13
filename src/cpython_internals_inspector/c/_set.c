@@ -5,11 +5,11 @@
 /* Чтение элемента setentry                                            */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт словарь с данными из одного setentry: hash и key_ptr.
- * Сам ключ (key) возвращается отдельно, через out_value.
+/* Создаёт словарь с данными из одного setentry: hash и key (адрес).
+ * Реальный ключ возвращается отдельно, через out_value.
  *
- * Если key == NULL или key == _PySet_Dummy, в словарь кладётся
- * key_ptr=None, а в *out_value — Py_None.
+ * Если entry->key == NULL или entry->key == _PySet_Dummy, в словарь
+ * кладётся key=None, а в *out_value — Py_None.
  *
  * Возвращает новый dict или NULL при ошибке. При успехе *out_value
  * содержит новую ссылку (реальный ключ или Py_None), которую
@@ -32,13 +32,13 @@ build_setentry_dict(setentry *entry, PyObject **out_value)
     }
     Py_DECREF(v);
 
-    /* key: только реальный ключ, без _PySet_Dummy */
+    /* реальный ключ: NULL для пустого слота, _PySet_Dummy для удалённого */
     PyObject *key = NULL;
     if (entry->key != NULL && entry->key != _PySet_Dummy) {
         key = entry->key;
     }
 
-    /* key_ptr: адрес ключа или None */
+    /* key (адрес) или None для пустого/удалённого слота */
     PyObject *ptr;
     if (key != NULL) {
         ptr = PyLong_FromVoidPtr((void *)key);
@@ -51,7 +51,7 @@ build_setentry_dict(setentry *entry, PyObject **out_value)
         return NULL;
     }
 
-    /* key_ptr в словарь */
+    /* "key" хранит адрес (имя как у setentry.key), а не сам ключ */
     if (PyDict_SetItemString(item, "key", ptr) < 0) {
         Py_DECREF(ptr);
         Py_DECREF(item);
@@ -59,7 +59,7 @@ build_setentry_dict(setentry *entry, PyObject **out_value)
     }
     Py_DECREF(ptr);
 
-    /* key в out_value */
+    /* реальный ключ в out_value */
     if (key != NULL) {
         Py_INCREF(key);
         *out_value = key;
@@ -76,7 +76,7 @@ build_setentry_dict(setentry *entry, PyObject **out_value)
 /* ------------------------------------------------------------------ */
 
 /* Создаёт два параллельных списка из table[]:
- *   entries — список словарей {hash, key_ptr}
+ *   entries — список словарей {hash, key} (key — адрес)
  *   values  — список реальных ключей (PyObject * или None)
  *
  * Длина обоих списков — mask + 1.
@@ -124,7 +124,7 @@ build_set_table_lists(
 /* ------------------------------------------------------------------ */
 
 /* Создаёт два параллельных списка из smalltable[]:
- *   entries — список словарей {hash, key_ptr}
+ *   entries — список словарей {hash, key} (key — адрес)
  *   values  — список реальных ключей (PyObject * или None)
  *
  * Длина обоих списков — PySet_MINSIZE.
@@ -204,7 +204,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
     SET_FIELD_IN(result, "setentry *", _info_type_table, PyUnicode_FromString);
 
-    /* table: список {hash, key_ptr} + _info_values_table: список ключей */
+    /* table: список {hash, key (адрес)} + _info_values_table: реальные ключи */
     PyObject *table_entries = NULL;
     PyObject *table_values = NULL;
     if (build_set_table_lists(so, &table_entries, &table_values) < 0) {
@@ -232,7 +232,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     SET_FIELD_IN(result, "setentry[]", _info_type_smalltable, PyUnicode_FromString);
     SET_FIELD_IN(result, PySet_MINSIZE, _info_size_smalltable, PyLong_FromSsize_t);
 
-    /* smalltable: список {hash, key_ptr} + _info_values_smalltable: список ключей */
+    /* smalltable: список {hash, key (адрес)} + _info_values_smalltable: реальные ключи */
     PyObject *small_entries = NULL;
     PyObject *small_values = NULL;
     if (build_set_small_table_lists(so, &small_entries, &small_values) < 0) {
