@@ -114,8 +114,14 @@ def emulate_probing(
       key        — ключ, который ищется в словаре.
       structure  — результат get_structure для этого словаря.
       max_steps  — предохранитель от бесконечного цикла (по умолчанию 64,
-                   больше dk_size, но с запасом).
+                   больше dk_size, но с запасом). Должен быть положительным.
+
+    Исключения:
+      ValueError — если max_steps <= 0.
     """
+    if max_steps <= 0:
+        raise ValueError(f"max_steps must be positive, got {max_steps}")
+
     ma_keys = structure["ma_keys"]
     dk_indices = ma_keys["dk_indices"]
     dk_entries = ma_keys["dk_entries"]
@@ -200,7 +206,7 @@ def emulate_probing(
                 entry_hash = None
 
             if entry_hash is not None and entry_hash == hash_value:
-                if entry_key == key:
+                if entry_key is key or entry_key == key:
                     _add_table_row(
                         table,
                         step,
