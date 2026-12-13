@@ -42,6 +42,11 @@ build_list_items_lists(
         PyObject *value_item;
         if (item != NULL) {
             ptr_item = PyLong_FromVoidPtr((void *)item);
+            if (ptr_item == NULL) {
+                Py_DECREF(values_list);
+                Py_DECREF(ptrs_list);
+                return -1;
+            }
             value_item = item;
             Py_INCREF(value_item);
         } else {
@@ -51,11 +56,6 @@ build_list_items_lists(
             Py_INCREF(value_item);
         }
 
-        if (ptr_item == NULL) {
-            Py_DECREF(values_list);
-            Py_DECREF(ptrs_list);
-            return -1;
-        }
         /* PyList_SET_ITEM крадёт ссылку, DECREF не нужен */
         PyList_SET_ITEM(ptrs_list, i, ptr_item);
         PyList_SET_ITEM(values_list, i, value_item);
