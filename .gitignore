@@ -6,7 +6,6 @@ __pycache__
 *.so
 *.egg-info
 wheelhouse/
-pythoncapi_compat.h*
 .coverage
 coverage.xml
 htmlcov
