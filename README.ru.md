@@ -2,7 +2,7 @@
 
 # CPython Internals Inspector
 
-![Logo](https://raw.githubusercontent.com/BeamOfLight/cpython-internals-inspector/main/assets/cpython-internals-inspector-logo-1280x640.png)
+![Logo](https://raw.githubusercontent.com/BeamOfLight/cpython_internals_inspector/main/assets/cpython-internals-inspector-logo-1280x640.png)
 
 ----
 
