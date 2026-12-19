@@ -1,6 +1,10 @@
 [English](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.md) | [Русский](https://github.com/BeamOfLight/cpython_internals_inspector/blob/main/README.ru.md)
 
-# cpython_internals_inspector
+# CPython Internals Inspector
+
+![Logo](https://raw.githubusercontent.com/BeamOfLight/cpython-internals-inspector/main/assets/cpython-internals-inspector-logo-1280x640.png)
+
+----
 
 [![PyPI Version](https://img.shields.io/pypi/v/cpython_internals_inspector)](https://pypi.org/project/cpython-internals-inspector/)
 [![PyPI Python Version](https://img.shields.io/pypi/pyversions/cpython-internals-inspector)](https://pypi.org/project/cpython-internals-inspector/)
