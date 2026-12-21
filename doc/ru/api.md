@@ -8,8 +8,8 @@
 
 | Имя | Тип | Описание |
 |-----|-----|----------|
-| `inspect(obj)` | функция | Возвращает человекочитаемый отчёт строкой. |
-| `show(obj)` | функция | Печатает отчёт в stdout. |
+| `inspect(obj, *, show_comments=True)` | функция | Возвращает человекочитаемый отчёт строкой. |
+| `show(obj, *, show_comments=True)` | функция | Печатает отчёт в stdout. |
 | `compare(obj1, obj2)` | функция | Печатает diff двух объектов одного типа. |
 | `get_structure(obj)` | функция | Возвращает «сырую» структуру в виде словаря. |
 | `DictTracker` | класс | Отслеживает изменения в `dict`; эмулирует probing для `__getitem__`, `__setitem__`, `__delitem__`. |
@@ -22,8 +22,13 @@
 > объектов одного типа и возвращает `None`. Используйте `inspect`, когда
 > нужен текст программно, `show` для быстрого интерактивного просмотра, и
 > `compare`, чтобы увидеть, что изменилось между двумя состояниями.
+>
+> `inspect` и `show` принимают keyword-only аргумент `show_comments`
+> (по умолчанию `True`). Передайте `show_comments=False`, чтобы убрать
+> колонку `comment` из таблиц, где она есть. `compare` и `get_structure`
+> **не** принимают `show_comments`.
 
-## `inspect(obj) -> str`
+## `inspect(obj, *, show_comments=True) -> str`
 
 Вернуть человекочитаемый отчёт для поддерживаемого объекта.
 
@@ -31,17 +36,29 @@
 import cpython_internals_inspector as cii
 
 cii.inspect({"a": 1, "b": 2})
+cii.inspect({"a": 1, "b": 2}, show_comments=False)  # без колонки `comment`
 ```
+
+Аргументы:
+- `obj` — объект для инспекции.
+- `show_comments` — keyword-only. При `True` (по умолчанию) таблицы с
+  колонкой `comment` её содержат; при `False` колонка опускается.
+  Таблицы без комментариев (`ob_item`, `dk_indices`, `dk_entries`,
+  `values`, `smalltable`/`table`) не затрагиваются.
 
 Бросает `TypeError`, если тип объекта не поддерживается.
 
-## `show(obj) -> None`
+## `show(obj, *, show_comments=True) -> None`
 
-Напечатать отчёт в stdout. Эквивалентно `print(inspect(obj))`.
+Напечатать отчёт в stdout. Эквивалентно
+`print(inspect(obj, show_comments=show_comments))`.
 
 ```python
 cii.show({"a": 1, "b": 2})
+cii.show({"a": 1, "b": 2}, show_comments=False)
 ```
+
+`show_comments` имеет то же значение, что и в `inspect`.
 
 ## `compare(obj1, obj2) -> None`
 
@@ -65,6 +82,9 @@ cii.compare({"a": 1}, {"a": 1, "b": 2})
 - у объектов разные Python-типы;
 - тип хотя бы одного объекта не поддерживается (см.
   [Поддерживаемые типы](supported_types.md)).
+
+> `compare` не принимает `show_comments`; он всегда сравнивает полную
+> структуру, включая метаданные `_info_*` при `show_info=True`.
 
 ## `get_structure(obj) -> dict`
 
