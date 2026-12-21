@@ -13,7 +13,7 @@ Inspectable = (
 )
 
 
-def inspect(obj: Inspectable, /, *, show_comments: bool = True) -> str:
+def inspect(obj: Inspectable, /, *, show_comments: bool = False) -> str:
     """
     Вернуть внутреннюю структуру объекта с форматированием
 
@@ -35,7 +35,7 @@ def inspect(obj: Inspectable, /, *, show_comments: bool = True) -> str:
     raise TypeError(f"Unsupported type: {type(obj).__name__}")
 
 
-def show(obj: Inspectable, /, *, show_comments: bool = True) -> None:
+def show(obj: Inspectable, /, *, show_comments: bool = False) -> None:
     """
     Отобразить внутреннюю структуру объекта с форматированием
 

@@ -53,8 +53,6 @@ def test_integration_list_with_none():
     lst = [None, None]
     out = inspect(lst)
     assert "type: list" in out
-    # None в списке отображается как NULL в comment_value
-    assert "NULL" in out
 
 
 def test_integration_list_after_pop():

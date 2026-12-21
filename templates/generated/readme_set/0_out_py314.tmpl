@@ -1,7 +1,7 @@
 ```
 type: set
-ptr: 0x7f96de2119a0
-repr: {'b', 'a', 'c'}
+ptr: 0x7e2f1b811b60
+repr: {'a', 'b', 'c'}
 
 +-------------------------------------------------------------------------------------+
 |                                 PySetObject *object                                 |
@@ -18,11 +18,11 @@ repr: {'b', 'a', 'c'}
 |            |            |                | field is not used.                       |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
 |            |            |                | next lookup.                             |
-| setentry * | table      | 0x7f96de2119e0 | Hash table with mask+1 entries. Entries  |
+| setentry * | table      | 0x7e2f1b811ba0 | Hash table with mask+1 entries. Entries  |
 |            |            |                | are setentry {key, hash}. key == NULL    |
 |            |            |                | means empty slot, key == _PySet_Dummy    |
 |            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7f96de2119e0 | The table points to a fixed-size         |
+| setentry[] | smalltable | 0x7e2f1b811ba0 | The table points to a fixed-size         |
 |            |            |                | smalltable for small tables or to        |
 |            |            |                | additional malloc'ed memory for bigger   |
 |            |            |                | tables. The table pointer is never NULL  |
@@ -37,12 +37,12 @@ repr: {'b', 'a', 'c'}
 +---++---------------------+----------++------+
 | 0 || 0x0                 | NULL     ||      |
 | 1 || 0x0                 | NULL     ||      |
-| 2 || -0x2037b99e0135d096 | 0xae8320 ||  b   |
-| 3 || 0x0                 | NULL     ||      |
+| 2 || 0x0                 | NULL     ||      |
+| 3 || -0x5c3c6cbe2af127ad | 0xae82f0 ||  a   |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || 0x20d140e53010159d  | 0xae82f0 ||  a   |
-| 6 || 0x0                 | NULL     ||      |
-| 7 || -0x6955ac7861a521e9 | 0xae8350 ||  c   |
+| 5 || -0x2acbb189965ddfd3 | 0xae8320 ||  b   |
+| 6 || -0x4c5c5311ff788a6a | 0xae8350 ||  c   |
+| 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 
 ```

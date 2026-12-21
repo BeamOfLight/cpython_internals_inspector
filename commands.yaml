@@ -86,19 +86,19 @@ groups:
   readme_dict:
     python_versions: ["3.14"]
     steps:
-      - - "cii.show({1:5})"
+      - - "cii.show({1:5}, show_comments=True)"
   readme_set:
     python_versions: ["3.14"]
     steps:
-      - - "cii.show(set(\"abc\"))"
+      - - "cii.show(set(\"abc\"), show_comments=True)"
   readme_list:
     python_versions: ["3.14"]
     steps:
-      - - "cii.show([1, 2, 3])"
+      - - "cii.show([1, 2, 3], show_comments=True)"
   readme_int:
     python_versions: ["3.14"]
     steps:
-      - - "cii.show(1)"
+      - - "cii.show(1, show_comments=True)"
   readme_compare:
     python_versions: ["3.14"]
     steps:

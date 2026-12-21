@@ -1,48 +1,35 @@
 ```
 type: set
-ptr: 0x7022d0f0d9a0
-repr: {'a', 'c', 't'}
+ptr: 0x723a14b17300
+repr: {'t', 'c', 'a'}
 
-+-------------------------------------------------------------------------------------+
-|                                 PySetObject *object                                 |
-+------------+------------+----------------+------------------------------------------+
-| type       | field      | value          | comment                                  |
-+------------+------------+----------------+------------------------------------------+
-| Py_ssize_t | fill       | 3              | Number of filled slots (active + dummy). |
-|            |            |                | Resize is triggered when fill > mask/2.  |
-| Py_ssize_t | used       | 3              | Number of active entries (len of the     |
-|            |            |                | set).                                    |
-| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask. |
-| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not  |
-|            |            |                | yet computed). For a regular set this    |
-|            |            |                | field is not used.                       |
-| Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
-|            |            |                | next lookup.                             |
-| setentry * | table      | 0x7022d0f0d9e0 | Hash table with mask+1 entries. Entries  |
-|            |            |                | are setentry {key, hash}. key == NULL    |
-|            |            |                | means empty slot, key == _PySet_Dummy    |
-|            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7022d0f0d9e0 | The table points to a fixed-size         |
-|            |            |                | smalltable for small tables or to        |
-|            |            |                | additional malloc'ed memory for bigger   |
-|            |            |                | tables. The table pointer is never NULL  |
-|            |            |                | which saves us from repeated runtime     |
-|            |            |                | null-tests.                              |
-+------------+------------+----------------+------------------------------------------+
++------------------------------------------+
+|           PySetObject *object            |
++------------+------------+----------------+
+| type       | field      | value          |
++------------+------------+----------------+
+| Py_ssize_t | fill       | 3              |
+| Py_ssize_t | used       | 3              |
+| Py_ssize_t | mask       | 0x7            |
+| Py_hash_t  | hash       | -0x1           |
+| Py_ssize_t | finger     | 0              |
+| setentry * | table      | 0x723a14b17340 |
+| setentry[] | smalltable | 0x723a14b17340 |
++------------+------------+----------------+
 
-     +--------------------------------+
-     |      setentry *smalltable      |
-+---++---------------------+----------++------+
-| n || hash                | key      || *key |
-+---++---------------------+----------++------+
-| 0 || 0x0                 | NULL     ||      |
-| 1 || -0x720e689f091f993f | 0xae82f0 ||  a   |
-| 2 || 0x0                 | NULL     ||      |
-| 3 || 0x0                 | NULL     ||      |
-| 4 || 0x0                 | NULL     ||      |
-| 5 || -0x797569af4ef6d36b | 0xae8350 ||  c   |
-| 6 || -0x4547af52ed7423ca | 0xae8680 ||  t   |
-| 7 || 0x0                 | NULL     ||      |
-+---++---------------------+----------++------+
+     +-------------------------------+
+     |      setentry *smalltable     |
++---++--------------------+----------++------+
+| n || hash               | key      || *key |
++---++--------------------+----------++------+
+| 0 || 0x0                | NULL     ||      |
+| 1 || 0x68b10baa3bd59a19 | 0xae8680 ||  t   |
+| 2 || 0x0                | NULL     ||      |
+| 3 || 0x0                | NULL     ||      |
+| 4 || 0x69ba6b8d242d3a4  | 0xae8350 ||  c   |
+| 5 || 0x0                | NULL     ||      |
+| 6 || 0x2187814a318a824e | 0xae82f0 ||  a   |
+| 7 || 0x0                | NULL     ||      |
++---++--------------------+----------++------+
 
 ```

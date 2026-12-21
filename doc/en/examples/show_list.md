@@ -34,23 +34,18 @@ Output:
 <!-- docsub: include templates/generated/examples_show_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7bb99549a0c0
+ptr: 0x70cda9f9aac0
 repr: [1, 2, 3]
 
-+-------------------------------------------------------------------------------------+
-|                                 PyListObject *object                                |
-+-------------+-----------+----------------+------------------------------------------+
-| type        | field     | value          | comment                                  |
-+-------------+-----------+----------------+------------------------------------------+
-| Py_ssize_t  | ob_size   | 3              | Number of items in the list (len of the  |
-|             |           |                | list).                                   |
-| Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[].  |
-|             |           |                | ob_size <= allocated. Resize is          |
-|             |           |                | triggered when ob_size == allocated.     |
-| PyObject ** | ob_item   | 0x7bb994585330 | Array of PyObject * pointers with        |
-|             |           |                | allocated slots. Only the first ob_size  |
-|             |           |                | slots are in use; the rest are NULL.     |
-+-------------+-----------+----------------+------------------------------------------+
++------------------------------------------+
+|           PyListObject *object           |
++-------------+-----------+----------------+
+| type        | field     | value          |
++-------------+-----------+----------------+
+| Py_ssize_t  | ob_size   | 3              |
+| Py_ssize_t  | allocated | 4              |
+| PyObject ** | ob_item   | 0x70cda916d350 |
++-------------+-----------+----------------+
 
      +--------------------+
      | PyObject **ob_item |

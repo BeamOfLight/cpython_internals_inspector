@@ -8,8 +8,8 @@ The package exposes four public functions and three tracker classes:
 
 | Name | Kind | Description |
 |------|------|-------------|
-| `inspect(obj, *, show_comments=True)` | function | Returns a human-readable report as a string. |
-| `show(obj, *, show_comments=True)` | function | Prints the report to stdout. |
+| `inspect(obj, *, show_comments=False)` | function | Returns a human-readable report as a string. |
+| `show(obj, *, show_comments=False)` | function | Prints the report to stdout. |
 | `compare(obj1, obj2)` | function | Prints the diff between two objects of the same type. |
 | `get_structure(obj)` | function | Returns the raw structure as a dict. |
 | `DictTracker` | class | Tracks changes to a `dict`; emulates probing for `__getitem__`, `__setitem__`, `__delitem__`. |
@@ -28,7 +28,7 @@ The package exposes four public functions and three tracker classes:
 > from the tables that have one. `compare` and `get_structure` do **not**
 > accept `show_comments`.
 
-## `inspect(obj, *, show_comments=True) -> str`
+## `inspect(obj, *, show_comments=False) -> str`
 
 Return a human-readable report for a supported object.
 
@@ -48,7 +48,7 @@ Args:
 
 Raises `TypeError` if the object type is not supported.
 
-## `show(obj, *, show_comments=True) -> None`
+## `show(obj, *, show_comments=False) -> None`
 
 Print the report to stdout. Equivalent to
 `print(inspect(obj, show_comments=show_comments))`.
