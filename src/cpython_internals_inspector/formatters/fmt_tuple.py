@@ -11,20 +11,25 @@ from .. import utils
 # ---------------------------------------------------------------------------
 
 
-def _get_tuple_object_table(structure: struct_tuple.TupleStructure) -> PrettyTable:
+def _get_tuple_object_table(
+    structure: struct_tuple.TupleStructure, show_comments: bool = True
+) -> PrettyTable:
     src = structure.copy()
-    table = utils.create_base_structure_table(
+
+    comments = {
+        "ob_size": "Number of items in the tuple (len of the tuple).",
+        "ob_item": (
+            "Array of PyObject * pointers with ob_size slots. "
+            "A tuple is immutable, so ob_size is fixed at creation "
+            "and there is no separate allocated capacity."
+        ),
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=("ob_size", "ob_item"),
-        comments={
-            "ob_size": "Number of items in the tuple (len of the tuple).",
-            "ob_item": (
-                "Array of PyObject * pointers with ob_size slots. "
-                "A tuple is immutable, so ob_size is fixed at creation "
-                "and there is no separate allocated capacity."
-            ),
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )
     return table
@@ -61,11 +66,13 @@ def _get_tuple_items_table_str(structure: struct_tuple.TupleStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_tuple(structure: struct_tuple.TupleStructure) -> str:
+def inspect_tuple(
+    structure: struct_tuple.TupleStructure, *, show_comments: bool = True
+) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_tuple_structure()."""
     parts = [
         utils._get_greeting(structure),
-        str(_get_tuple_object_table(structure)),
+        str(_get_tuple_object_table(structure, show_comments)),
         _get_tuple_items_table_str(structure),
     ]
     return "\n\n".join(parts)

@@ -10,38 +10,43 @@ from .. import utils
 # ---------------------------------------------------------------------------
 
 
-def _get_set_object_table(structure: struct_set.SetStructure) -> PrettyTable:
+def _get_set_object_table(
+    structure: struct_set.SetStructure, show_comments: bool = True
+) -> PrettyTable:
     src = dict(structure)
     src["hash"] = utils._hex_format(src["hash"])
     src["mask"] = utils._hex_format(src["mask"])
-    table = utils.create_base_structure_table(
+
+    comments = {
+        "fill": (
+            "Number of filled slots (active + dummy). "
+            "Resize is triggered when fill > mask/2."
+        ),
+        "used": "Number of active entries (len of the set).",
+        "mask": "Mask for table index: idx = hash & mask.",
+        "hash": (
+            "Cached hash of the frozenset (-1 if not yet computed). "
+            "For a regular set this field is not used."
+        ),
+        "finger": "Search finger: starting index for the next lookup.",
+        "table": (
+            "Hash table with mask+1 entries. Entries are setentry "
+            "{key, hash}. key == NULL means empty slot, "
+            "key == _PySet_Dummy means deleted slot."
+        ),
+        "smalltable": (
+            "The table points to a fixed-size smalltable for small tables "
+            "or to additional malloc'ed memory for bigger tables. "
+            "The table pointer is never NULL which saves us from repeated "
+            "runtime null-tests."
+        ),
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=("fill", "used", "mask", "hash", "finger", "table", "smalltable"),
-        comments={
-            "fill": (
-                "Number of filled slots (active + dummy). "
-                "Resize is triggered when fill > mask/2."
-            ),
-            "used": "Number of active entries (len of the set).",
-            "mask": "Mask for table index: idx = hash & mask.",
-            "hash": (
-                "Cached hash of the frozenset (-1 if not yet computed). "
-                "For a regular set this field is not used."
-            ),
-            "finger": "Search finger: starting index for the next lookup.",
-            "table": (
-                "Hash table with mask+1 entries. Entries are setentry "
-                "{key, hash}. key == NULL means empty slot, "
-                "key == _PySet_Dummy means deleted slot."
-            ),
-            "smalltable": (
-                "The table points to a fixed-size smalltable for small tables "
-                "or to additional malloc'ed memory for bigger tables. "
-                "The table pointer is never NULL which saves us from repeated "
-                "runtime null-tests."
-            ),
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )
     return table
@@ -91,11 +96,13 @@ def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) 
 # ---------------------------------------------------------------------------
 
 
-def inspect_set(structure: struct_set.SetStructure) -> str:
+def inspect_set(
+    structure: struct_set.SetStructure, *, show_comments: bool = True
+) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_struct_seture()."""
     parts = [
         utils._get_greeting(structure),
-        str(_get_set_object_table(structure)),
+        str(_get_set_object_table(structure, show_comments)),
         _get_set_table_str(structure, is_smalltable=True),
     ]
 

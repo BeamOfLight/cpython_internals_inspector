@@ -18,29 +18,57 @@ DK_ENTRIES_ELEM_TYPE_UNICODE: Final = "PyDictUnicodeEntry"
 # ---------------------------------------------------------------------------
 
 
-def _getstruct_dict_object_table(structure: struct_dict.DictStructure) -> PrettyTable:
-    table = utils.create_base_structure_table(
+def _getstruct_dict_object_table(
+    structure: struct_dict.DictStructure, show_comments: bool = True
+) -> PrettyTable:
+    comments = {
+        "ma_used": "Number of items in the dictionary.",
+        "ma_keys": "Shared keys/indices/entries table.",
+        "ma_values": "Per-instance values for split dicts, NULL for combined.",
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=structure,
         fields=("ma_used", "ma_keys", "ma_values"),
-        comments={
-            "ma_used": "Number of items in the dictionary.",
-            "ma_keys": "Shared keys/indices/entries table.",
-            "ma_values": "Per-instance values for split dicts, NULL for combined.",
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 30, "value": 15},
     )
     return table
 
 
 def _getstruct_dict_keys_object_table(
-    structure: struct_dict.DictStructure, keys: struct_dict.MaKeys
+    structure: struct_dict.DictStructure,
+    keys: struct_dict.MaKeys,
+    show_comments: bool = True,
 ) -> PrettyTable:
     src = dict(keys)
     src["_info_dk_size"] = 1 << keys["dk_log2_size"]
     src["_info_dk_index_bytes"] = 1 << keys["dk_log2_index_bytes"]
 
-    table = utils.create_base_structure_table(
+    comments = {
+        "dk_refcnt": "How many dicts currently share this keys object.",
+        "dk_log2_size": ("Logarithmic size of the hash table (dk_indices)."),
+        "dk_log2_index_bytes": (
+            "Logarithmic size of the hash table (dk_indices) by bytes."
+        ),
+        "dk_kind": "Kind of keys: 0 / 1 / 2",
+        "dk_version": "Version number. Reset to 0 by any modification to keys.",
+        "dk_usable": "Number of usable entries in dk_entries.",
+        "dk_nentries": "Number of used entries in dk_entries.",
+        "dk_indices": (
+            "Actual hash table of dk_size entries. It holds indices "
+            "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
+            "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
+        ),
+        "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
+        "_info_dk_entries_elem_size": "Size of an element in bytes within the dk_entries array",
+        "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
+        "_info_dk_size": "1 << dk_log2_size",
+        "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type_ma_keys']}ma_keys",
         src=src,
         fields=(
@@ -53,27 +81,7 @@ def _getstruct_dict_keys_object_table(
             "dk_nentries",
             "dk_indices",
         ),
-        comments={
-            "dk_refcnt": "How many dicts currently share this keys object.",
-            "dk_log2_size": ("Logarithmic size of the hash table (dk_indices)."),
-            "dk_log2_index_bytes": (
-                "Logarithmic size of the hash table (dk_indices) by bytes."
-            ),
-            "dk_kind": "Kind of keys: 0 / 1 / 2",
-            "dk_version": "Version number. Reset to 0 by any modification to keys.",
-            "dk_usable": "Number of usable entries in dk_entries.",
-            "dk_nentries": "Number of used entries in dk_entries.",
-            "dk_indices": (
-                "Actual hash table of dk_size entries. It holds indices "
-                "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
-                "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
-            ),
-            "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
-            "_info_dk_entries_elem_size": "Size of an element in bytes within the dk_entries array",
-            "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
-            "_info_dk_size": "1 << dk_log2_size",
-            "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 30, "field": 20, "value": 14},
         extra_fields=[
             "_info_dk_indices_elem_size",
@@ -228,19 +236,23 @@ def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
 
 
 def _getstruct_dict_values_object_table(
-    structure: struct_dict.DictStructure, ma_values: struct_dict.MaValues
+    structure: struct_dict.DictStructure,
+    ma_values: struct_dict.MaValues,
+    show_comments: bool = True,
 ) -> PrettyTable:
-    table = utils.create_base_structure_table(
+    comments = {
+        "capacity": "Maximum number of values this array can hold.",
+        "size": "Number of values actually in use (<= capacity).",
+        "embedded": "1 if values[] is inline in this block, 0 if separate. ",
+        "valid": "1 if the values array is in a consistent state.",
+        "values": "Flexible array of value pointers (values[0..size-1]).",
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type_ma_values']}ma_values",
         src=ma_values,
         fields=("capacity", "size", "embedded", "valid", "values"),
-        comments={
-            "capacity": "Maximum number of values this array can hold.",
-            "size": "Number of values actually in use (<= capacity).",
-            "embedded": "1 if values[] is inline in this block, 0 if separate. ",
-            "valid": "1 if the values array is in a consistent state.",
-            "values": "Flexible array of value pointers (values[0..size-1]).",
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )
     return table
@@ -275,22 +287,28 @@ def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_dict(structure: struct_dict.DictStructure) -> str:
+def inspect_dict(
+    structure: struct_dict.DictStructure, *, show_comments: bool = True
+) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_structure()."""
     ma_keys = structure["ma_keys"]
     ma_values = structure.get("ma_values")
 
     parts = [
         utils._get_greeting(structure),
-        str(_getstruct_dict_object_table(structure)),
-        str(_getstruct_dict_keys_object_table(structure, ma_keys)),
+        str(_getstruct_dict_object_table(structure, show_comments)),
+        str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
         _getstruct_dict_key_indices_table_str(ma_keys),
         _getstruct_dict_key_entries_table_str(ma_keys),
     ]
     if ma_values:
         parts.extend(
             [
-                str(_getstruct_dict_values_object_table(structure, ma_values)),
+                str(
+                    _getstruct_dict_values_object_table(
+                        structure, ma_values, show_comments
+                    )
+                ),
                 _getstruct_dict_values_table_str(ma_values),
             ]
         )

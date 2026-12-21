@@ -32,6 +32,7 @@ dev = [
     "pre-commit>=3.0",
     "pytest",
     "pytest-cov",
+    "pytest-mock",
     "cibuildwheel",
     "docsub",
 ]
@@ -51,9 +52,9 @@ testpaths = ["tests"]
 
 [tool.cibuildwheel]
 build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
-skip = ["*-win32", "*-manylinux_i686", "*-musllinux*"]
-test-requires = ["pytest"]
-test-command = "pytest {project}/tests/ -v"
+skip = "*-win32 *-manylinux_i686 *-musllinux*"
+test-requires = ["pytest", "pytest-cov", "pytest-mock"]
+test-command = "python -c \"import os, sys, subprocess; out = '/output' if os.path.exists('/output') else os.path.join(r'{project}', 'wheelhouse'); os.makedirs(out, exist_ok=True); ver = f'{sys.version_info.major}.{sys.version_info.minor}'; sys.exit(subprocess.call(['pytest', r'{project}/tests', r'--cov-config={project}/pyproject.toml', '--cov-report=term-missing', '--cov-fail-under=100', '--cov=cpython_internals_inspector', f'--cov-report=xml:{out}/coverage_{ver}.xml']))\""
 
 [tool.mypy]
 disable_error_code = ["import-not-found"]
