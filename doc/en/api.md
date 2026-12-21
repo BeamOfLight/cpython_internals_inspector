@@ -8,8 +8,8 @@ The package exposes four public functions and three tracker classes:
 
 | Name | Kind | Description |
 |------|------|-------------|
-| `inspect(obj)` | function | Returns a human-readable report as a string. |
-| `show(obj)` | function | Prints the report to stdout. |
+| `inspect(obj, *, show_comments=True)` | function | Returns a human-readable report as a string. |
+| `show(obj, *, show_comments=True)` | function | Prints the report to stdout. |
 | `compare(obj1, obj2)` | function | Prints the diff between two objects of the same type. |
 | `get_structure(obj)` | function | Returns the raw structure as a dict. |
 | `DictTracker` | class | Tracks changes to a `dict`; emulates probing for `__getitem__`, `__setitem__`, `__delitem__`. |
@@ -22,8 +22,13 @@ The package exposes four public functions and three tracker classes:
 > objects of the same type and returns `None`. Use `inspect` when you need
 > the text programmatically, `show` for quick interactive inspection, and
 > `compare` to see what changed between two states.
+>
+> Both `inspect` and `show` accept a keyword-only `show_comments` argument
+> (default `True`). Pass `show_comments=False` to omit the `comment` column
+> from the tables that have one. `compare` and `get_structure` do **not**
+> accept `show_comments`.
 
-## `inspect(obj) -> str`
+## `inspect(obj, *, show_comments=True) -> str`
 
 Return a human-readable report for a supported object.
 
@@ -31,17 +36,29 @@ Return a human-readable report for a supported object.
 import cpython_internals_inspector as cii
 
 cii.inspect({"a": 1, "b": 2})
+cii.inspect({"a": 1, "b": 2}, show_comments=False)  # no `comment` column
 ```
+
+Args:
+- `obj` — the object to inspect.
+- `show_comments` — keyword-only. When `True` (default), tables that have
+  a `comment` column include it; when `False`, the column is omitted.
+  Tables without comments (`ob_item`, `dk_indices`, `dk_entries`,
+  `values`, `smalltable`/`table`) are unaffected.
 
 Raises `TypeError` if the object type is not supported.
 
-## `show(obj) -> None`
+## `show(obj, *, show_comments=True) -> None`
 
-Print the report to stdout. Equivalent to `print(inspect(obj))`.
+Print the report to stdout. Equivalent to
+`print(inspect(obj, show_comments=show_comments))`.
 
 ```python
 cii.show({"a": 1, "b": 2})
+cii.show({"a": 1, "b": 2}, show_comments=False)
 ```
+
+`show_comments` has the same meaning as in `inspect`.
 
 ## `compare(obj1, obj2) -> None`
 
@@ -65,6 +82,9 @@ If the objects are identical, nothing is printed (the diff is empty).
 Raises `TypeError` if:
 - the two objects have different Python types;
 - either object type is not supported (see [Supported types](supported_types.md)).
+
+> `compare` does not accept `show_comments`; it always diffs the full
+> structure, including `_info_*` metadata when `show_info=True`.
 
 ## `get_structure(obj) -> dict`
 
