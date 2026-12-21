@@ -97,7 +97,7 @@ get_list_structure(PyObject *self, PyObject *obj)
     if (set_ptr_field(result, list->ob_item, "_info_ptr_ob_item") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "PyObject **", _info_type_ob_item, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, ob_item, "PyObject **", sizeof(PyObject **));
 
     /* ob_item: список адресов + _info_values_ob_item: список значений */
     PyObject *ptrs_list = NULL;

@@ -4,6 +4,10 @@
   3.11–3.12 — ma_values имеет тип PyObject **; поля capacity/size/embedded/valid отсутствуют
   3.13+     — ma_values имеет тип PyDictValues *; поля capacity/size/embedded/valid присутствуют
   3.11+     — dk_entries содержит hash только для GENERAL
+
+Поля, записанные через SET_FIELD_WITH_TYPE, имеют пару:
+  _info_type_<field>  — имя C-типа
+  _info_tsize_<field> — размер типа в байтах
 """
 
 from typing import Any, NotRequired, TypedDict
@@ -46,12 +50,16 @@ class MaValues(TypedDict):
     # Поля 3.13+. В 3.11–3.12 отсутствуют.
     capacity: NotRequired[int]
     _info_type_capacity: NotRequired[str]  # "uint8_t"
+    _info_tsize_capacity: NotRequired[int]  # sizeof(uint8_t) == 1
     size: NotRequired[int]
     _info_type_size: NotRequired[str]  # "uint8_t"
+    _info_tsize_size: NotRequired[int]  # sizeof(uint8_t) == 1
     embedded: NotRequired[int]
     _info_type_embedded: NotRequired[str]  # "uint8_t"
+    _info_tsize_embedded: NotRequired[int]  # sizeof(uint8_t) == 1
     valid: NotRequired[int]
     _info_type_valid: NotRequired[str]  # "uint8_t"
+    _info_tsize_valid: NotRequired[int]  # sizeof(uint8_t) == 1
 
     # Два параллельных списка длины dk_nentries
     values: list[int | None]  # адреса PyObject * или None
@@ -73,18 +81,31 @@ class MaKeys(TypedDict):
     # Скалярные поля dk_* и их типы (SET_FIELD_WITH_TYPE)
     dk_refcnt: int
     _info_type_dk_refcnt: str  # "Py_ssize_t"
+    _info_tsize_dk_refcnt: int  # sizeof(Py_ssize_t): 4 (32-bit) | 8 (64-bit)
+
     dk_log2_size: int
     _info_type_dk_log2_size: str  # "uint8_t"
+    _info_tsize_dk_log2_size: int  # sizeof(uint8_t) == 1
+
     dk_log2_index_bytes: int
     _info_type_dk_log2_index_bytes: str  # "uint8_t"
+    _info_tsize_dk_log2_index_bytes: int  # sizeof(uint8_t) == 1
+
     dk_kind: int
     _info_type_dk_kind: str  # "uint8_t"
+    _info_tsize_dk_kind: int  # sizeof(uint8_t) == 1
+
     dk_version: int
     _info_type_dk_version: str  # "uint32_t"
+    _info_tsize_dk_version: int  # sizeof(uint32_t) == 4
+
     dk_usable: int
     _info_type_dk_usable: str  # "Py_ssize_t"
+    _info_tsize_dk_usable: int  # sizeof(Py_ssize_t): 4 | 8
+
     dk_nentries: int
     _info_type_dk_nentries: str  # "Py_ssize_t"
+    _info_tsize_dk_nentries: int  # sizeof(Py_ssize_t): 4 | 8
 
     # Строковое имя режима: "GENERAL" | "UNICODE" | "SPLIT" | "UNKNOWN"
     _info_dk_kind: str

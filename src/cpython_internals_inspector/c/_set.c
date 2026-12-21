@@ -202,7 +202,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     if (set_ptr_field(result, so->table, "_info_ptr_table") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "setentry *", _info_type_table, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, table, "setentry *", sizeof(setentry *));
 
     /* table: список {hash, key (адрес)} + _info_values_table: реальные ключи */
     PyObject *table_entries = NULL;
@@ -229,7 +229,7 @@ get_set_structure(PyObject *self, PyObject *obj)
         goto error;
     }
 
-    SET_FIELD_IN(result, "setentry[]", _info_type_smalltable, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, smalltable, "setentry[]", PySet_MINSIZE * sizeof(setentry));
     SET_FIELD_IN(result, PySet_MINSIZE, _info_size_smalltable, PyLong_FromSsize_t);
 
     /* smalltable: список {hash, key (адрес)} + _info_values_smalltable: реальные ключи */

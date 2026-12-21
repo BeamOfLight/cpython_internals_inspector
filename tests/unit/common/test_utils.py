@@ -60,7 +60,7 @@ def test_field_names_with_comments_are_fixed():
         fields=["a"],
         comments={"a": "comment for a"},
     )
-    assert list(table.field_names) == ["type", "field", "value", "comment"]
+    assert list(table.field_names) == ["field", "type", "size", "value", "comment"]
 
 
 def test_field_names_without_comments_are_fixed():
@@ -70,7 +70,7 @@ def test_field_names_without_comments_are_fixed():
         fields=["a"],
         comments={},
     )
-    assert list(table.field_names) == ["type", "field", "value"]
+    assert list(table.field_names) == ["field", "type", "size", "value"]
 
 
 def test_alignment_is_left():
@@ -145,7 +145,7 @@ def test_uses_ptr_when_available():
     )
     row = table.rows[0]
     # value должно быть hex-форматом a_ptr, а не a
-    assert row[2] == "0x5678"
+    assert row[3] == "0x5678"
 
 
 def test_uses_value_when_no_ptr():
@@ -156,7 +156,7 @@ def test_uses_value_when_no_ptr():
         comments={},
     )
     row = table.rows[0]
-    assert row[2] == "42"
+    assert row[3] == "42"
 
 
 def test_uses_ptr_when_ptr_is_none():
@@ -168,7 +168,7 @@ def test_uses_ptr_when_ptr_is_none():
     )
     row = table.rows[0]
     # _ptr_format(None) → "NULL"
-    assert row[2] == "NULL"
+    assert row[3] == "NULL"
 
 
 def test_uses_ptr_when_ptr_is_zero():
@@ -179,7 +179,7 @@ def test_uses_ptr_when_ptr_is_zero():
         comments={},
     )
     row = table.rows[0]
-    assert row[2] == "0x0"
+    assert row[3] == "0x0"
 
 
 # ---------------------------------------------------------------------------
@@ -195,7 +195,7 @@ def test_comment_is_set():
         comments={"a": "my comment"},
     )
     row = table.rows[0]
-    assert row[3] == "my comment"
+    assert row[4] == "my comment"
 
 
 def test_comment_is_empty_when_not_provided():
@@ -206,7 +206,7 @@ def test_comment_is_empty_when_not_provided():
         comments={"b": "comment"},
     )
     row = table.rows[0]
-    assert row[3] == ""
+    assert row[4] == ""
 
 
 def test_comment_for_unknown_field_is_ignored():
@@ -217,7 +217,7 @@ def test_comment_for_unknown_field_is_ignored():
         comments={"b": "unused"},
     )
     row = table.rows[0]
-    assert row[3] == ""
+    assert row[4] == ""
 
 
 # ---------------------------------------------------------------------------
@@ -239,7 +239,7 @@ def test_row_order_matches_fields():
         fields=["c", "a", "b"],
         comments={},
     )
-    assert [row[1] for row in table.rows] == ["c", "a", "b"]
+    assert [row[0] for row in table.rows] == ["c", "a", "b"]
 
 
 def test_type_is_taken_from_type_field():
@@ -250,7 +250,7 @@ def test_type_is_taken_from_type_field():
         comments={},
     )
     row = table.rows[0]
-    assert row[0] == "my_type"
+    assert row[1] == "my_type"
 
 
 def test_multiple_fields():
@@ -266,10 +266,10 @@ def test_multiple_fields():
         comments={"a": "comment_a", "b": "comment_b"},
     )
     assert len(table.rows) == 2
-    assert table.rows[0][1] == "a"
-    assert table.rows[0][3] == "comment_a"
-    assert table.rows[1][1] == "b"
-    assert table.rows[1][3] == "comment_b"
+    assert table.rows[0][0] == "a"
+    assert table.rows[0][4] == "comment_a"
+    assert table.rows[1][0] == "b"
+    assert table.rows[1][4] == "comment_b"
 
 
 def test_hex_format_none_returns_empty_str():

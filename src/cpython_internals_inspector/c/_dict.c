@@ -533,45 +533,25 @@ error:
 static int
 add_dict_object_fields(PyDictObject *mp, PyObject *result)
 {
-    PyObject *v = PyLong_FromSsize_t(mp->ma_used);
-    if (v == NULL || PyDict_SetItemString(result, "ma_used", v) < 0) {
-        Py_XDECREF(v);
-        return -1;
-    }
-    Py_DECREF(v);
-
-    v = PyUnicode_FromString("Py_ssize_t");
-    if (v == NULL || PyDict_SetItemString(result, "_info_type_ma_used", v) < 0) {
-        Py_XDECREF(v);
-        return -1;
-    }
-    Py_DECREF(v);
+    SET_FIELD_WITH_TYPE(result, mp->ma_used, ma_used,
+                        PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     if (set_ptr_field(result, mp->ma_keys, "_info_ptr_ma_keys") < 0) return -1;
-
-    v = PyUnicode_FromString("PyDictKeysObject *");
-    if (v == NULL || PyDict_SetItemString(result, "_info_type_ma_keys", v) < 0) {
-        Py_XDECREF(v);
-        return -1;
-    }
-    Py_DECREF(v);
+    SET_FIELD_TYPE_ONLY(result, ma_keys, "PyDictKeysObject *", sizeof(PyDictKeysObject *));
 
     if (set_ptr_field(result, mp->ma_values, "_info_ptr_ma_values") < 0) return -1;
-
 #if PY_VERSION_HEX >= 0x030D0000
-    const char *ma_values_type = "PyDictValues *";
+    SET_FIELD_TYPE_ONLY(result, ma_values, "PyDictValues *", sizeof(PyDictValues *));
 #else
-    const char *ma_values_type = "PyObject **";
+    SET_FIELD_TYPE_ONLY(result, ma_values, "PyObject **", sizeof(PyObject **));
 #endif
-    v = PyUnicode_FromString(ma_values_type);
-    if (v == NULL || PyDict_SetItemString(result, "_info_type_ma_values", v) < 0) {
-        Py_XDECREF(v);
-        return -1;
-    }
-    Py_DECREF(v);
 
     return 0;
+
+error:
+    return -1;
 }
+
 
 /* ------------------------------------------------------------------ */
 /* Публичный API                                                       */

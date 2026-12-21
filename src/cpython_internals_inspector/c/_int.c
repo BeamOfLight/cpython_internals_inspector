@@ -125,23 +125,17 @@ get_int_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(v);
-
-    /* Указатель на массив цифр */
-    if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
-        goto error;
-    }
-    SET_FIELD_IN(result, "digit *", _info_type_ob_digit, PyUnicode_FromString);
 #else
     /* Python 3.11: показываем ob_size напрямую */
     SET_FIELD_WITH_TYPE(result, Py_SIZE(op), ob_size,
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
+#endif
 
     /* Указатель на массив цифр */
     if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "digit *", _info_type_ob_digit, PyUnicode_FromString);
-#endif
+    SET_FIELD_TYPE_ONLY(result, ob_digit, "digit *", sizeof(digit *));
 
     /* Общие поля: размер digit и бит на digit */
     SET_FIELD_IN(result, sizeof(digit), _info_digit_size, PyLong_FromSize_t);

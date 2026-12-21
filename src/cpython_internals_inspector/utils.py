@@ -76,7 +76,7 @@ def _create_base_structure_table(
     extra_fields: Iterable[str] | None = None,
 ) -> PrettyTable:
 
-    field_names = ["type", "field", "value"]
+    field_names = ["field", "type", "size", "value"]
     if comments:
         field_names.append("comment")
 
@@ -84,6 +84,7 @@ def _create_base_structure_table(
     if max_width:
         table.max_width = max_width
 
+    total_size = 0
     for field in fields:
         if f"_info_type_{field}" not in src:
             continue
@@ -95,7 +96,16 @@ def _create_base_structure_table(
         else:
             continue
 
-        _add_row(table, comments, field, row=[src[f"_info_type_{field}"], field, value])
+        raw_size = src.get(f"_info_tsize_{field}", 0)
+        type_size = raw_size if isinstance(raw_size, int) else 0
+        total_size += type_size
+
+        _add_row(
+            table,
+            comments,
+            field,
+            row=[field, src[f"_info_type_{field}"], type_size, value],
+        )
 
     if extra_fields:
         table.add_divider()
@@ -107,8 +117,12 @@ def _create_base_structure_table(
                 table,
                 comments,
                 extra_field,
-                row=["", cutted_field_name, src.get(extra_field)],
+                row=[cutted_field_name, "", "", src.get(extra_field)],
             )
+
+    if total_size:
+        table.add_divider()
+        _add_row(table, comments, "", row=["total", "", str(total_size), ""])
 
     return table
 
