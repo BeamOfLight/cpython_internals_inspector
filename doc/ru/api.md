@@ -8,8 +8,8 @@
 
 | Имя | Тип | Описание |
 |-----|-----|----------|
-| `inspect(obj, *, show_comments=True)` | функция | Возвращает человекочитаемый отчёт строкой. |
-| `show(obj, *, show_comments=True)` | функция | Печатает отчёт в stdout. |
+| `inspect(obj, *, show_comments=False)` | функция | Возвращает человекочитаемый отчёт строкой. |
+| `show(obj, *, show_comments=False)` | функция | Печатает отчёт в stdout. |
 | `compare(obj1, obj2)` | функция | Печатает diff двух объектов одного типа. |
 | `get_structure(obj)` | функция | Возвращает «сырую» структуру в виде словаря. |
 | `DictTracker` | класс | Отслеживает изменения в `dict`; эмулирует probing для `__getitem__`, `__setitem__`, `__delitem__`. |
@@ -28,7 +28,7 @@
 > колонку `comment` из таблиц, где она есть. `compare` и `get_structure`
 > **не** принимают `show_comments`.
 
-## `inspect(obj, *, show_comments=True) -> str`
+## `inspect(obj, *, show_comments=False) -> str`
 
 Вернуть человекочитаемый отчёт для поддерживаемого объекта.
 
@@ -48,7 +48,7 @@ cii.inspect({"a": 1, "b": 2}, show_comments=False)  # без колонки `com
 
 Бросает `TypeError`, если тип объекта не поддерживается.
 
-## `show(obj, *, show_comments=True) -> None`
+## `show(obj, *, show_comments=False) -> None`
 
 Напечатать отчёт в stdout. Эквивалентно
 `print(inspect(obj, show_comments=show_comments))`.

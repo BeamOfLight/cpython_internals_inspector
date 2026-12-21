@@ -1,6 +1,6 @@
 ```
 type: dict
-ptr: 0x748e7209acc0
+ptr: 0x7c7a3129ac80
 repr: {1: 5}
 
 +----------------------------------------------------------------------------------+
@@ -10,7 +10,7 @@ repr: {1: 5}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x748e70e01070 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x7c7a2ffe6970 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -34,7 +34,7 @@ repr: {1: 5}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 1              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x748e70e01090 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x7c7a2ffe6990 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |

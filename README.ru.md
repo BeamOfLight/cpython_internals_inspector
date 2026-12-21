@@ -59,7 +59,7 @@ pip install cpython_internals_inspector
 ```python
 import cpython_internals_inspector as cii
 
-cii.show({1:5})
+cii.show({1:5}, show_comments=True)
 ```
 <!-- docsub: end #code -->
 
@@ -69,7 +69,7 @@ cii.show({1:5})
 <!-- docsub: include templates/generated/readme_dict/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x748e7209acc0
+ptr: 0x7c7a3129ac80
 repr: {1: 5}
 
 +----------------------------------------------------------------------------------+
@@ -79,7 +79,7 @@ repr: {1: 5}
 +--------------------+-----------+----------------+--------------------------------+
 | Py_ssize_t         | ma_used   | 1              | Number of items in the         |
 |                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x748e70e01070 | Shared keys/indices/entries    |
+| PyDictKeysObject * | ma_keys   | 0x7c7a2ffe6970 | Shared keys/indices/entries    |
 |                    |           |                | table.                         |
 | PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
 |                    |           |                | dicts, NULL for combined.      |
@@ -103,7 +103,7 @@ repr: {1: 5}
 |            |                      |                | dk_entries.                    |
 | Py_ssize_t | dk_nentries          | 1              | Number of used entries in      |
 |            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x748e70e01090 | Actual hash table of dk_size   |
+| char[]     | dk_indices           | 0x7c7a2ffe6990 | Actual hash table of dk_size   |
 |            |                      |                | entries. It holds indices in   |
 |            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
 |            |                      |                | or DKIX_DUMMY(-2).             |
@@ -155,7 +155,7 @@ repr: {1: 5}
 ```python
 import cpython_internals_inspector as cii
 
-cii.show(set("abc"))
+cii.show(set("abc"), show_comments=True)
 ```
 <!-- docsub: end #code -->
 
@@ -165,8 +165,8 @@ cii.show(set("abc"))
 <!-- docsub: include templates/generated/readme_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x7f96de2119a0
-repr: {'b', 'a', 'c'}
+ptr: 0x7e2f1b811b60
+repr: {'a', 'b', 'c'}
 
 +-------------------------------------------------------------------------------------+
 |                                 PySetObject *object                                 |
@@ -183,11 +183,11 @@ repr: {'b', 'a', 'c'}
 |            |            |                | field is not used.                       |
 | Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
 |            |            |                | next lookup.                             |
-| setentry * | table      | 0x7f96de2119e0 | Hash table with mask+1 entries. Entries  |
+| setentry * | table      | 0x7e2f1b811ba0 | Hash table with mask+1 entries. Entries  |
 |            |            |                | are setentry {key, hash}. key == NULL    |
 |            |            |                | means empty slot, key == _PySet_Dummy    |
 |            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7f96de2119e0 | The table points to a fixed-size         |
+| setentry[] | smalltable | 0x7e2f1b811ba0 | The table points to a fixed-size         |
 |            |            |                | smalltable for small tables or to        |
 |            |            |                | additional malloc'ed memory for bigger   |
 |            |            |                | tables. The table pointer is never NULL  |
@@ -202,12 +202,12 @@ repr: {'b', 'a', 'c'}
 +---++---------------------+----------++------+
 | 0 || 0x0                 | NULL     ||      |
 | 1 || 0x0                 | NULL     ||      |
-| 2 || -0x2037b99e0135d096 | 0xae8320 ||  b   |
-| 3 || 0x0                 | NULL     ||      |
+| 2 || 0x0                 | NULL     ||      |
+| 3 || -0x5c3c6cbe2af127ad | 0xae82f0 ||  a   |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || 0x20d140e53010159d  | 0xae82f0 ||  a   |
-| 6 || 0x0                 | NULL     ||      |
-| 7 || -0x6955ac7861a521e9 | 0xae8350 ||  c   |
+| 5 || -0x2acbb189965ddfd3 | 0xae8320 ||  b   |
+| 6 || -0x4c5c5311ff788a6a | 0xae8350 ||  c   |
+| 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 
 ```
@@ -220,7 +220,7 @@ repr: {'b', 'a', 'c'}
 ```python
 import cpython_internals_inspector as cii
 
-cii.show([1, 2, 3])
+cii.show([1, 2, 3], show_comments=True)
 ```
 <!-- docsub: end #code -->
 
@@ -230,7 +230,7 @@ cii.show([1, 2, 3])
 <!-- docsub: include templates/generated/readme_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7aa08289a0c0
+ptr: 0x7e028429aa40
 repr: [1, 2, 3]
 
 +-------------------------------------------------------------------------------------+
@@ -243,7 +243,7 @@ repr: [1, 2, 3]
 | Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[].  |
 |             |           |                | ob_size <= allocated. Resize is          |
 |             |           |                | triggered when ob_size == allocated.     |
-| PyObject ** | ob_item   | 0x7aa081985330 | Array of PyObject * pointers with        |
+| PyObject ** | ob_item   | 0x7e02834b9350 | Array of PyObject * pointers with        |
 |             |           |                | allocated slots. Only the first ob_size  |
 |             |           |                | slots are in use; the rest are NULL.     |
 +-------------+-----------+----------------+------------------------------------------+
@@ -269,7 +269,7 @@ repr: [1, 2, 3]
 ```python
 import cpython_internals_inspector as cii
 
-cii.show(1)
+cii.show(1, show_comments=True)
 ```
 <!-- docsub: end #code -->
 
@@ -351,9 +351,9 @@ To:   (1,)
 
 Values changed:
   *ob_item[0]                                      a => 1
-  _info_ptr                           0x748a81421900 => 0x748a8151a0c0
-  _info_ptr_ob_item                   0x748a81421920 => 0x748a8151a0e0
-  ob_hash                         0x56be7a3af38485d7 => 0xa3cb0227e5be44b1
+  _info_ptr                           0x71f66fd21800 => 0x71f66fe1a0c0
+  _info_ptr_ob_item                   0x71f66fd21820 => 0x71f66fe1a0e0
+  ob_hash                         0xaf17007c13bb2da0 => 0xa3cb0227e5be44b1
   ob_item[0]                                0xae82f0 => 0xad7e70
   ob_size                                          2 => 1
 Iterable item removed:
@@ -397,8 +397,8 @@ s.add(1)
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/readme_tracker/0_out_py314.tmpl -->
 ```
-From: {'l', 'e', 'm', 'n', 'o'}
-To:   {1, 'l', 'e', 'm', 'n', 'o'}
+From: {'n', 'l', 'o', 'e', 'm'}
+To:   {1, 'n', 'l', 'o', 'e', 'm'}
 
 Values changed:
   _info_values_table[1]                             NULL => 1
@@ -438,10 +438,10 @@ d["a"] = 20
 <!-- docsub: include templates/generated/readme_tracker_dict_emulate_probing/0_out_py314.tmpl -->
 ```
 Probing for key 'a'
-  hash = 0x4e785d772d3d62dd
+  hash = 0x362578fba988914
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 5
-  initial perturb = hash & 0xffffffffffffffff = 0x4e785d772d3d62dd
+  initial i = hash & mask = 4
+  initial perturb = hash & 0xffffffffffffffff = 0x362578fba988914
   next_i = (5 * i + 1 + perturb) & mask
 
 +-----------------------------------------------------+
@@ -449,22 +449,22 @@ Probing for key 'a'
 +---+---+-----------+---------------------------------+
 | n | i | perturb   | comment                         |
 +---+---+-----------+---------------------------------+
-| 0 | 5 | 0x4e785d7 | ix = dk_indices[5] = -1 (EMPTY) |
-|   |   | 72d3d62dd | KEY_NOT_FOUND                   |
+| 0 | 4 | 0x362578f | ix = dk_indices[4] = -1 (EMPTY) |
+|   |   | ba988914  | KEY_NOT_FOUND                   |
 +---+---+-----------+---------------------------------+
 
 From: {1: 10}
 To:   {1: 10, 'a': 20}
 
 Values changed:
-  INFO: ma_keys->dk_indices[5]                            EMPTY => 1
-  ma_keys->dk_indices[5]                                     -1 => 1
+  INFO: ma_keys->dk_indices[4]                            EMPTY => 1
+  ma_keys->dk_indices[4]                                     -1 => 1
   ma_keys->dk_nentries                                        1 => 2
   ma_keys->dk_usable                                          4 => 3
   ma_used                                                     1 => 2
 Iterable item added:
   *ma_keys->dk_entries[1]        {'me_key': 'a', 'me_value': 20}
-  ma_keys->dk_entries[1]         {'hash': 5654372098605146845, 'me_key': 11436784, 'me_value': 11370704}
+  ma_keys->dk_entries[1]         {'hash': 243853604653926676, 'me_key': 11436784, 'me_value': 11370704}
 
 ```
 <!-- docsub: end #code -->

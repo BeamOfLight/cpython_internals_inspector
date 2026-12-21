@@ -36,49 +36,36 @@ cii.show(set("cat"))
 <!-- docsub: include templates/generated/examples_show_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x76e79e30d9a0
-repr: {'c', 'a', 't'}
+ptr: 0x72f31db0db60
+repr: {'t', 'a', 'c'}
 
-+-------------------------------------------------------------------------------------+
-|                                 PySetObject *object                                 |
-+------------+------------+----------------+------------------------------------------+
-| type       | field      | value          | comment                                  |
-+------------+------------+----------------+------------------------------------------+
-| Py_ssize_t | fill       | 3              | Number of filled slots (active + dummy). |
-|            |            |                | Resize is triggered when fill > mask/2.  |
-| Py_ssize_t | used       | 3              | Number of active entries (len of the     |
-|            |            |                | set).                                    |
-| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask. |
-| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not  |
-|            |            |                | yet computed). For a regular set this    |
-|            |            |                | field is not used.                       |
-| Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
-|            |            |                | next lookup.                             |
-| setentry * | table      | 0x76e79e30d9e0 | Hash table with mask+1 entries. Entries  |
-|            |            |                | are setentry {key, hash}. key == NULL    |
-|            |            |                | means empty slot, key == _PySet_Dummy    |
-|            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x76e79e30d9e0 | The table points to a fixed-size         |
-|            |            |                | smalltable for small tables or to        |
-|            |            |                | additional malloc'ed memory for bigger   |
-|            |            |                | tables. The table pointer is never NULL  |
-|            |            |                | which saves us from repeated runtime     |
-|            |            |                | null-tests.                              |
-+------------+------------+----------------+------------------------------------------+
++------------------------------------------+
+|           PySetObject *object            |
++------------+------------+----------------+
+| type       | field      | value          |
++------------+------------+----------------+
+| Py_ssize_t | fill       | 3              |
+| Py_ssize_t | used       | 3              |
+| Py_ssize_t | mask       | 0x7            |
+| Py_hash_t  | hash       | -0x1           |
+| Py_ssize_t | finger     | 0              |
+| setentry * | table      | 0x72f31db0dba0 |
+| setentry[] | smalltable | 0x72f31db0dba0 |
++------------+------------+----------------+
 
      +--------------------------------+
      |      setentry *smalltable      |
 +---++---------------------+----------++------+
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
-| 0 || -0x5834b121d7319ae8 | 0xae8350 ||  c   |
-| 1 || 0x3b6595b13a4fa669  | 0xae82f0 ||  a   |
+| 0 || 0x37ab09b8eac4eb36  | 0xae8680 ||  t   |
+| 1 || 0x0                 | NULL     ||      |
 | 2 || 0x0                 | NULL     ||      |
 | 3 || 0x0                 | NULL     ||      |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || 0x1aeebb5b3ec67665  | 0xae8680 ||  t   |
-| 6 || 0x0                 | NULL     ||      |
-| 7 || 0x0                 | NULL     ||      |
+| 5 || 0x0                 | NULL     ||      |
+| 6 || -0x177a1d7574d06eb1 | 0xae82f0 ||  a   |
+| 7 || 0x6c3206022dd56d7   | 0xae8350 ||  c   |
 +---++---------------------+----------++------+
 
 ```
@@ -114,50 +101,37 @@ cii.show(frozenset("cat"))
 <!-- docsub: include templates/generated/examples_show_frozenset/0_out_py314.tmpl -->
 ```
 type: frozenset
-ptr: 0x732f45e119a0
-repr: frozenset({'c', 'a', 't'})
+ptr: 0x7869fb80db60
+repr: frozenset({'a', 't', 'c'})
 
-+-------------------------------------------------------------------------------------+
-|                                 PySetObject *object                                 |
-+------------+------------+----------------+------------------------------------------+
-| type       | field      | value          | comment                                  |
-+------------+------------+----------------+------------------------------------------+
-| Py_ssize_t | fill       | 3              | Number of filled slots (active + dummy). |
-|            |            |                | Resize is triggered when fill > mask/2.  |
-| Py_ssize_t | used       | 3              | Number of active entries (len of the     |
-|            |            |                | set).                                    |
-| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask. |
-| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not  |
-|            |            |                | yet computed). For a regular set this    |
-|            |            |                | field is not used.                       |
-| Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
-|            |            |                | next lookup.                             |
-| setentry * | table      | 0x732f45e119e0 | Hash table with mask+1 entries. Entries  |
-|            |            |                | are setentry {key, hash}. key == NULL    |
-|            |            |                | means empty slot, key == _PySet_Dummy    |
-|            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x732f45e119e0 | The table points to a fixed-size         |
-|            |            |                | smalltable for small tables or to        |
-|            |            |                | additional malloc'ed memory for bigger   |
-|            |            |                | tables. The table pointer is never NULL  |
-|            |            |                | which saves us from repeated runtime     |
-|            |            |                | null-tests.                              |
-+------------+------------+----------------+------------------------------------------+
++------------------------------------------+
+|           PySetObject *object            |
++------------+------------+----------------+
+| type       | field      | value          |
++------------+------------+----------------+
+| Py_ssize_t | fill       | 3              |
+| Py_ssize_t | used       | 3              |
+| Py_ssize_t | mask       | 0x7            |
+| Py_hash_t  | hash       | -0x1           |
+| Py_ssize_t | finger     | 0              |
+| setentry * | table      | 0x7869fb80dba0 |
+| setentry[] | smalltable | 0x7869fb80dba0 |
++------------+------------+----------------+
 
-     +-------------------------------+
-     |      setentry *smalltable     |
-+---++--------------------+----------++------+
-| n || hash               | key      || *key |
-+---++--------------------+----------++------+
-| 0 || 0x7334a8310cdc8538 | 0xae8350 ||  c   |
-| 1 || 0x1456bc6e1ffe6af1 | 0xae82f0 ||  a   |
-| 2 || 0x0                | NULL     ||      |
-| 3 || 0x0                | NULL     ||      |
-| 4 || 0x1dc424a8b32590a4 | 0xae8680 ||  t   |
-| 5 || 0x0                | NULL     ||      |
-| 6 || 0x0                | NULL     ||      |
-| 7 || 0x0                | NULL     ||      |
-+---++--------------------+----------++------+
+     +--------------------------------+
+     |      setentry *smalltable      |
++---++---------------------+----------++------+
+| n || hash                | key      || *key |
++---++---------------------+----------++------+
+| 0 || 0x6648f5b948d7fe98  | 0xae82f0 ||  a   |
+| 1 || 0x5533369228498649  | 0xae8680 ||  t   |
+| 2 || 0x0                 | NULL     ||      |
+| 3 || 0x0                 | NULL     ||      |
+| 4 || 0x0                 | NULL     ||      |
+| 5 || -0x4c70d60d4ad5e973 | 0xae8350 ||  c   |
+| 6 || 0x0                 | NULL     ||      |
+| 7 || 0x0                 | NULL     ||      |
++---++---------------------+----------++------+
 
 ```
 <!-- docsub: end #code -->
