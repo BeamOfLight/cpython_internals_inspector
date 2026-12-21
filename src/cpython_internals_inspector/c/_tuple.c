@@ -86,12 +86,12 @@ get_tuple_structure(PyObject *self, PyObject *obj)
 #if PY_VERSION_HEX >= 0x030E0000  /* Python 3.14+ */
     /* ob_hash: кэш хэша кортежа (3.14+). -1 означает "не вычислен". */
     SET_FIELD_WITH_TYPE(result, tuple->ob_hash, ob_hash,
-                        PyLong_FromSsize_t, "Py_hash_t");
+                        PyLong_FromSsize_t, "Py_hash_t", sizeof(Py_hash_t));
 #endif
 
     /* ob_size + type */
     SET_FIELD_WITH_TYPE(result, PyTuple_GET_SIZE(obj), ob_size,
-                        PyLong_FromSsize_t, "Py_ssize_t");
+                        PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* ob_item_ptr + type */
     if (set_ptr_field(result, tuple->ob_item, "_info_ptr_ob_item") < 0) {

@@ -109,7 +109,7 @@ get_int_structure(PyObject *self, PyObject *obj)
 #if CII_LONG_HAS_LV_TAG
     /* Python 3.12+: показываем lv_tag как отдельное поле */
     SET_FIELD_WITH_TYPE(result, CII_LONG_TAG(op), lv_tag,
-                        PyLong_FromUnsignedLongLong, "uintptr_t");
+                        PyLong_FromUnsignedLongLong, "uintptr_t", sizeof(uintptr_t));
 
     /* Поясняющие поля: что именно закодировано в lv_tag */
     PyObject *v = PyLong_FromLong((long)(CII_LONG_TAG(op) & 3));
@@ -134,7 +134,7 @@ get_int_structure(PyObject *self, PyObject *obj)
 #else
     /* Python 3.11: показываем ob_size напрямую */
     SET_FIELD_WITH_TYPE(result, Py_SIZE(op), ob_size,
-                        PyLong_FromSsize_t, "Py_ssize_t");
+                        PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* Указатель на массив цифр */
     if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {

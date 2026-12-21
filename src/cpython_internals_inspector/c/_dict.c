@@ -263,13 +263,13 @@ build_ma_keys_dict(PyDictKeysObject *keys,
         return NULL;
     }
 
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_refcnt, dk_refcnt, PyLong_FromSsize_t, "Py_ssize_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_size, dk_log2_size, PyLong_FromLong, "uint8_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_index_bytes, dk_log2_index_bytes, PyLong_FromLong, "uint8_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_kind, dk_kind, PyLong_FromLong, "uint8_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong, "uint32_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t, "Py_ssize_t");
-    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_refcnt, dk_refcnt, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_size, dk_log2_size, PyLong_FromLong, "uint8_t", sizeof(uint8_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_index_bytes, dk_log2_index_bytes, PyLong_FromLong, "uint8_t", sizeof(uint8_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_kind, dk_kind, PyLong_FromLong, "uint8_t", sizeof(uint8_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong, "uint32_t", sizeof(uint32_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
+    SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     PyObject *py_kind_str = PyUnicode_FromString(dict_kind_str(keys->dk_kind));
     if (py_kind_str == NULL ||
@@ -477,13 +477,13 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
 
 #if PY_VERSION_HEX >= 0x030D0000
     SET_FIELD_WITH_TYPE(result, values_struct->capacity, capacity,
-                        PyLong_FromLong, "uint8_t");
+                        PyLong_FromLong, "uint8_t", sizeof(uint8_t));
     SET_FIELD_WITH_TYPE(result, values_struct->size, size,
-                        PyLong_FromLong, "uint8_t");
+                        PyLong_FromLong, "uint8_t", sizeof(uint8_t));
     SET_FIELD_WITH_TYPE(result, values_struct->embedded, embedded,
-                        PyLong_FromLong, "uint8_t");
+                        PyLong_FromLong, "uint8_t", sizeof(uint8_t));
     SET_FIELD_WITH_TYPE(result, values_struct->valid, valid,
-                        PyLong_FromLong, "uint8_t");
+                        PyLong_FromLong, "uint8_t", sizeof(uint8_t));
 #endif
 
     if (set_ptr_field(result, values_struct->values, "_info_ptr_values") < 0) {

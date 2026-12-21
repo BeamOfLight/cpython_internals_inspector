@@ -184,19 +184,19 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
 
     /* fill + type */
-    SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* used + type */
-    SET_FIELD_WITH_TYPE(result, so->used, used, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->used, used, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* mask + type */
-    SET_FIELD_WITH_TYPE(result, so->mask, mask, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->mask, mask, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* hash + type (только для frozenset) */
-    SET_FIELD_WITH_TYPE(result, so->hash, hash, PyLong_FromSsize_t, "Py_hash_t");
+    SET_FIELD_WITH_TYPE(result, so->hash, hash, PyLong_FromSsize_t, "Py_hash_t", sizeof(Py_hash_t));
 
     /* finger + type */
-    SET_FIELD_WITH_TYPE(result, so->finger, finger, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->finger, finger, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* table_ptr + type */
     if (set_ptr_field(result, so->table, "_info_ptr_table") < 0) {

@@ -87,11 +87,11 @@ get_list_structure(PyObject *self, PyObject *obj)
 
     /* ob_size + type */
     SET_FIELD_WITH_TYPE(result, PyList_GET_SIZE(list), ob_size,
-                        PyLong_FromSsize_t, "Py_ssize_t");
+                        PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* allocated + type */
     SET_FIELD_WITH_TYPE(result, list->allocated, allocated,
-                        PyLong_FromSsize_t, "Py_ssize_t");
+                        PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* ob_item_ptr + type */
     if (set_ptr_field(result, list->ob_item, "_info_ptr_ob_item") < 0) {
