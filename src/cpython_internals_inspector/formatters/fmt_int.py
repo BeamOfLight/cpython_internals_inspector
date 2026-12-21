@@ -11,7 +11,9 @@ from .. import utils
 # ---------------------------------------------------------------------------
 
 
-def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
+def _get_int_object_table(
+    structure: struct_int.IntStructure, show_comments: bool = True
+) -> PrettyTable:
     src = structure.copy()
 
     info_layout = src["_info_layout"]
@@ -36,28 +38,29 @@ def _get_int_object_table(structure: struct_int.IntStructure) -> PrettyTable:
             ]
         )
 
-    table = utils.create_base_structure_table(
+    comments = {
+        "ob_digit": (
+            "Array of digits (base 2**PyLong_SHIFT). "
+            "The least significant digit is ob_digit[0]."
+        ),
+        "ob_size": ("Py_ssize_t ob_size (3.11 only): sign and number of digits."),
+        "lv_tag": "uintptr_t lv_tag (3.12+ only): ",
+        "_info_digit_size": "Size of one digit in bytes (sizeof(digit)).",
+        "_info_ndigits": "Number of digits in ob_digit[].",
+        "_info_layout": (f"Internal layout of PyLongObject: {info_layout}"),
+        "_info_bits_per_digit": (
+            "Number of bits per digit (PyLong_SHIFT). 30 on most platforms, 15 on some."
+        ),
+        "_info_sign": "Sign: 0 — positive, 1 — zero, 2 — negative.",
+        "_info_lv_tag_sign_bits": ("Sign bits extracted from lv_tag (lv_tag & 3)."),
+        "_info_lv_tag_digit_count": "Digit count extracted from lv_tag (lv_tag >> 3).",
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=fields,
-        comments={
-            "ob_digit": (
-                "Array of digits (base 2**PyLong_SHIFT). "
-                "The least significant digit is ob_digit[0]."
-            ),
-            "ob_size": ("Py_ssize_t ob_size (3.11 only): sign and number of digits."),
-            "lv_tag": "uintptr_t lv_tag (3.12+ only): ",
-            "_info_digit_size": "Size of one digit in bytes (sizeof(digit)).",
-            "_info_ndigits": "Number of digits in ob_digit[].",
-            "_info_layout": (f"Internal layout of PyLongObject: {info_layout}"),
-            "_info_bits_per_digit": (
-                "Number of bits per digit (PyLong_SHIFT). "
-                "30 on most platforms, 15 on some."
-            ),
-            "_info_sign": "Sign: 0 — positive, 1 — zero, 2 — negative.",
-            "_info_lv_tag_sign_bits": ("Sign bits extracted from lv_tag (lv_tag & 3)."),
-            "_info_lv_tag_digit_count": "Digit count extracted from lv_tag (lv_tag >> 3).",
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
         extra_fields=extra_fields,
     )
@@ -89,11 +92,13 @@ def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_int(structure: struct_int.IntStructure) -> str:
+def inspect_int(
+    structure: struct_int.IntStructure, *, show_comments: bool = True
+) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_int_structure()."""
     parts = [
         utils._get_greeting(structure),
-        str(_get_int_object_table(structure)),
+        str(_get_int_object_table(structure, show_comments)),
         _get_int_digits_table_str(structure),
     ]
     return "\n\n".join(parts)

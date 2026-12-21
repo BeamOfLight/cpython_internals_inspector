@@ -13,28 +13,45 @@ Inspectable = (
 )
 
 
-def inspect(obj: Inspectable, /) -> str:
-    """Вернуть внутреннюю структуру объекта с форматированием"""
+def inspect(obj: Inspectable, /, *, show_comments: bool = True) -> str:
+    """
+    Вернуть внутреннюю структуру объекта с форматированием
+
+    Args:
+        obj: Объект для инспекции.
+        show_comments: Добавлять ли колонку с комментариями к полям.
+    """
     structure = get_structure(obj)
     if isinstance(obj, dict):
-        return inspect_dict(structure)
+        return inspect_dict(structure, show_comments=show_comments)
     elif isinstance(obj, (frozenset, set)):
-        return inspect_set(structure)
+        return inspect_set(structure, show_comments=show_comments)
     elif isinstance(obj, list):
-        return inspect_list(structure)
+        return inspect_list(structure, show_comments=show_comments)
     elif isinstance(obj, tuple):
-        return inspect_tuple(structure)
+        return inspect_tuple(structure, show_comments=show_comments)
     elif isinstance(obj, int):
-        return inspect_int(structure)
+        return inspect_int(structure, show_comments=show_comments)
+    raise TypeError(f"Unsupported type: {type(obj).__name__}")
 
 
-def show(obj: Inspectable, /) -> None:
-    """Отобразить внутреннюю структуру объекта с форматированием"""
-    print(inspect(obj))
+def show(obj: Inspectable, /, *, show_comments: bool = True) -> None:
+    """
+    Отобразить внутреннюю структуру объекта с форматированием
+
+    Args:
+        obj: Объект для инспекции.
+        show_comments: Добавлять ли колонку с комментариями к полям.
+    """
+    print(inspect(obj, show_comments=show_comments))
 
 
 def show_structure(obj: Inspectable, /) -> None:
-    """Отобразить структуру данных, доставаемой из C"""
+    """
+    Отобразить структуру данных, доставаемой из C
+
+    Комментарии к полям не выводятся (в отличие от inspect/show).
+    """
     pprint(get_structure(obj))
 
 
@@ -44,6 +61,8 @@ def compare(obj1: Inspectable, obj2: Inspectable, /, show_info: bool = True) -> 
     Оба объекта должны быть одного типа. Если типы разные, DeepDiff
     покажет разницу в type/type_py, но это обычно не то, что нужно,
     поэтому проверяем явно.
+
+    Комментарии к полям не выводятся (в отличие от inspect/show).
     """
     if type(obj1) is not type(obj2):
         raise TypeError(

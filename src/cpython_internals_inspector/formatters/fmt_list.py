@@ -11,23 +11,28 @@ from .. import utils
 # ---------------------------------------------------------------------------
 
 
-def _get_list_object_table(structure: struct_list.ListStructure) -> PrettyTable:
+def _get_list_object_table(
+    structure: struct_list.ListStructure, show_comments: bool = True
+) -> PrettyTable:
     src = structure.copy()
-    table = utils.create_base_structure_table(
+
+    comments = {
+        "ob_size": "Number of items in the list (len of the list).",
+        "allocated": (
+            "Number of slots allocated in ob_item[]. ob_size <= allocated. "
+            "Resize is triggered when ob_size == allocated."
+        ),
+        "ob_item": (
+            "Array of PyObject * pointers with allocated slots. "
+            "Only the first ob_size slots are in use; the rest are NULL."
+        ),
+    }
+
+    table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=("ob_size", "allocated", "ob_item"),
-        comments={
-            "ob_size": "Number of items in the list (len of the list).",
-            "allocated": (
-                "Number of slots allocated in ob_item[]. ob_size <= allocated. "
-                "Resize is triggered when ob_size == allocated."
-            ),
-            "ob_item": (
-                "Array of PyObject * pointers with allocated slots. "
-                "Only the first ob_size slots are in use; the rest are NULL."
-            ),
-        },
+        comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )
     return table
@@ -70,11 +75,13 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_list(structure: struct_list.ListStructure) -> str:
+def inspect_list(
+    structure: struct_list.ListStructure, *, show_comments: bool = True
+) -> str:
     """Сформировать человекочитаемый отчёт из словаря get_list_structure()."""
     parts = [
         utils._get_greeting(structure),
-        str(_get_list_object_table(structure)),
+        str(_get_list_object_table(structure, show_comments)),
         _get_list_items_table_str(structure),
     ]
     return "\n\n".join(parts)

@@ -60,7 +60,14 @@ def _ptr_format(ptr: Any) -> str:
     return repr(ptr)
 
 
-def create_base_structure_table(
+def _add_row(table: PrettyTable, comments: dict[str, str], field: str, row: list):
+    new_row = row.copy()
+    if comments:
+        new_row.append(comments.get(field, ""))
+    table.add_row(new_row)
+
+
+def _create_base_structure_table(
     title: str,
     src: Mapping[str, object],
     fields: Iterable[str],
@@ -68,9 +75,12 @@ def create_base_structure_table(
     max_width: dict[str, int] | None = None,
     extra_fields: Iterable[str] | None = None,
 ) -> PrettyTable:
-    table = PrettyTable(
-        title=title, align="l", field_names=("type", "field", "value", "comment")
-    )
+
+    field_names = ["type", "field", "value"]
+    if comments:
+        field_names.append("comment")
+
+    table = PrettyTable(title=title, align="l", field_names=field_names)
     if max_width:
         table.max_width = max_width
 
@@ -85,22 +95,19 @@ def create_base_structure_table(
         else:
             continue
 
-        table.add_row(
-            [src[f"_info_type_{field}"], field, value, comments.get(field, "")]
-        )
+        _add_row(table, comments, field, row=[src[f"_info_type_{field}"], field, value])
 
     if extra_fields:
         table.add_divider()
 
         for extra_field in extra_fields:
             cutted_field_name = extra_field.removeprefix("_info_")
-            table.add_row(
-                [
-                    "",
-                    cutted_field_name,
-                    src.get(extra_field),
-                    comments.get(extra_field, ""),
-                ]
+
+            _add_row(
+                table,
+                comments,
+                extra_field,
+                row=["", cutted_field_name, src.get(extra_field)],
             )
 
     return table
