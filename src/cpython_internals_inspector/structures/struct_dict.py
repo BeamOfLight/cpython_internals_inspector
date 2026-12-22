@@ -162,6 +162,12 @@ class DictStructure(CommonFields, TypedDict):
     ma_used: int
     _info_type_ma_used: str  # "Py_ssize_t"
     _info_tsize_ma_used: int  # sizeof(Py_ssize_t): 4 | 8
+
+    # Python 3.12+
+    _ma_watcher_tag: NotRequired[int]
+    _info_type__ma_watcher_tag: NotRequired[str]  # "uint64_t"
+    _info_tsize__ma_watcher_tag: NotRequired[int]  # sizeof(uint64_t) == 8
+
     _info_ptr_ma_keys: int | None
     _info_type_ma_keys: str  # "PyDictKeysObject *"
     _info_tsize_ma_keys: int  # sizeof(PyDictKeysObject *): 4 | 8
