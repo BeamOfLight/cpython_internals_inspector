@@ -164,6 +164,39 @@ build_set_small_table_lists(
     return 0;
 }
 
+
+/* Строит словарь _info_item_struct_setentry:
+ *   {
+ *     "_info_type":       "setentry",
+ *     "_info_tsize":      sizeof(setentry),
+ *     "_info_type_hash":  "Py_hash_t", "_info_tsize_hash": N,
+ *     "_info_type_key":   "PyObject *", "_info_tsize_key": N,
+ *   }
+ *
+ * Возвращает новый dict или NULL при ошибке.
+ */
+static PyObject *
+build_setentry_struct_desc(void)
+{
+    PyObject *desc = PyDict_New();
+    if (desc == NULL) {
+        return NULL;
+    }
+
+    SET_FIELD_IN(desc, "setentry", _info_type, PyUnicode_FromString);
+    SET_FIELD_IN(desc, sizeof(setentry), _info_tsize, PyLong_FromSize_t);
+
+    SET_FIELD_TYPE_ONLY(desc, hash, "Py_hash_t", sizeof(Py_hash_t));
+    SET_FIELD_TYPE_ONLY(desc, key, "PyObject *", sizeof(PyObject *));
+
+    return desc;
+
+error:
+    Py_DECREF(desc);
+    return NULL;
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Построение get_set_structure                                        */
 /* ------------------------------------------------------------------ */
@@ -251,6 +284,16 @@ get_set_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(small_values);
+
+    PyObject *item_struct = build_setentry_struct_desc();
+    if (item_struct == NULL) {
+        goto error;
+    }
+    if (PyDict_SetItemString(result, "_info_item_struct_setentry", item_struct) < 0) {
+        Py_DECREF(item_struct);
+        goto error;
+    }
+    Py_DECREF(item_struct);
 
     return result;
 

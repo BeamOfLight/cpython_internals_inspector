@@ -2,6 +2,17 @@ from typing import Any, TypedDict
 from .struct_common import CommonFields
 
 
+class SetentryStructDesc(TypedDict):
+    """Описание структуры setentry (элемент table[] / smalltable[])."""
+
+    _info_type: str  # "setentry"
+    _info_tsize: int  # sizeof(setentry): 16 (64-bit) | 8 (32-bit)
+    _info_type_hash: str  # "Py_hash_t"
+    _info_tsize_hash: int  # sizeof(Py_hash_t): 4 | 8
+    _info_type_key: str  # "PyObject *"
+    _info_tsize_key: int  # sizeof(PyObject *): 4 | 8
+
+
 class SetEntry(TypedDict):
     """Одна ячейка table[] (setentry)."""
 
@@ -39,3 +50,5 @@ class SetStructure(CommonFields, TypedDict):
     table: list[SetEntry]
     used: int
     # weakreflist: list[int]
+
+    _info_item_struct_setentry: SetentryStructDesc
