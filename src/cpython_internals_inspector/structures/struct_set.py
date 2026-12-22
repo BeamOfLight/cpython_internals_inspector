@@ -49,6 +49,10 @@ class SetStructure(CommonFields, TypedDict):
     smalltable: list[SetEntry]
     table: list[SetEntry]
     used: int
-    # weakreflist: list[int]
+
+    # weakreflist
+    _info_ptr_weakreflist: int | None
+    _info_type_weakreflist: str  # "PyObject *"
+    _info_tsize_weakreflist: int  # sizeof(PyObject *): 4 | 8
 
     _info_item_struct_setentry: SetentryStructDesc

@@ -40,12 +40,25 @@ def _get_set_object_table(
             "The table pointer is never NULL which saves us from repeated "
             "runtime null-tests."
         ),
+        "weakreflist": (
+            "List of weak references to the object (NULL if none). "
+            "Used by weakref.ref / weakref.WeakSet."
+        ),
     }
 
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("fill", "used", "mask", "hash", "finger", "table", "smalltable"),
+        fields=(
+            "fill",
+            "used",
+            "mask",
+            "hash",
+            "finger",
+            "table",
+            "smalltable",
+            "weakreflist",
+        ),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )

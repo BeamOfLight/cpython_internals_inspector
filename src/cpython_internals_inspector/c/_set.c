@@ -237,6 +237,11 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
     SET_FIELD_TYPE_ONLY(result, table, "setentry *", sizeof(setentry *));
 
+    if (set_ptr_field(result, so->weakreflist, "_info_ptr_weakreflist") < 0) {
+        goto error;
+    }
+    SET_FIELD_TYPE_ONLY(result, weakreflist, "PyObject *", sizeof(PyObject *));
+
     /* table: список {hash, key (адрес)} + _info_values_table: реальные ключи */
     PyObject *table_entries = NULL;
     PyObject *table_values = NULL;
