@@ -27,6 +27,11 @@ def _getstruct_dict_object_table(
             "Watcher tag (PEP 669, 3.12+). Used by the monitoring API "
             "to detect dictionary mutations."
         ),
+        "ma_version_tag": (
+            "Version tag (3.11–3.12, removed in 3.13). "
+            "Incremented on every dictionary mutation; used by "
+            "the old monitoring/versioning API."
+        ),
         "ma_keys": "Shared keys/indices/entries table.",
         "ma_values": "Per-instance values for split dicts, NULL for combined.",
     }
@@ -34,7 +39,13 @@ def _getstruct_dict_object_table(
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=structure,
-        fields=("ma_used", "_ma_watcher_tag", "ma_keys", "ma_values"),
+        fields=(
+            "ma_used",
+            "_ma_watcher_tag",
+            "ma_version_tag",
+            "ma_keys",
+            "ma_values",
+        ),
         comments=comments if show_comments else {},
         max_width={"comment": 30, "value": 15},
     )

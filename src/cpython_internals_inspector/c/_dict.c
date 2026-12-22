@@ -552,8 +552,15 @@ add_dict_object_fields(PyDictObject *mp, PyObject *result)
     SET_FIELD_WITH_TYPE(result, mp->ma_used, ma_used,
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
     
-#if PY_VERSION_HEX >= 0x030C0000
+#if PY_VERSION_HEX >= 0x030E0000
     SET_FIELD_WITH_TYPE(result, mp->_ma_watcher_tag, _ma_watcher_tag,
+                        PyLong_FromUnsignedLongLong, "uint64_t",
+                        sizeof(uint64_t));
+#endif
+
+#if PY_VERSION_HEX >= 0x030B0000 && PY_VERSION_HEX < 0x030E0000
+    /* ma_version_tag exists in 3.11–3.13 */
+    SET_FIELD_WITH_TYPE(result, mp->ma_version_tag, ma_version_tag,
                         PyLong_FromUnsignedLongLong, "uint64_t",
                         sizeof(uint64_t));
 #endif
