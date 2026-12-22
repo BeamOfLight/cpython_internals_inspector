@@ -249,6 +249,54 @@ error:
     return -1;
 }
 
+
+/* Строит словарь _info_item_struct_dk_entries:
+ *   {
+ *     "_info_type":         "PyDictKeyEntry" | "PyDictUnicodeEntry",
+ *     "_info_tsize":        sizeof(struct),
+ *     "_info_type_me_hash": "Py_hash_t",  "_info_tsize_me_hash": N,  (только GENERAL)
+ *     "_info_type_me_key":  "PyObject *", "_info_tsize_me_key":  N,
+ *     "_info_type_me_value":"PyObject *", "_info_tsize_me_value": N,
+ *   }
+ *
+ * Возвращает новый dict или NULL при ошибке.
+ */
+static PyObject *
+build_item_struct_desc(uint8_t dk_kind)
+{
+    PyObject *desc = PyDict_New();
+    if (desc == NULL) {
+        return NULL;
+    }
+
+    const char *type_str;
+    size_t type_size;
+    if (dk_kind == DICT_KEYS_GENERAL) {
+        type_str = "PyDictKeyEntry";
+        type_size = sizeof(PyDictKeyEntry);
+    } else {
+        type_str = "PyDictUnicodeEntry";
+        type_size = sizeof(PyDictUnicodeEntry);
+    }
+
+    SET_FIELD_IN(desc, type_str, _info_type, PyUnicode_FromString);
+    SET_FIELD_IN(desc, type_size, _info_tsize, PyLong_FromSize_t);
+
+    /* Поля структуры через SET_FIELD_TYPE_ONLY */
+    if (dk_kind == DICT_KEYS_GENERAL) {
+        SET_FIELD_TYPE_ONLY(desc, me_hash, "Py_hash_t", sizeof(Py_hash_t));
+    }
+    SET_FIELD_TYPE_ONLY(desc, me_key, "PyObject *", sizeof(PyObject *));
+    SET_FIELD_TYPE_ONLY(desc, me_value, "PyObject *", sizeof(PyObject *));
+
+    return desc;
+
+error:
+    Py_DECREF(desc);
+    return NULL;
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Построение ma_keys                                                  */
 /* ------------------------------------------------------------------ */
@@ -330,16 +378,16 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     }
     Py_DECREF(dk_indices_type);
 
-    const char *entry_type = (keys->dk_kind == DICT_KEYS_GENERAL)
-        ? "PyDictKeyEntry"
-        : "PyDictUnicodeEntry";
-    PyObject *py_entry_type = PyUnicode_FromString(entry_type);
-    if (py_entry_type == NULL ||
-        PyDict_SetItemString(ma_keys_dict, "_info_dk_entries_elem_type", py_entry_type) < 0) {
-        Py_XDECREF(py_entry_type);
+    PyObject *item_struct = build_item_struct_desc(keys->dk_kind);
+    if (item_struct == NULL) {
         goto error;
     }
-    Py_DECREF(py_entry_type);
+    if (PyDict_SetItemString(ma_keys_dict, "_info_item_struct_dk_entries",
+                            item_struct) < 0) {
+        Py_DECREF(item_struct);
+        goto error;
+    }
+    Py_DECREF(item_struct);
 
     Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
         ? (Py_ssize_t)sizeof(PyDictKeyEntry)

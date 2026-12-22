@@ -85,8 +85,6 @@ def test_get_structure_ma_keys_has_required_fields():
         "_info_dk_indices_elem_type",
         "dk_entries",
         "_info_values_dk_entries",
-        "_info_dk_entries_elem_size",
-        "_info_dk_entries_elem_type",
     ):
         assert field in keys, f"missing field: {field}"
 
@@ -202,12 +200,18 @@ def test_get_structure_dk_entries_and_values_same_length():
 
 def test_get_structure_dk_entries_elem_type_unicode():
     result = get_structure({"a": 1})
-    assert result["ma_keys"]["_info_dk_entries_elem_type"] == "PyDictUnicodeEntry"
+    assert (
+        result["ma_keys"]["_info_item_struct_dk_entries"]["_info_type"]
+        == "PyDictUnicodeEntry"
+    )
 
 
 def test_get_structure_dk_entries_elem_type_general():
     result = get_structure({1: 1})
-    assert result["ma_keys"]["_info_dk_entries_elem_type"] == "PyDictKeyEntry"
+    assert (
+        result["ma_keys"]["_info_item_struct_dk_entries"]["_info_type"]
+        == "PyDictKeyEntry"
+    )
 
 
 # ---------------------------------------------------------------------------

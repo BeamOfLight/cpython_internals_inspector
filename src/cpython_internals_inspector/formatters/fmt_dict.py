@@ -207,7 +207,7 @@ def _entry_extra_row(
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
-    dk_entries_elem_type = keys["_info_dk_entries_elem_type"]
+    dk_entries_elem_type = keys["_info_item_struct_dk_entries"]["_info_type"]
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",

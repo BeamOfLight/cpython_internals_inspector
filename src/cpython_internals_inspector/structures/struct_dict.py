@@ -40,6 +40,32 @@ class EntryValue(TypedDict):
 
 
 # ---------------------------------------------------------------------------
+# Описание структуры элемента dk_entries[]
+# ---------------------------------------------------------------------------
+
+
+class ItemStructDesc(TypedDict):
+    """Описание структуры элемента dk_entries[].
+
+    Плоский словарь: для самой структуры — _info_type / _info_tsize,
+    для каждого поля — _info_type_<field> / _info_tsize_<field>.
+    """
+
+    _info_type: str  # "PyDictKeyEntry" | "PyDictUnicodeEntry"
+    _info_tsize: int  # sizeof(struct): 24/16 (64-bit) | 12/8 (32-bit)
+
+    # PyDictKeyEntry (GENERAL)
+    _info_type_me_hash: NotRequired[str]  # "Py_hash_t"
+    _info_tsize_me_hash: NotRequired[int]  # sizeof(Py_hash_t): 4 | 8
+
+    # Общие для PyDictKeyEntry и PyDictUnicodeEntry
+    _info_type_me_key: str  # "PyObject *"
+    _info_tsize_me_key: int  # sizeof(PyObject *): 4 | 8
+    _info_type_me_value: str  # "PyObject *"
+    _info_tsize_me_value: int  # sizeof(PyObject *): 4 | 8
+
+
+# ---------------------------------------------------------------------------
 # ma_values
 # ---------------------------------------------------------------------------
 
@@ -122,7 +148,7 @@ class MaKeys(TypedDict):
     dk_entries: list[Entry | None]
     _info_values_dk_entries: list[EntryValue | None]
     _info_dk_entries_elem_size: int
-    _info_dk_entries_elem_type: str  # "PyDictKeyEntry" | "PyDictUnicodeEntry"
+    _info_item_struct_dk_entries: ItemStructDesc
 
 
 # ---------------------------------------------------------------------------
@@ -136,10 +162,13 @@ class DictStructure(CommonFields, TypedDict):
     # Поля PyDictObject
     ma_used: int
     _info_type_ma_used: str  # "Py_ssize_t"
+    _info_tsize_ma_used: int  # sizeof(Py_ssize_t): 4 | 8
     _info_ptr_ma_keys: int | None
     _info_type_ma_keys: str  # "PyDictKeysObject *"
+    _info_tsize_ma_keys: int  # sizeof(PyDictKeysObject *): 4 | 8
     _info_ptr_ma_values: int | None
     _info_type_ma_values: str  # "PyDictValues *" (3.13+) | "PyObject **" (3.11–3.12)
+    _info_tsize_ma_values: int  # sizeof(PyDictValues *) | sizeof(PyObject **): 4 | 8
 
     # Вложенные структуры
     ma_keys: MaKeys

@@ -53,8 +53,16 @@ def keys_general() -> dict:
             {"me_key": "a", "me_value": 1},
             {"me_key": "b", "me_value": 2},
         ],
-        "_info_dk_entries_elem_size": 24,
-        "_info_dk_entries_elem_type": "PyDictKeyEntry",
+        "_info_item_struct_dk_entries": {
+            "_info_type": "PyDictKeyEntry",
+            "_info_tsize": 24,
+            "_info_type_me_hash": "Py_hash_t",
+            "_info_tsize_me_hash": 8,
+            "_info_type_me_key": "PyObject *",
+            "_info_tsize_me_key": 8,
+            "_info_type_me_value": "PyObject *",
+            "_info_tsize_me_value": 8,
+        },
     }
 
 
@@ -98,8 +106,14 @@ def keys_unicode() -> dict:
         "_info_values_dk_entries": [
             {"me_key": "x", "me_value": 10},
         ],
-        "_info_dk_entries_elem_size": 16,
-        "_info_dk_entries_elem_type": "PyDictUnicodeEntry",
+        "_info_item_struct_dk_entries": {
+            "_info_type": "PyDictUnicodeEntry",
+            "_info_tsize": 16,
+            "_info_type_me_key": "PyObject *",
+            "_info_tsize_me_key": 8,
+            "_info_type_me_value": "PyObject *",
+            "_info_tsize_me_value": 8,
+        },
     }
 
 
@@ -225,8 +239,6 @@ def test_keys_object_table_split():
         "_info_dk_indices_elem_type": "int8_t",
         "dk_entries": [],
         "_info_values_dk_entries": [],
-        "_info_dk_entries_elem_size": 16,
-        "_info_dk_entries_elem_type": "PyDictUnicodeEntry",
     }
     structure = {"_info_type_ma_keys": "PyDictKeysObject *", "ma_keys": keys}
     assert "SPLIT" in str(fmt_dict._getstruct_dict_keys_object_table(structure, keys))
@@ -425,8 +437,14 @@ def test_inspect_dict_empty():
         "_info_dk_indices_elem_type": "int8_t",
         "dk_entries": [],
         "_info_values_dk_entries": [],
-        "_info_dk_entries_elem_size": 16,
-        "_info_dk_entries_elem_type": "PyDictUnicodeEntry",
+        "_info_item_struct_dk_entries": {
+            "_info_type": "PyDictUnicodeEntry",
+            "_info_tsize": 16,
+            "_info_type_me_key": "PyObject *",
+            "_info_tsize_me_key": 8,
+            "_info_type_me_value": "PyObject *",
+            "_info_tsize_me_value": 8,
+        },
     }
     structure = {
         "_info_type": "PyDictObject *",
