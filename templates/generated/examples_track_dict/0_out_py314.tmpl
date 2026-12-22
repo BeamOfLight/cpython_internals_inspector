@@ -1,9 +1,9 @@
 ```
 Probing for key 'tmp'
-  hash = 0x2c4fe227d24cbb2c
+  hash = -0x1b0b36a3fee3f436
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 4
-  initial perturb = hash & 0xffffffffffffffff = 0x2c4fe227d24cbb2c
+  initial i = hash & mask = 2
+  initial perturb = hash & 0xffffffffffffffff = 0xe4f4c95c011c0bca
   next_i = (5 * i + 1 + perturb) & mask
 
 +-----------------------------------------------------+
@@ -11,21 +11,22 @@ Probing for key 'tmp'
 +---+---+-----------+---------------------------------+
 | n | i | perturb   | comment                         |
 +---+---+-----------+---------------------------------+
-| 0 | 4 | 0x2c4fe22 | ix = dk_indices[4] = -1 (EMPTY) |
-|   |   | 7d24cbb2c | KEY_NOT_FOUND                   |
+| 0 | 2 | 0xe4f4c95 | ix = dk_indices[2] = -1 (EMPTY) |
+|   |   | c011c0bca | KEY_NOT_FOUND                   |
 +---+---+-----------+---------------------------------+
 
 From: {'one': 1}
 To:   {'one': 1, 'tmp': 2}
 
 Values changed:
-  INFO: ma_keys->dk_indices[4]                            EMPTY => 1
-  ma_keys->dk_indices[4]                                     -1 => 1
-  ma_keys->dk_nentries                                        1 => 2
-  ma_keys->dk_usable                                          4 => 3
-  ma_used                                                     1 => 2
+  INFO: ma_keys->dk_indices[2]                              EMPTY => 1
+  ma_keys->dk_indices[2]                                       -1 => 1
+  ma_keys->dk_nentries                                          1 => 2
+  ma_keys->dk_usable                                            4 => 3
+  ma_keys._info_tsize_dk_indices                               24 => 40
+  ma_used                                                       1 => 2
 Iterable item added:
-  *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value': 2}
-  ma_keys->dk_entries[1]         {'me_key': 132278136226080, 'me_value': 11370128}
+  *ma_keys->dk_entries[1]          {'me_key': 'tmp', 'me_value': 2}
+  ma_keys->dk_entries[1]           {'me_key': 136268721848800, 'me_value': 11370128}
 
 ```

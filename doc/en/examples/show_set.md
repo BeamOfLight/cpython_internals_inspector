@@ -36,36 +36,50 @@ Output:
 <!-- docsub: include templates/generated/examples_show_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x72f31db0db60
-repr: {'t', 'a', 'c'}
+ptr: 0x7a6b2d70d9a0
+repr: {'t', 'c', 'a'}
 
-+------------------------------------------+
-|           PySetObject *object            |
-+------------+------------+----------------+
-| type       | field      | value          |
-+------------+------------+----------------+
-| Py_ssize_t | fill       | 3              |
-| Py_ssize_t | used       | 3              |
-| Py_ssize_t | mask       | 0x7            |
-| Py_hash_t  | hash       | -0x1           |
-| Py_ssize_t | finger     | 0              |
-| setentry * | table      | 0x72f31db0dba0 |
-| setentry[] | smalltable | 0x72f31db0dba0 |
-+------------+------------+----------------+
++--------------------------------------------------+
+|               PySetObject *object                |
++-------------+------------+------+----------------+
+| field       | type       | size | value          |
++-------------+------------+------+----------------+
+| fill        | Py_ssize_t | 8    | 3              |
+| used        | Py_ssize_t | 8    | 3              |
+| mask        | Py_ssize_t | 8    | 0x7            |
+| hash        | Py_hash_t  | 8    | -0x1           |
+| finger      | Py_ssize_t | 8    | 0              |
+| table       | setentry * | 8    | 0x7a6b2d70d9e0 |
+| smalltable  | setentry[] | 128  | 0x7a6b2d70d9e0 |
+| weakreflist | PyObject * | 8    | NULL           |
++-------------+------------+------+----------------+
+| total       |            | 184  |                |
++-------------+------------+------+----------------+
+
++---------------------------+
+|          setentry         |
++-------+------------+------+
+| field | type       | size |
++-------+------------+------+
+| hash  | Py_hash_t  | 8    |
+| key   | PyObject * | 8    |
++-------+------------+------+
+| total |            | 16   |
++-------+------------+------+
 
      +--------------------------------+
      |      setentry *smalltable      |
 +---++---------------------+----------++------+
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
-| 0 || 0x37ab09b8eac4eb36  | 0xae8680 ||  t   |
-| 1 || 0x0                 | NULL     ||      |
+| 0 || 0x0                 | NULL     ||      |
+| 1 || -0x1b7962525af6910b | 0xae8680 ||  t   |
 | 2 || 0x0                 | NULL     ||      |
 | 3 || 0x0                 | NULL     ||      |
-| 4 || 0x0                 | NULL     ||      |
-| 5 || 0x0                 | NULL     ||      |
-| 6 || -0x177a1d7574d06eb1 | 0xae82f0 ||  a   |
-| 7 || 0x6c3206022dd56d7   | 0xae8350 ||  c   |
+| 4 || 0x4c178a02c80f94cc  | 0xae8350 ||  c   |
+| 5 || 0x43f5ee2dbabd4a1d  | 0xae82f0 ||  a   |
+| 6 || 0x0                 | NULL     ||      |
+| 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 
 ```
@@ -101,34 +115,48 @@ Output:
 <!-- docsub: include templates/generated/examples_show_frozenset/0_out_py314.tmpl -->
 ```
 type: frozenset
-ptr: 0x7869fb80db60
-repr: frozenset({'a', 't', 'c'})
+ptr: 0x76de3d70d9a0
+repr: frozenset({'c', 't', 'a'})
 
-+------------------------------------------+
-|           PySetObject *object            |
-+------------+------------+----------------+
-| type       | field      | value          |
-+------------+------------+----------------+
-| Py_ssize_t | fill       | 3              |
-| Py_ssize_t | used       | 3              |
-| Py_ssize_t | mask       | 0x7            |
-| Py_hash_t  | hash       | -0x1           |
-| Py_ssize_t | finger     | 0              |
-| setentry * | table      | 0x7869fb80dba0 |
-| setentry[] | smalltable | 0x7869fb80dba0 |
-+------------+------------+----------------+
++--------------------------------------------------+
+|               PySetObject *object                |
++-------------+------------+------+----------------+
+| field       | type       | size | value          |
++-------------+------------+------+----------------+
+| fill        | Py_ssize_t | 8    | 3              |
+| used        | Py_ssize_t | 8    | 3              |
+| mask        | Py_ssize_t | 8    | 0x7            |
+| hash        | Py_hash_t  | 8    | -0x1           |
+| finger      | Py_ssize_t | 8    | 0              |
+| table       | setentry * | 8    | 0x76de3d70d9e0 |
+| smalltable  | setentry[] | 128  | 0x76de3d70d9e0 |
+| weakreflist | PyObject * | 8    | NULL           |
++-------------+------------+------+----------------+
+| total       |            | 184  |                |
++-------------+------------+------+----------------+
+
++---------------------------+
+|          setentry         |
++-------+------------+------+
+| field | type       | size |
++-------+------------+------+
+| hash  | Py_hash_t  | 8    |
+| key   | PyObject * | 8    |
++-------+------------+------+
+| total |            | 16   |
++-------+------------+------+
 
      +--------------------------------+
      |      setentry *smalltable      |
 +---++---------------------+----------++------+
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
-| 0 || 0x6648f5b948d7fe98  | 0xae82f0 ||  a   |
-| 1 || 0x5533369228498649  | 0xae8680 ||  t   |
-| 2 || 0x0                 | NULL     ||      |
-| 3 || 0x0                 | NULL     ||      |
+| 0 || 0x0                 | NULL     ||      |
+| 1 || -0x6aed149042c017df | 0xae8350 ||  c   |
+| 2 || 0xc429bbbd31f04aa   | 0xae8680 ||  t   |
+| 3 || 0x3f3ae6b75a23573   | 0xae82f0 ||  a   |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || -0x4c70d60d4ad5e973 | 0xae8350 ||  c   |
+| 5 || 0x0                 | NULL     ||      |
 | 6 || 0x0                 | NULL     ||      |
 | 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
