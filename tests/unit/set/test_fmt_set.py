@@ -31,6 +31,14 @@ def structure_simple_set() -> dict:
         "_info_type": "PySetObject *",
         "_info_values_smalltable": ["a", "b", None, None, None, None, None, None],
         "_info_values_table": ["a", "b", None, None, None, None, None, None],
+        "_info_item_struct_setentry": {
+            "_info_tsize": 16,
+            "_info_tsize_hash": 8,
+            "_info_tsize_key": 8,
+            "_info_type": "setentry",
+            "_info_type_hash": "Py_hash_t",
+            "_info_type_key": "PyObject *",
+        },
         "fill": 2,
         "finger": 0,
         "hash": -1,
@@ -79,6 +87,14 @@ def structure_frozenset() -> dict:
         "_info_type": "PySetObject *",
         "_info_values_smalltable": ["a", "b", None, None, None, None, None, None],
         "_info_values_table": ["a", "b", None, None, None, None, None, None],
+        "_info_item_struct_setentry": {
+            "_info_tsize": 16,
+            "_info_tsize_hash": 8,
+            "_info_tsize_key": 8,
+            "_info_type": "setentry",
+            "_info_type_hash": "Py_hash_t",
+            "_info_type_key": "PyObject *",
+        },
         "fill": 2,
         "finger": 0,
         "hash": 0xDEADBEEF,
@@ -127,6 +143,14 @@ def structure_empty_set() -> dict:
         "_info_type": "PySetObject *",
         "_info_values_smalltable": [None] * 8,
         "_info_values_table": [None] * 8,
+        "_info_item_struct_setentry": {
+            "_info_tsize": 16,
+            "_info_tsize_hash": 8,
+            "_info_tsize_key": 8,
+            "_info_type": "setentry",
+            "_info_type_hash": "Py_hash_t",
+            "_info_type_key": "PyObject *",
+        },
         "fill": 2,
         "finger": 0,
         "hash": -1,
@@ -254,8 +278,8 @@ def test_inspect_set_contains_table_table(structure_simple_set):
 def test_inspect_set_sections_count(structure_simple_set):
     out = fmt_set.inspect_set(structure_simple_set)
     parts = out.split("\n\n")
-    # greeting + object table + smalltable + table = 4 части
-    assert len(parts) == 4
+    # greeting + object table + setentry + smalltable + table = 5 части
+    assert len(parts) == 5
 
 
 def test_inspect_frozenset_greeting(structure_frozenset):

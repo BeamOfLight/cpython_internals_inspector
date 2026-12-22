@@ -1,22 +1,24 @@
 ```
 type: list
-ptr: 0x7e028429aa40
+ptr: 0x719e2679a140
 repr: [1, 2, 3]
 
-+-------------------------------------------------------------------------------------+
-|                                 PyListObject *object                                |
-+-------------+-----------+----------------+------------------------------------------+
-| type        | field     | value          | comment                                  |
-+-------------+-----------+----------------+------------------------------------------+
-| Py_ssize_t  | ob_size   | 3              | Number of items in the list (len of the  |
-|             |           |                | list).                                   |
-| Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[].  |
-|             |           |                | ob_size <= allocated. Resize is          |
-|             |           |                | triggered when ob_size == allocated.     |
-| PyObject ** | ob_item   | 0x7e02834b9350 | Array of PyObject * pointers with        |
-|             |           |                | allocated slots. Only the first ob_size  |
-|             |           |                | slots are in use; the rest are NULL.     |
-+-------------+-----------+----------------+------------------------------------------+
++--------------------------------------------------------------------------------------------+
+|                                    PyListObject *object                                    |
++-----------+-------------+------+----------------+------------------------------------------+
+| field     | type        | size | value          | comment                                  |
++-----------+-------------+------+----------------+------------------------------------------+
+| ob_size   | Py_ssize_t  | 8    | 3              | Number of items in the list (len of the  |
+|           |             |      |                | list).                                   |
+| allocated | Py_ssize_t  | 8    | 4              | Number of slots allocated in ob_item[].  |
+|           |             |      |                | ob_size <= allocated. Resize is          |
+|           |             |      |                | triggered when ob_size == allocated.     |
+| ob_item   | PyObject ** | 8    | 0x719e2709e3b0 | Array of PyObject * pointers with        |
+|           |             |      |                | allocated slots. Only the first ob_size  |
+|           |             |      |                | slots are in use; the rest are NULL.     |
++-----------+-------------+------+----------------+------------------------------------------+
+| total     |             | 24   |                |                                          |
++-----------+-------------+------+----------------+------------------------------------------+
 
      +--------------------+
      | PyObject **ob_item |

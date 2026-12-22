@@ -164,6 +164,39 @@ build_set_small_table_lists(
     return 0;
 }
 
+
+/* Строит словарь _info_item_struct_setentry:
+ *   {
+ *     "_info_type":       "setentry",
+ *     "_info_tsize":      sizeof(setentry),
+ *     "_info_type_hash":  "Py_hash_t", "_info_tsize_hash": N,
+ *     "_info_type_key":   "PyObject *", "_info_tsize_key": N,
+ *   }
+ *
+ * Возвращает новый dict или NULL при ошибке.
+ */
+static PyObject *
+build_setentry_struct_desc(void)
+{
+    PyObject *desc = PyDict_New();
+    if (desc == NULL) {
+        return NULL;
+    }
+
+    SET_FIELD_IN(desc, "setentry", _info_type, PyUnicode_FromString);
+    SET_FIELD_IN(desc, sizeof(setentry), _info_tsize, PyLong_FromSize_t);
+
+    SET_FIELD_TYPE_ONLY(desc, hash, "Py_hash_t", sizeof(Py_hash_t));
+    SET_FIELD_TYPE_ONLY(desc, key, "PyObject *", sizeof(PyObject *));
+
+    return desc;
+
+error:
+    Py_DECREF(desc);
+    return NULL;
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Построение get_set_structure                                        */
 /* ------------------------------------------------------------------ */
@@ -184,25 +217,30 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
 
     /* fill + type */
-    SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->fill, fill, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* used + type */
-    SET_FIELD_WITH_TYPE(result, so->used, used, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->used, used, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* mask + type */
-    SET_FIELD_WITH_TYPE(result, so->mask, mask, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->mask, mask, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* hash + type (только для frozenset) */
-    SET_FIELD_WITH_TYPE(result, so->hash, hash, PyLong_FromSsize_t, "Py_hash_t");
+    SET_FIELD_WITH_TYPE(result, so->hash, hash, PyLong_FromSsize_t, "Py_hash_t", sizeof(Py_hash_t));
 
     /* finger + type */
-    SET_FIELD_WITH_TYPE(result, so->finger, finger, PyLong_FromSsize_t, "Py_ssize_t");
+    SET_FIELD_WITH_TYPE(result, so->finger, finger, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* table_ptr + type */
     if (set_ptr_field(result, so->table, "_info_ptr_table") < 0) {
         goto error;
     }
-    SET_FIELD_IN(result, "setentry *", _info_type_table, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, table, "setentry *", sizeof(setentry *));
+
+    if (set_ptr_field(result, so->weakreflist, "_info_ptr_weakreflist") < 0) {
+        goto error;
+    }
+    SET_FIELD_TYPE_ONLY(result, weakreflist, "PyObject *", sizeof(PyObject *));
 
     /* table: список {hash, key (адрес)} + _info_values_table: реальные ключи */
     PyObject *table_entries = NULL;
@@ -229,7 +267,7 @@ get_set_structure(PyObject *self, PyObject *obj)
         goto error;
     }
 
-    SET_FIELD_IN(result, "setentry[]", _info_type_smalltable, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, smalltable, "setentry[]", PySet_MINSIZE * sizeof(setentry));
     SET_FIELD_IN(result, PySet_MINSIZE, _info_size_smalltable, PyLong_FromSsize_t);
 
     /* smalltable: список {hash, key (адрес)} + _info_values_smalltable: реальные ключи */
@@ -251,6 +289,16 @@ get_set_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(small_values);
+
+    PyObject *item_struct = build_setentry_struct_desc();
+    if (item_struct == NULL) {
+        goto error;
+    }
+    if (PyDict_SetItemString(result, "_info_item_struct_setentry", item_struct) < 0) {
+        Py_DECREF(item_struct);
+        goto error;
+    }
+    Py_DECREF(item_struct);
 
     return result;
 

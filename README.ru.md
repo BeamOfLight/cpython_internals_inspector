@@ -69,57 +69,72 @@ cii.show({1:5}, show_comments=True)
 <!-- docsub: include templates/generated/readme_dict/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7c7a3129ac80
+ptr: 0x71aa88c9acc0
 repr: {1: 5}
 
-+----------------------------------------------------------------------------------+
-|                               PyDictObject *object                               |
-+--------------------+-----------+----------------+--------------------------------+
-| type               | field     | value          | comment                        |
-+--------------------+-----------+----------------+--------------------------------+
-| Py_ssize_t         | ma_used   | 1              | Number of items in the         |
-|                    |           |                | dictionary.                    |
-| PyDictKeysObject * | ma_keys   | 0x7c7a2ffe6970 | Shared keys/indices/entries    |
-|                    |           |                | table.                         |
-| PyDictValues *     | ma_values | NULL           | Per-instance values for split  |
-|                    |           |                | dicts, NULL for combined.      |
-+--------------------+-----------+----------------+--------------------------------+
++-----------------------------------------------------------------------------------------------+
+|                                      PyDictObject *object                                     |
++-----------------+--------------------+------+----------------+--------------------------------+
+| field           | type               | size | value          | comment                        |
++-----------------+--------------------+------+----------------+--------------------------------+
+| ma_used         | Py_ssize_t         | 8    | 1              | Number of items in the         |
+|                 |                    |      |                | dictionary.                    |
+| _ma_watcher_tag | uint64_t           | 8    | 0              | Watcher tag (PEP 669, 3.12+).  |
+|                 |                    |      |                | Used by the monitoring API to  |
+|                 |                    |      |                | detect dictionary mutations.   |
+| ma_keys         | PyDictKeysObject * | 8    | 0x71aa887a32d0 | Shared keys/indices/entries    |
+|                 |                    |      |                | table.                         |
+| ma_values       | PyDictValues *     | 8    | NULL           | Per-instance values for split  |
+|                 |                    |      |                | dicts, NULL for combined.      |
++-----------------+--------------------+------+----------------+--------------------------------+
+| total           |                    | 32   |                |                                |
++-----------------+--------------------+------+----------------+--------------------------------+
 
-+-------------------------------------------------------------------------------------+
-|                              PyDictKeysObject *ma_keys                              |
-+------------+----------------------+----------------+--------------------------------+
-| type       | field                | value          | comment                        |
-+------------+----------------------+----------------+--------------------------------+
-| Py_ssize_t | dk_refcnt            | 1              | How many dicts currently share |
-|            |                      |                | this keys object.              |
-| uint8_t    | dk_log2_size         | 3              | Logarithmic size of the hash   |
-|            |                      |                | table (dk_indices).            |
-| uint8_t    | dk_log2_index_bytes  | 3              | Logarithmic size of the hash   |
-|            |                      |                | table (dk_indices) by bytes.   |
-| uint8_t    | dk_kind              | 0              | Kind of keys: 0 / 1 / 2        |
-| uint32_t   | dk_version           | 0              | Version number. Reset to 0 by  |
-|            |                      |                | any modification to keys.      |
-| Py_ssize_t | dk_usable            | 4              | Number of usable entries in    |
-|            |                      |                | dk_entries.                    |
-| Py_ssize_t | dk_nentries          | 1              | Number of used entries in      |
-|            |                      |                | dk_entries.                    |
-| char[]     | dk_indices           | 0x7c7a2ffe6990 | Actual hash table of dk_size   |
-|            |                      |                | entries. It holds indices in   |
-|            |                      |                | dk_entries, or DKIX_EMPTY(-1)  |
-|            |                      |                | or DKIX_DUMMY(-2).             |
-|            |                      |                | PyDictKeyEntry or              |
-|            |                      |                | PyDictUnicodeEntry             |
-|            |                      |                | dk_entries[] array follows     |
-+------------+----------------------+----------------+--------------------------------+
-|            | dk_indices_elem_size | 1              | Size of an element in bytes    |
-|            |                      |                | within the dk_indices array    |
-|            | dk_entries_elem_size | 24             | Size of an element in bytes    |
-|            |                      |                | within the dk_entries array    |
-|            | dk_kind              | GENERAL        | Text version of dk_kind:       |
-|            |                      |                | GENERAL / UNICODE / SPLIT      |
-|            | dk_size              | 8              | 1 << dk_log2_size              |
-|            | dk_index_bytes       | 8              | 1 << dk_log2_index_bytes       |
-+------------+----------------------+----------------+--------------------------------+
++--------------------------------------------------------------------------------------------+
+|                                 PyDictKeysObject *ma_keys                                  |
++----------------------+------------+------+----------------+--------------------------------+
+| field                | type       | size | value          | comment                        |
++----------------------+------------+------+----------------+--------------------------------+
+| dk_refcnt            | Py_ssize_t | 8    | 1              | How many dicts currently share |
+|                      |            |      |                | this keys object.              |
+| dk_log2_size         | uint8_t    | 1    | 3              | Logarithmic size of the hash   |
+|                      |            |      |                | table (dk_indices).            |
+| dk_log2_index_bytes  | uint8_t    | 1    | 3              | Logarithmic size of the hash   |
+|                      |            |      |                | table (dk_indices) by bytes.   |
+| dk_kind              | uint8_t    | 1    | 0              | Kind of keys: 0 / 1 / 2        |
+| dk_version           | uint32_t   | 4    | 0              | Version number. Reset to 0 by  |
+|                      |            |      |                | any modification to keys.      |
+| dk_usable            | Py_ssize_t | 8    | 4              | Number of usable entries in    |
+|                      |            |      |                | dk_entries.                    |
+| dk_nentries          | Py_ssize_t | 8    | 1              | Number of used entries in      |
+|                      |            |      |                | dk_entries.                    |
+| dk_indices           | char[]     | 32   | 0x71aa887a32f0 | Actual hash table of dk_size   |
+|                      |            |      |                | entries. It holds indices in   |
+|                      |            |      |                | dk_entries, or DKIX_EMPTY(-1)  |
+|                      |            |      |                | or DKIX_DUMMY(-2).             |
+|                      |            |      |                | PyDictKeyEntry or              |
+|                      |            |      |                | PyDictUnicodeEntry             |
+|                      |            |      |                | dk_entries[] array follows     |
++----------------------+------------+------+----------------+--------------------------------+
+| dk_indices_elem_size |            |      | 1              |                                |
+| dk_kind              |            |      | GENERAL        | Kind of keys: 0 / 1 / 2        |
+| dk_size              |            |      | 8              |                                |
+| dk_index_bytes       |            |      | 8              |                                |
++----------------------+------------+------+----------------+--------------------------------+
+| total                |            | 63   |                |                                |
++----------------------+------------+------+----------------+--------------------------------+
+
++------------------------------------------------------------------------------+
+|                                PyDictKeyEntry                                |
++----------+------------+------+-----------------------------------------------+
+| field    | type       | size | comment                                       |
++----------+------------+------+-----------------------------------------------+
+| me_hash  | Py_hash_t  | 8    | Cached hash of the key (PyDictKeyEntry only). |
+| me_key   | PyObject * | 8    | Pointer to the key object.                    |
+| me_value | PyObject * | 8    | Pointer to the value object.                  |
++----------+------------+------+-----------------------------------------------+
+| total    |            | 24   |                                               |
++----------+------------+------+-----------------------------------------------+
 
      +------------+
      |  int8_t[]  |
@@ -137,13 +152,13 @@ repr: {1: 5}
 | 7 || EMPTY      |
 +---++------------+
 
-     +-----------------------------+
-     | PyDictKeyEntry[] dk_entries |
-+---++------+----------+-----------++---------+-----------+
-| n || hash |  me_key  |  me_value || *me_key | *me_value |
-+---++------+----------+-----------++---------+-----------+
-| 0 || 0x1  | 0xad7e70 |  0xad7ef0 ||    1    |     5     |
-+---++------+----------+-----------++---------+-----------+
+     +-------------------------------+
+     |  PyDictKeyEntry[] dk_entries  |
++---++---------+----------+----------++---------+-----------+
+| n || me_hash |  me_key  | me_value || *me_key | *me_value |
++---++---------+----------+----------++---------+-----------+
+| 0 ||   0x1   | 0xad7e70 | 0xad7ef0 ||    1    |     5     |
++---++---------+----------+----------++---------+-----------+
 
 ```
 <!-- docsub: end #code -->
@@ -165,35 +180,51 @@ cii.show(set("abc"), show_comments=True)
 <!-- docsub: include templates/generated/readme_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x7e2f1b811b60
-repr: {'a', 'b', 'c'}
+ptr: 0x7d42266119a0
+repr: {'c', 'b', 'a'}
 
-+-------------------------------------------------------------------------------------+
-|                                 PySetObject *object                                 |
-+------------+------------+----------------+------------------------------------------+
-| type       | field      | value          | comment                                  |
-+------------+------------+----------------+------------------------------------------+
-| Py_ssize_t | fill       | 3              | Number of filled slots (active + dummy). |
-|            |            |                | Resize is triggered when fill > mask/2.  |
-| Py_ssize_t | used       | 3              | Number of active entries (len of the     |
-|            |            |                | set).                                    |
-| Py_ssize_t | mask       | 0x7            | Mask for table index: idx = hash & mask. |
-| Py_hash_t  | hash       | -0x1           | Cached hash of the frozenset (-1 if not  |
-|            |            |                | yet computed). For a regular set this    |
-|            |            |                | field is not used.                       |
-| Py_ssize_t | finger     | 0              | Search finger: starting index for the    |
-|            |            |                | next lookup.                             |
-| setentry * | table      | 0x7e2f1b811ba0 | Hash table with mask+1 entries. Entries  |
-|            |            |                | are setentry {key, hash}. key == NULL    |
-|            |            |                | means empty slot, key == _PySet_Dummy    |
-|            |            |                | means deleted slot.                      |
-| setentry[] | smalltable | 0x7e2f1b811ba0 | The table points to a fixed-size         |
-|            |            |                | smalltable for small tables or to        |
-|            |            |                | additional malloc'ed memory for bigger   |
-|            |            |                | tables. The table pointer is never NULL  |
-|            |            |                | which saves us from repeated runtime     |
-|            |            |                | null-tests.                              |
-+------------+------------+----------------+------------------------------------------+
++---------------------------------------------------------------------------------------------+
+|                                     PySetObject *object                                     |
++-------------+------------+------+----------------+------------------------------------------+
+| field       | type       | size | value          | comment                                  |
++-------------+------------+------+----------------+------------------------------------------+
+| fill        | Py_ssize_t | 8    | 3              | Number of filled slots (active + dummy). |
+|             |            |      |                | Resize is triggered when fill > mask/2.  |
+| used        | Py_ssize_t | 8    | 3              | Number of active entries (len of the     |
+|             |            |      |                | set).                                    |
+| mask        | Py_ssize_t | 8    | 0x7            | Mask for table index: idx = hash & mask. |
+| hash        | Py_hash_t  | 8    | -0x1           | Cached hash of the frozenset (-1 if not  |
+|             |            |      |                | yet computed). For a regular set this    |
+|             |            |      |                | field is not used.                       |
+| finger      | Py_ssize_t | 8    | 0              | Search finger: starting index for the    |
+|             |            |      |                | next lookup.                             |
+| table       | setentry * | 8    | 0x7d42266119e0 | Hash table with mask+1 entries. Entries  |
+|             |            |      |                | are setentry {key, hash}. key == NULL    |
+|             |            |      |                | means empty slot, key == _PySet_Dummy    |
+|             |            |      |                | means deleted slot.                      |
+| smalltable  | setentry[] | 128  | 0x7d42266119e0 | The table points to a fixed-size         |
+|             |            |      |                | smalltable for small tables or to        |
+|             |            |      |                | additional malloc'ed memory for bigger   |
+|             |            |      |                | tables. The table pointer is never NULL  |
+|             |            |      |                | which saves us from repeated runtime     |
+|             |            |      |                | null-tests.                              |
+| weakreflist | PyObject * | 8    | NULL           | List of weak references to the object    |
+|             |            |      |                | (NULL if none). Used by weakref.ref /    |
+|             |            |      |                | weakref.WeakSet.                         |
++-------------+------------+------+----------------+------------------------------------------+
+| total       |            | 184  |                |                                          |
++-------------+------------+------+----------------+------------------------------------------+
+
++--------------------------------------------------------+
+|                        setentry                        |
++-------+------------+------+----------------------------+
+| field | type       | size | comment                    |
++-------+------------+------+----------------------------+
+| hash  | Py_hash_t  | 8    | Cached hash of the key.    |
+| key   | PyObject * | 8    | Pointer to the key object. |
++-------+------------+------+----------------------------+
+| total |            | 16   |                            |
++-------+------------+------+----------------------------+
 
      +--------------------------------+
      |      setentry *smalltable      |
@@ -201,12 +232,12 @@ repr: {'a', 'b', 'c'}
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
 | 0 || 0x0                 | NULL     ||      |
-| 1 || 0x0                 | NULL     ||      |
+| 1 || 0x23a8541910aff071  | 0xae8350 ||  c   |
 | 2 || 0x0                 | NULL     ||      |
-| 3 || -0x5c3c6cbe2af127ad | 0xae82f0 ||  a   |
+| 3 || -0x418b9d34ba8b9bed | 0xae8320 ||  b   |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || -0x2acbb189965ddfd3 | 0xae8320 ||  b   |
-| 6 || -0x4c5c5311ff788a6a | 0xae8350 ||  c   |
+| 5 || 0x0                 | NULL     ||      |
+| 6 || -0x352ac73e65a7ad0a | 0xae82f0 ||  a   |
 | 7 || 0x0                 | NULL     ||      |
 +---++---------------------+----------++------+
 
@@ -230,23 +261,25 @@ cii.show([1, 2, 3], show_comments=True)
 <!-- docsub: include templates/generated/readme_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7e028429aa40
+ptr: 0x719e2679a140
 repr: [1, 2, 3]
 
-+-------------------------------------------------------------------------------------+
-|                                 PyListObject *object                                |
-+-------------+-----------+----------------+------------------------------------------+
-| type        | field     | value          | comment                                  |
-+-------------+-----------+----------------+------------------------------------------+
-| Py_ssize_t  | ob_size   | 3              | Number of items in the list (len of the  |
-|             |           |                | list).                                   |
-| Py_ssize_t  | allocated | 4              | Number of slots allocated in ob_item[].  |
-|             |           |                | ob_size <= allocated. Resize is          |
-|             |           |                | triggered when ob_size == allocated.     |
-| PyObject ** | ob_item   | 0x7e02834b9350 | Array of PyObject * pointers with        |
-|             |           |                | allocated slots. Only the first ob_size  |
-|             |           |                | slots are in use; the rest are NULL.     |
-+-------------+-----------+----------------+------------------------------------------+
++--------------------------------------------------------------------------------------------+
+|                                    PyListObject *object                                    |
++-----------+-------------+------+----------------+------------------------------------------+
+| field     | type        | size | value          | comment                                  |
++-----------+-------------+------+----------------+------------------------------------------+
+| ob_size   | Py_ssize_t  | 8    | 3              | Number of items in the list (len of the  |
+|           |             |      |                | list).                                   |
+| allocated | Py_ssize_t  | 8    | 4              | Number of slots allocated in ob_item[].  |
+|           |             |      |                | ob_size <= allocated. Resize is          |
+|           |             |      |                | triggered when ob_size == allocated.     |
+| ob_item   | PyObject ** | 8    | 0x719e2709e3b0 | Array of PyObject * pointers with        |
+|           |             |      |                | allocated slots. Only the first ob_size  |
+|           |             |      |                | slots are in use; the rest are NULL.     |
++-----------+-------------+------+----------------+------------------------------------------+
+| total     |             | 24   |                |                                          |
++-----------+-------------+------+----------------+------------------------------------------+
 
      +--------------------+
      | PyObject **ob_item |
@@ -282,30 +315,26 @@ type: int
 ptr: 0xad7e70
 repr: 1
 
-+--------------------------------------------------------------------------------------+
-|                                 PyLongObject *object                                 |
-+-----------+--------------------+----------+------------------------------------------+
-| type      | field              | value    | comment                                  |
-+-----------+--------------------+----------+------------------------------------------+
-| digit *   | ob_digit           | 0xad7e88 | Array of digits (base 2**PyLong_SHIFT).  |
-|           |                    |          | The least significant digit is           |
-|           |                    |          | ob_digit[0].                             |
-| uintptr_t | lv_tag             | 12       | uintptr_t lv_tag (3.12+ only):           |
-+-----------+--------------------+----------+------------------------------------------+
-|           | digit_size         | 4        | Size of one digit in bytes               |
-|           |                    |          | (sizeof(digit)).                         |
-|           | ndigits            | 1        | Number of digits in ob_digit[].          |
-|           | layout             | compact  | Internal layout of PyLongObject: compact |
-|           |                    |          | (_PyLongValue with lv_tag)               |
-|           | bits_per_digit     | 30       | Number of bits per digit (PyLong_SHIFT). |
-|           |                    |          | 30 on most platforms, 15 on some.        |
-|           | sign               | 0        | Sign: 0 — positive, 1 — zero, 2 —        |
-|           |                    |          | negative.                                |
-|           | lv_tag_digit_count | 1        | Digit count extracted from lv_tag        |
-|           |                    |          | (lv_tag >> 3).                           |
-|           | lv_tag_sign_bits   | 0        | Sign bits extracted from lv_tag (lv_tag  |
-|           |                    |          | & 3).                                    |
-+-----------+--------------------+----------+------------------------------------------+
++---------------------------------------------------------------------------------------------+
+|                                     PyLongObject *object                                    |
++--------------------+-----------+------+----------+------------------------------------------+
+| field              | type      | size | value    | comment                                  |
++--------------------+-----------+------+----------+------------------------------------------+
+| ob_digit           | digit *   | 8    | 0xad7e88 | Array of digits (base 2**PyLong_SHIFT).  |
+|                    |           |      |          | The least significant digit is           |
+|                    |           |      |          | ob_digit[0].                             |
+| lv_tag             | uintptr_t | 8    | 12       | uintptr_t lv_tag (3.12+ only):           |
++--------------------+-----------+------+----------+------------------------------------------+
+| digit_size         |           |      | 4        |                                          |
+| ndigits            |           |      | 1        |                                          |
+| layout             |           |      | compact  |                                          |
+| bits_per_digit     |           |      | 30       |                                          |
+| sign               |           |      | 0        |                                          |
+| lv_tag_digit_count |           |      | 1        |                                          |
+| lv_tag_sign_bits   |           |      | 0        |                                          |
++--------------------+-----------+------+----------+------------------------------------------+
+| total              |           | 16   |          |                                          |
++--------------------+-----------+------+----------+------------------------------------------+
 
      +-----------------+
      | digit *ob_digit |
@@ -351,9 +380,9 @@ To:   (1,)
 
 Values changed:
   *ob_item[0]                                      a => 1
-  _info_ptr                           0x71f66fd21800 => 0x71f66fe1a0c0
-  _info_ptr_ob_item                   0x71f66fd21820 => 0x71f66fe1a0e0
-  ob_hash                         0xaf17007c13bb2da0 => 0xa3cb0227e5be44b1
+  _info_ptr                           0x7bb981a21980 => 0x7bb981b1a0c0
+  _info_ptr_ob_item                   0x7bb981a219a0 => 0x7bb981b1a0e0
+  ob_hash                         0x55cbbc0a32c228b5 => 0xa3cb0227e5be44b1
   ob_item[0]                                0xae82f0 => 0xad7e70
   ob_size                                          2 => 1
 Iterable item removed:
@@ -397,8 +426,8 @@ s.add(1)
 <!-- docsub: begin #code -->
 <!-- docsub: include templates/generated/readme_tracker/0_out_py314.tmpl -->
 ```
-From: {'n', 'l', 'o', 'e', 'm'}
-To:   {1, 'n', 'l', 'o', 'e', 'm'}
+From: {'e', 'o', 'n', 'l', 'm'}
+To:   {1, 'e', 'o', 'n', 'l', 'm'}
 
 Values changed:
   _info_values_table[1]                             NULL => 1
@@ -438,33 +467,42 @@ d["a"] = 20
 <!-- docsub: include templates/generated/readme_tracker_dict_emulate_probing/0_out_py314.tmpl -->
 ```
 Probing for key 'a'
-  hash = 0x362578fba988914
+  hash = -0x10744649a4dc322f
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 4
-  initial perturb = hash & 0xffffffffffffffff = 0x362578fba988914
+  initial i = hash & mask = 1
+  initial perturb = hash & 0xffffffffffffffff = 0xef8bb9b65b23cdd1
   next_i = (5 * i + 1 + perturb) & mask
 
-+-----------------------------------------------------+
-|                    Probing steps                    |
-+---+---+-----------+---------------------------------+
-| n | i | perturb   | comment                         |
-+---+---+-----------+---------------------------------+
-| 0 | 4 | 0x362578f | ix = dk_indices[4] = -1 (EMPTY) |
-|   |   | ba988914  | KEY_NOT_FOUND                   |
-+---+---+-----------+---------------------------------+
++------------------------------------------------------------------------+
+|                             Probing steps                              |
++---+---+-----------+----------------------------------------------------+
+| n | i | perturb   | comment                                            |
++---+---+-----------+----------------------------------------------------+
+| 0 | 1 | 0xef8bb9b | ix = dk_indices[1] = 0                             |
+|   |   | 65b23cdd1 | dk_entries[0].hash = 0x1 differs from              |
+|   |   |           | -0x10744649a4dc322f                                |
+|   |   |           | next_perturb = 0xef8bb9b65b23cdd1 >> 5 =           |
+|   |   |           | 0x77c5dcdb2d91e6e                                  |
+|   |   |           | next_i = (5*1 + 1 + 0x77c5dcdb2d91e6e) & 0x7 = 4   |
+|   |   |           | HASH_DIFFERS => continue probing                   |
++---+---+-----------+----------------------------------------------------+
+| 1 | 4 | 0x77c5dcd | ix = dk_indices[4] = -1 (EMPTY)                    |
+|   |   | b2d91e6e  | KEY_NOT_FOUND                                      |
++---+---+-----------+----------------------------------------------------+
 
 From: {1: 10}
 To:   {1: 10, 'a': 20}
 
 Values changed:
-  INFO: ma_keys->dk_indices[4]                            EMPTY => 1
-  ma_keys->dk_indices[4]                                     -1 => 1
-  ma_keys->dk_nentries                                        1 => 2
-  ma_keys->dk_usable                                          4 => 3
-  ma_used                                                     1 => 2
+  INFO: ma_keys->dk_indices[4]                              EMPTY => 1
+  ma_keys->dk_indices[4]                                       -1 => 1
+  ma_keys->dk_nentries                                          1 => 2
+  ma_keys->dk_usable                                            4 => 3
+  ma_keys._info_tsize_dk_indices                               32 => 56
+  ma_used                                                       1 => 2
 Iterable item added:
-  *ma_keys->dk_entries[1]        {'me_key': 'a', 'me_value': 20}
-  ma_keys->dk_entries[1]         {'hash': 243853604653926676, 'me_key': 11436784, 'me_value': 11370704}
+  *ma_keys->dk_entries[1]          {'me_key': 'a', 'me_value': 20}
+  ma_keys->dk_entries[1]           {'me_hash': -1185649884017734191, 'me_key': 11436784, 'me_value': 11370704}
 
 ```
 <!-- docsub: end #code -->

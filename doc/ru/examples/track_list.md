@@ -72,18 +72,20 @@ l.show()
 <!-- docsub: include templates/generated/examples_track_list/1_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x78f29ab9eac0
+ptr: 0x7674fd89a0c0
 repr: [1, 2, 3, 4]
 
-+------------------------------------------+
-|           PyListObject *object           |
-+-------------+-----------+----------------+
-| type        | field     | value          |
-+-------------+-----------+----------------+
-| Py_ssize_t  | ob_size   | 4              |
-| Py_ssize_t  | allocated | 4              |
-| PyObject ** | ob_item   | 0x78f299d71370 |
-+-------------+-----------+----------------+
++-------------------------------------------------+
+|               PyListObject *object              |
++-----------+-------------+------+----------------+
+| field     | type        | size | value          |
++-----------+-------------+------+----------------+
+| ob_size   | Py_ssize_t  | 8    | 4              |
+| allocated | Py_ssize_t  | 8    | 4              |
+| ob_item   | PyObject ** | 8    | 0x7674fd91a3b0 |
++-----------+-------------+------+----------------+
+| total     |             | 24   |                |
++-----------+-------------+------+----------------+
 
      +--------------------+
      | PyObject **ob_item |
@@ -164,7 +166,7 @@ From: [1, 2, 3]
 To:   []
 
 Values changed:
-  _info_ptr_ob_item                   0x78f299d71370 => NULL
+  _info_ptr_ob_item                   0x7674fd91a3b0 => NULL
   allocated                                        4 => 0
   ob_size                                          3 => 0
 Iterable item removed:

@@ -19,22 +19,25 @@ From: {'one': 1, 'tmp': 2}
 To:   {'one': 1, 'tmp': 2, 1: 1}
 
 Values changed:
-  INFO: ma_keys->dk_indices[1]                                  EMPTY => 2
-  INFO: ma_keys->dk_kind                                      UNICODE => GENERAL
-  _info_ptr_ma_keys                                    0x784e66439430 => 0x784e66483730
-  ma_keys->dk_indices[1]                                           -1 => 2
-  ma_keys->dk_kind                                                  1 => 0
-  ma_keys->dk_nentries                                              2 => 3
-  ma_keys->dk_usable                                                3 => 2
-  ma_keys._info_dk_entries_elem_size                               16 => 24
-  ma_keys._info_dk_entries_elem_type               PyDictUnicodeEntry => PyDictKeyEntry
-  ma_keys._info_ptr_dk_indices                         0x784e66439450 => 0x784e66483750
-  ma_used                                                           2 => 3
+  INFO: ma_keys->dk_indices[1]                                                        EMPTY => 2
+  INFO: ma_keys->dk_kind                                                            UNICODE => GENERAL
+  _info_ptr_ma_keys                                                          0x7bef87f37a30 => 0x7bef87bc0030
+  ma_keys->dk_indices[1]                                                                 -1 => 2
+  ma_keys->dk_kind                                                                        1 => 0
+  ma_keys->dk_nentries                                                                    2 => 3
+  ma_keys->dk_usable                                                                      3 => 2
+  ma_keys._info_item_struct_dk_entries._info_tsize                                       16 => 24
+  ma_keys._info_item_struct_dk_entries._info_type                        PyDictUnicodeEntry => PyDictKeyEntry
+  ma_keys._info_ptr_dk_indices                                               0x7bef87f37a50 => 0x7bef87bc0050
+  ma_keys._info_tsize_dk_indices                                                         40 => 80
+  ma_used                                                                                 2 => 3
 Iterable item added:
-  *ma_keys->dk_entries[2]                {'me_key': 1, 'me_value': 1}
-  ma_keys->dk_entries[2]               {'hash': 1, 'me_key': 11370096, 'me_value': 11370096}
+  *ma_keys->dk_entries[2]                                      {'me_key': 1, 'me_value': 1}
+  ma_keys->dk_entries[2]                                     {'me_hash': 1, 'me_key': 11370096, 'me_value': 11370096}
 Dictionary item added:
-  ma_keys->dk_entries[0].hash
-  ma_keys->dk_entries[1].hash
+  ma_keys->dk_entries[0].me_hash
+  ma_keys->dk_entries[1].me_hash
+  ma_keys._info_item_struct_dk_entries._info_tsize_me_hash
+  ma_keys._info_item_struct_dk_entries._info_type_me_hash
 
 ```

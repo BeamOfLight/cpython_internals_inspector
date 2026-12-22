@@ -40,14 +40,49 @@ def _get_set_object_table(
             "The table pointer is never NULL which saves us from repeated "
             "runtime null-tests."
         ),
+        "weakreflist": (
+            "List of weak references to the object (NULL if none). "
+            "Used by weakref.ref / weakref.WeakSet."
+        ),
     }
 
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("fill", "used", "mask", "hash", "finger", "table", "smalltable"),
+        fields=(
+            "fill",
+            "used",
+            "mask",
+            "hash",
+            "finger",
+            "table",
+            "smalltable",
+            "weakreflist",
+        ),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
+    )
+    return table
+
+
+def _get_set_item_struct_table(
+    structure: struct_set.SetStructure,
+    show_comments: bool = True,
+) -> PrettyTable:
+    item_struct = structure["_info_item_struct_setentry"]
+
+    comments = {
+        "hash": "Cached hash of the key.",
+        "key": "Pointer to the key object.",
+    }
+
+    table = utils._create_base_structure_table(
+        title=item_struct["_info_type"],
+        src=item_struct,
+        fields=("hash", "key"),
+        comments=comments if show_comments else {},
+        max_width={"comment": 50},
+        show_value=False,
     )
     return table
 
@@ -103,6 +138,7 @@ def inspect_set(
     parts = [
         utils._get_greeting(structure),
         str(_get_set_object_table(structure, show_comments)),
+        str(_get_set_item_struct_table(structure, show_comments)),
         _get_set_table_str(structure, is_smalltable=True),
     ]
 

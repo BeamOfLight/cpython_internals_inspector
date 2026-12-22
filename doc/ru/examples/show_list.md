@@ -34,18 +34,20 @@ cii.show([1,2,3])
 <!-- docsub: include templates/generated/examples_show_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x70cda9f9aac0
+ptr: 0x765cb479e140
 repr: [1, 2, 3]
 
-+------------------------------------------+
-|           PyListObject *object           |
-+-------------+-----------+----------------+
-| type        | field     | value          |
-+-------------+-----------+----------------+
-| Py_ssize_t  | ob_size   | 3              |
-| Py_ssize_t  | allocated | 4              |
-| PyObject ** | ob_item   | 0x70cda916d350 |
-+-------------+-----------+----------------+
++-------------------------------------------------+
+|               PyListObject *object              |
++-----------+-------------+------+----------------+
+| field     | type        | size | value          |
++-----------+-------------+------+----------------+
+| ob_size   | Py_ssize_t  | 8    | 3              |
+| allocated | Py_ssize_t  | 8    | 4              |
+| ob_item   | PyObject ** | 8    | 0x765cb50423b0 |
++-----------+-------------+------+----------------+
+| total     |             | 24   |                |
++-----------+-------------+------+----------------+
 
      +--------------------+
      | PyObject **ob_item |

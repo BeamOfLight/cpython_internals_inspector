@@ -60,11 +60,22 @@ def _ptr_format(ptr: Any) -> str:
     return repr(ptr)
 
 
-def _add_row(table: PrettyTable, comments: dict[str, str], field: str, row: list):
-    new_row = row.copy()
+def _add_row(
+    table: PrettyTable,
+    comments: dict[str, str],
+    field: str,
+    type_str: str = "",
+    size: int | str = "",
+    value: object = "",
+    *,
+    show_value: bool = True,
+) -> None:
+    row: list[object] = [field, type_str, size]
+    if show_value:
+        row.append(value)
     if comments:
-        new_row.append(comments.get(field, ""))
-    table.add_row(new_row)
+        row.append(comments.get(field, ""))
+    table.add_row(row)
 
 
 def _create_base_structure_table(
@@ -74,9 +85,12 @@ def _create_base_structure_table(
     comments: dict[str, str],
     max_width: dict[str, int] | None = None,
     extra_fields: Iterable[str] | None = None,
+    show_value: bool = True,
 ) -> PrettyTable:
 
-    field_names = ["type", "field", "value"]
+    field_names = ["field", "type", "size"]
+    if show_value:
+        field_names.append("value")
     if comments:
         field_names.append("comment")
 
@@ -84,6 +98,7 @@ def _create_base_structure_table(
     if max_width:
         table.max_width = max_width
 
+    total_size = 0
     for field in fields:
         if f"_info_type_{field}" not in src:
             continue
@@ -93,22 +108,45 @@ def _create_base_structure_table(
         elif field in src:
             value = str(src[field])
         else:
-            continue
+            if show_value:
+                continue
+            value = ""
 
-        _add_row(table, comments, field, row=[src[f"_info_type_{field}"], field, value])
+        raw_size = src.get(f"_info_tsize_{field}", 0)
+        type_size = raw_size if isinstance(raw_size, int) else 0
+        total_size += type_size
+
+        _add_row(
+            table,
+            comments,
+            field,
+            str(src[f"_info_type_{field}"]),
+            type_size,
+            value,
+            show_value=show_value,
+        )
 
     if extra_fields:
         table.add_divider()
-
         for extra_field in extra_fields:
             cutted_field_name = extra_field.removeprefix("_info_")
-
             _add_row(
                 table,
                 comments,
-                extra_field,
-                row=["", cutted_field_name, src.get(extra_field)],
+                cutted_field_name,
+                value=src.get(extra_field),
+                show_value=show_value,
             )
+
+    if total_size:
+        table.add_divider()
+        _add_row(
+            table,
+            comments,
+            "total",
+            size=str(total_size),
+            show_value=show_value,
+        )
 
     return table
 

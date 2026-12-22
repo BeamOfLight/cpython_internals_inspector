@@ -27,16 +27,32 @@ int set_ptr_field(PyObject *parent, void *ptr, const char *name);
         Py_DECREF(_v);                                                       \
     } while (0)
 
-#define SET_FIELD_WITH_TYPE(parent, expr, field, conv, type_str)             \
-    do {                                                                     \
-        SET_FIELD_IN((parent), (expr), field, conv);                         \
-        PyObject *_t = PyUnicode_FromString(type_str);                       \
-        if (_t == NULL ||                                                    \
-            PyDict_SetItemString((parent), "_info_type_" #field, _t) < 0) {  \
-            Py_XDECREF(_t);                                                  \
-            goto error;                                                      \
-        }                                                                    \
-        Py_DECREF(_t);                                                       \
+
+/* Пишет только _info_type_<field> и _info_tsize_<field>, без значения. */
+#define SET_FIELD_TYPE_ONLY(parent, field, type_str, size_expr)               \
+    do {                                                                      \
+        PyObject *_t = PyUnicode_FromString(type_str);                        \
+        if (_t == NULL ||                                                     \
+            PyDict_SetItemString((parent), "_info_type_" #field, _t) < 0) {   \
+            Py_XDECREF(_t);                                                   \
+            goto error;                                                       \
+        }                                                                     \
+        Py_DECREF(_t);                                                        \
+        PyObject *_s = PyLong_FromSize_t((size_t)(size_expr));                \
+        if (_s == NULL ||                                                     \
+            PyDict_SetItemString((parent), "_info_tsize_" #field, _s) < 0) {  \
+            Py_XDECREF(_s);                                                   \
+            goto error;                                                       \
+        }                                                                     \
+        Py_DECREF(_s);                                                        \
     } while (0)
+
+
+#define SET_FIELD_WITH_TYPE(parent, expr, field, conv, type_str, size_expr)   \
+    do {                                                                      \
+        SET_FIELD_IN((parent), (expr), field, conv);                          \
+        SET_FIELD_TYPE_ONLY((parent), field, type_str, size_expr);            \
+    } while (0)
+
 
 #endif /* cpython_internals_inspector_UTILS_H */
