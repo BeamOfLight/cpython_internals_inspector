@@ -162,14 +162,14 @@ def test_get_structure_dk_entries_general_has_hash():
     result = get_structure({1: 1})
     entries = result["ma_keys"]["dk_entries"]
     assert len(entries) == 1
-    assert "hash" in entries[0]
+    assert "me_hash" in entries[0]
 
 
 def test_get_structure_dk_entries_unicode_no_hash():
     result = get_structure({"a": 1})
     entries = result["ma_keys"]["dk_entries"]
     assert len(entries) == 1
-    assert "hash" not in entries[0]
+    assert "me_hash" not in entries[0]
 
 
 def test_get_structure_dk_entries_only_addresses():

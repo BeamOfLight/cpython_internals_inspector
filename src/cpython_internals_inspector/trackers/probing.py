@@ -198,8 +198,8 @@ def emulate_probing(
                 if value_entry is not None:
                     entry_key = value_entry.get("me_key")
 
-            if "hash" in entry:
-                entry_hash = entry["hash"]
+            if "me_hash" in entry:
+                entry_hash = entry["me_hash"]
             elif entry_key is not None:
                 entry_hash = hash(entry_key)
             else:

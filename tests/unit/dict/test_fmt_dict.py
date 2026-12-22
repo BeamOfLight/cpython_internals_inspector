@@ -46,8 +46,8 @@ def keys_general() -> dict:
         "_info_dk_indices_elem_size": 1,
         "_info_dk_indices_elem_type": "int8_t",
         "dk_entries": [
-            {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000},
-            {"hash": 0x2222, "me_key": 0x2001, "me_value": 0x3001},
+            {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000},
+            {"me_hash": 0x2222, "me_key": 0x2001, "me_value": 0x3001},
         ],
         "_info_values_dk_entries": [
             {"me_key": "a", "me_value": 1},
@@ -298,7 +298,7 @@ def test_key_indices_table_with_dummy(keys_general):
 
 def test_entries_struct_field_names_general():
     fields = fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
-    assert fields == ["hash", "me_key", "me_value"]
+    assert fields == ["me_hash", "me_key", "me_value"]
 
 
 def test_entries_struct_field_names_unicode():
@@ -339,7 +339,7 @@ def test_entries_extra_field_names_with_incorrect_value():
 def test_key_entries_table_general(keys_general):
     text = fmt_dict._getstruct_dict_key_entries_table_str(keys_general)
     assert "PyDictKeyEntry[] dk_entries" in text
-    assert "hash" in text
+    assert "me_hash" in text
     assert "me_key" in text
 
 
@@ -467,15 +467,15 @@ def test_inspect_dict_empty():
 def test_inspect_dict_sections_count_general(structure_general):
     out = fmt_dict.inspect_dict(structure_general)
     parts = out.split("\n\n")
-    # greeting + 4 таблицы (object, ma_keys, dk_indices, dk_entries)
-    assert len(parts) == 5
+    # greeting + 5 таблицы (object, ma_keys, dk_indices, PyDictKeyEntry, dk_entries)
+    assert len(parts) == 6
 
 
 def test_inspect_dict_sections_count_split(structure_split):
     out = fmt_dict.inspect_dict(structure_split)
     parts = out.split("\n\n")
-    # greeting + 6 таблиц (object, ma_keys, dk_indices, dk_entries, ma_values, values)
-    assert len(parts) == 7
+    # greeting + 7 таблиц (object, ma_keys, dk_indices, PyDictKeyEntry, dk_entries, ma_values, values)
+    assert len(parts) == 8
 
 
 # ---------------------------------------------------------------------------
@@ -505,21 +505,21 @@ def test_entry_struct_row_none_unicode():
 
 def test_entry_struct_row_general():
     """GENERAL: hash, me_key, me_value в hex."""
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["0x1111", "0x2000", "0x3000"]
 
 
 def test_entry_struct_row_general_none_values():
     """GENERAL с None в me_key/me_value -> NULL."""
-    entry = {"hash": 0x1111, "me_key": None, "me_value": None}
+    entry = {"me_hash": 0x1111, "me_key": None, "me_value": None}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["0x1111", "NULL", "NULL"]
 
 
 def test_entry_struct_row_general_negative_hash():
     """GENERAL с отрицательным hash -> -0x2."""
-    entry = {"hash": -2, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": -2, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row[0] == "-0x2"
 
@@ -578,7 +578,7 @@ def test_entry_extra_row_none_unicode():
 
 def test_entry_extra_row_general():
     """GENERAL: comment_key, comment_value."""
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "a", "me_value": 1}
     row = fmt_dict._entry_extra_row(
         entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY
@@ -588,14 +588,14 @@ def test_entry_extra_row_general():
 
 def test_entry_extra_row_general_value_entry_none():
     """GENERAL с value_entry=None -> пустые comment_key/comment_value."""
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["", ""]
 
 
 def test_entry_extra_row_general_long_values_cut():
     """GENERAL: длинные значения обрезаются через _cut_long_str."""
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "x" * 100, "me_value": "y" * 100}
     row = fmt_dict._entry_extra_row(
         entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY
@@ -608,7 +608,7 @@ def test_entry_extra_row_general_long_values_cut():
 
 def test_entry_extra_row_general_non_str_values():
     """GENERAL: нестроковые значения форматируются через repr."""
-    entry = {"hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
+    entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": (1, 2), "me_value": [3, 4]}
     row = fmt_dict._entry_extra_row(
         entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY

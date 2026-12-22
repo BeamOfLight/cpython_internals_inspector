@@ -647,3 +647,42 @@ def test_join_tables_many_tables():
     heights = [len(str(t).split("\n")) for t in tables]
     expected = max(h + o for h, o in zip(heights, offsets))
     assert len(lines) == expected
+
+
+def test_create_base_structure_table_no_value_shows_empty_value():
+    src = {
+        "_info_type_foo": "int",
+    }
+
+    table = utils._create_base_structure_table(
+        title="T",
+        src=src,
+        fields=("foo",),
+        comments={},
+        show_value=False,
+    )
+
+    rows = table.rows
+    assert len(rows) == 1
+    assert rows[0][0] == "foo"  # field
+    assert rows[0][1] == "int"  # type
+    assert rows[0][2] == 0  # size (нет _info_tsize_foo → 0)
+    # колонки value нет — show_value=False
+    assert table.field_names == ["field", "type", "size"]
+
+
+def test_create_base_structure_table_value_missing_skips_field():
+    src = {
+        "_info_type_foo": "int",
+    }
+
+    table = utils._create_base_structure_table(
+        title="T",
+        src=src,
+        fields=("foo",),
+        comments={},
+        show_value=True,
+    )
+
+    assert table.rows == []  # поле пропущено — нет значения
+    assert table.field_names == ["field", "type", "size", "value"]

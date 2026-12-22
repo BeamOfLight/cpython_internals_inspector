@@ -62,7 +62,6 @@ def _getstruct_dict_keys_object_table(
             "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
         ),
         "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
-        "_info_dk_entries_elem_size": "Size of an element in bytes within the dk_entries array",
         "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
         "_info_dk_size": "1 << dk_log2_size",
         "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
@@ -85,7 +84,6 @@ def _getstruct_dict_keys_object_table(
         max_width={"comment": 30, "field": 20, "value": 14},
         extra_fields=[
             "_info_dk_indices_elem_size",
-            "_info_dk_entries_elem_size",
             "_info_dk_kind",
             "_info_dk_size",
             "_info_dk_index_bytes",
@@ -128,7 +126,7 @@ def _getstruct_dict_key_indices_table_str(keys: struct_dict.MaKeys) -> str:
 
 def _entries_struct_field_names(dk_entries_elem_type: str) -> list[str]:
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
-        return ["hash", "me_key", "me_value"]
+        return ["me_hash", "me_key", "me_value"]
     elif dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_UNICODE:
         return ["me_key", "me_value"]
     else:
@@ -161,7 +159,7 @@ def _entry_struct_row(
 
     if dk_entries_elem_type == DK_ENTRIES_ELEM_TYPE_KEY:
         return [
-            utils._hex_format(entry["hash"]),
+            utils._hex_format(entry["me_hash"]),
             me_key,
             me_value,
         ]
@@ -204,6 +202,34 @@ def _entry_extra_row(
     key_obj = value_entry.get("me_key") if value_entry else None
     hash_from_key = utils._hex_format(hash(key_obj)) if key_obj is not None else ""
     return [comment_key, comment_value, hash_from_key]
+
+
+def _getstruct_dict_item_struct_table(
+    keys: struct_dict.MaKeys,
+    show_comments: bool = True,
+) -> PrettyTable:
+    item_struct = keys["_info_item_struct_dk_entries"]
+    item_type = item_struct["_info_type"]
+
+    comments = {
+        "me_hash": "Cached hash of the key (PyDictKeyEntry only).",
+        "me_key": "Pointer to the key object.",
+        "me_value": "Pointer to the value object.",
+    }
+
+    fields: tuple[str, ...] = ("me_key", "me_value")
+    if "_info_type_me_hash" in item_struct:
+        fields = ("me_hash", "me_key", "me_value")
+
+    table = utils._create_base_structure_table(
+        title=item_type,
+        src=item_struct,
+        fields=fields,
+        comments=comments if show_comments else {},
+        max_width={"comment": 50},
+        show_value=False,
+    )
+    return table
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
@@ -298,6 +324,7 @@ def inspect_dict(
         utils._get_greeting(structure),
         str(_getstruct_dict_object_table(structure, show_comments)),
         str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
+        str(_getstruct_dict_item_struct_table(ma_keys, show_comments)),
         _getstruct_dict_key_indices_table_str(ma_keys),
         _getstruct_dict_key_entries_table_str(ma_keys),
     ]

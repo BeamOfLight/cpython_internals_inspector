@@ -137,7 +137,7 @@ build_dict_entries_lists(
 
             PyObject *py_hash = PyLong_FromSsize_t(hash);
             if (py_hash == NULL ||
-                PyDict_SetItemString(item, "hash", py_hash) < 0) {
+                PyDict_SetItemString(item, "me_hash", py_hash) < 0) {
                 Py_XDECREF(py_hash);
                 Py_DECREF(item);
                 goto error;
@@ -302,14 +302,16 @@ error:
 /* ------------------------------------------------------------------ */
 
 static PyObject *
-build_ma_keys_dict(PyDictKeysObject *keys,
-                   Py_ssize_t dk_size,
-                   int elem_size)
+build_ma_keys_dict(PyDictKeysObject *keys)
 {
     PyObject *ma_keys_dict = PyDict_New();
     if (ma_keys_dict == NULL) {
         return NULL;
     }
+
+    Py_ssize_t dk_size = (Py_ssize_t)1 << keys->dk_log2_size;
+    Py_ssize_t idx_elem_size = (Py_ssize_t)1 << (keys->dk_log2_index_bytes - keys->dk_log2_size);
+    Py_ssize_t index_bytes = (Py_ssize_t)1 << keys->dk_log2_index_bytes;
 
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_refcnt, dk_refcnt, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_log2_size, dk_log2_size, PyLong_FromLong, "uint8_t", sizeof(uint8_t));
@@ -318,41 +320,26 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong, "uint32_t", sizeof(uint32_t));
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
-
-    PyObject *py_kind_str = PyUnicode_FromString(dict_kind_str(keys->dk_kind));
-    if (py_kind_str == NULL ||
-        PyDict_SetItemString(ma_keys_dict, "_info_dk_kind", py_kind_str) < 0) {
-        Py_XDECREF(py_kind_str);
-        goto error;
-    }
-    Py_DECREF(py_kind_str);
-
-    PyObject *py_elem_type = PyUnicode_FromString(
-        index_elem_type_str((int)elem_size));
-    if (py_elem_type == NULL ||
-        PyDict_SetItemString(ma_keys_dict,
-                             "_info_dk_indices_elem_type", py_elem_type) < 0) {
-        Py_XDECREF(py_elem_type);
-        goto error;
-    }
-    Py_DECREF(py_elem_type);
-
-    PyObject *py_idx_elem_size = PyLong_FromSsize_t(elem_size);
-    if (py_idx_elem_size == NULL ||
-        PyDict_SetItemString(ma_keys_dict, "_info_dk_indices_elem_size", py_idx_elem_size) < 0) {
-        Py_XDECREF(py_idx_elem_size);
-        goto error;
-    }
-    Py_DECREF(py_idx_elem_size);
+    SET_FIELD_IN(ma_keys_dict, dict_kind_str(keys->dk_kind), _info_dk_kind, PyUnicode_FromString);
+    SET_FIELD_IN(ma_keys_dict, index_elem_type_str((int)idx_elem_size), _info_dk_indices_elem_type, PyUnicode_FromString);
+    SET_FIELD_IN(ma_keys_dict, (Py_ssize_t)idx_elem_size, _info_dk_indices_elem_size, PyLong_FromSsize_t);
 
     if (set_ptr_field(ma_keys_dict, keys->dk_indices, "_info_ptr_dk_indices") < 0) {
         goto error;
     }
 
+    Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
+        ? (Py_ssize_t)sizeof(PyDictKeyEntry)
+        : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
+
+    /* dk_indices хранит и dk_indices[] и dk_entries[], поэтому вычисляется общий размер */
+    SET_FIELD_TYPE_ONLY(ma_keys_dict, dk_indices, "char[]", (Py_ssize_t)(index_bytes + keys->dk_nentries * entry_size));
+
+
     PyObject *dk_indices_list = NULL;
     PyObject *dk_indices_labels = NULL;
     if (build_dict_indices_lists(
-            keys->dk_indices, dk_size, elem_size,
+            keys->dk_indices, dk_size, idx_elem_size,
             &dk_indices_list, &dk_indices_labels) < 0) {
         goto error;
     }
@@ -370,14 +357,6 @@ build_ma_keys_dict(PyDictKeysObject *keys,
     }
     Py_DECREF(dk_indices_labels);
 
-    PyObject *dk_indices_type = PyUnicode_FromString("char[]");
-    if (dk_indices_type == NULL ||
-        PyDict_SetItemString(ma_keys_dict, "_info_type_dk_indices", dk_indices_type) < 0) {
-        Py_XDECREF(dk_indices_type);
-        goto error;
-    }
-    Py_DECREF(dk_indices_type);
-
     PyObject *item_struct = build_item_struct_desc(keys->dk_kind);
     if (item_struct == NULL) {
         goto error;
@@ -388,17 +367,6 @@ build_ma_keys_dict(PyDictKeysObject *keys,
         goto error;
     }
     Py_DECREF(item_struct);
-
-    Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
-        ? (Py_ssize_t)sizeof(PyDictKeyEntry)
-        : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
-    PyObject *py_entry_size = PyLong_FromSsize_t(entry_size);
-    if (py_entry_size == NULL ||
-        PyDict_SetItemString(ma_keys_dict, "_info_dk_entries_elem_size", py_entry_size) < 0) {
-        Py_XDECREF(py_entry_size);
-        goto error;
-    }
-    Py_DECREF(py_entry_size);
 
     PyObject *keys_entries = NULL;
     PyObject *keys_values = NULL;
@@ -615,8 +583,6 @@ get_dict_structure(PyObject *self, PyObject *obj)
 
     PyDictObject *mp = (PyDictObject *)obj;
     PyDictKeysObject *keys = mp->ma_keys;
-    Py_ssize_t dk_size = (Py_ssize_t)1 << keys->dk_log2_size;
-    Py_ssize_t idx_elem_size = (Py_ssize_t)1 << (keys->dk_log2_index_bytes - keys->dk_log2_size);
 
     PyObject *result = PyDict_New();
     if (result == NULL) {
@@ -628,7 +594,7 @@ get_dict_structure(PyObject *self, PyObject *obj)
         return NULL;
     }
 
-    PyObject *ma_keys_dict = build_ma_keys_dict(keys, dk_size, idx_elem_size);
+    PyObject *ma_keys_dict = build_ma_keys_dict(keys);
     if (ma_keys_dict == NULL) {
         goto error;
     }

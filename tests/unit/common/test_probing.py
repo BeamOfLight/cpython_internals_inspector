@@ -95,7 +95,7 @@ def test_emulate_probing_found():
 
     indices = [-1] * 8
     indices[i] = 0
-    entries = [{"hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
+    entries = [{"me_hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
     info_values = [{"me_key": key, "me_value": 1}]
 
     structure = make_structure(indices, entries, info_values)
@@ -131,7 +131,7 @@ def test_emulate_probing_hash_differs_then_empty():
 
     indices = [-1] * 8
     indices[i] = 0
-    entries = [{"hash": hash_value ^ 1, "me_key": 0x1000, "me_value": 0x2000}]
+    entries = [{"me_hash": hash_value ^ 1, "me_key": 0x1000, "me_value": 0x2000}]
     info_values = [{"me_key": "other", "me_value": 1}]
 
     structure = make_structure(indices, entries, info_values)
@@ -149,7 +149,7 @@ def test_emulate_probing_hash_matches_key_differs():
 
     indices = [-1] * 8
     indices[i] = 0
-    entries = [{"hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
+    entries = [{"me_hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
     info_values = [{"me_key": "other", "me_value": 1}]
 
     structure = make_structure(indices, entries, info_values)
@@ -184,7 +184,7 @@ def test_emulate_probing_ix_out_of_range():
 
     indices = [-1] * 8
     indices[i] = 5
-    entries = [{"hash": 0, "me_key": 0, "me_value": 0}]
+    entries = [{"me_hash": 0, "me_key": 0, "me_value": 0}]
     info_values = [{"me_key": "x", "me_value": 1}]
 
     structure = make_structure(indices, entries, info_values, dk_nentries=1)
@@ -294,7 +294,7 @@ def test_emulate_probing_entry_hash_none():
     indices = [-1] * 8
     indices[i] = 0  # указываем на запись 0
 
-    # UNICODE-запись: нет поля "hash"
+    # UNICODE-запись: нет поля "me_hash"
     entries = [{"me_key": 0x1000, "me_value": 0x2000}]
 
     # _info_values_dk_entries[0] = None -> entry_key останется None
@@ -369,7 +369,7 @@ def test_emulate_probing_nan_key_found_by_identity():
 
     indices = [-1] * 8
     indices[i] = 0
-    entries = [{"hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
+    entries = [{"me_hash": hash_value, "me_key": 0x1000, "me_value": 0x2000}]
     info_values = [{"me_key": nan, "me_value": 1}]
 
     structure = {

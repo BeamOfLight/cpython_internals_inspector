@@ -27,7 +27,7 @@ class Entry(TypedDict):
     me_key / me_value — адреса указателей (int) или None, если слот пуст.
     """
 
-    hash: NotRequired[int]  # только для GENERAL
+    me_hash: NotRequired[int]  # только для GENERAL
     me_key: int | None
     me_value: int | None
 
@@ -147,7 +147,6 @@ class MaKeys(TypedDict):
     # dk_entries
     dk_entries: list[Entry | None]
     _info_values_dk_entries: list[EntryValue | None]
-    _info_dk_entries_elem_size: int
     _info_item_struct_dk_entries: ItemStructDesc
 
 
