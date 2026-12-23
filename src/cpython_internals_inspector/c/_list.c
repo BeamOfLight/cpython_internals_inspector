@@ -5,17 +5,6 @@
 /* Построение ob_item и _info_values_ob_item                           */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт два параллельных списка из ob_item[]:
- *   ptrs   — адреса элементов (PyObject *) или None для пустых слотов
- *   values — сами значения элементов или None для пустых слотов
- *
- * Длина обоих списков — allocated, потому что ob_item[] выделен на
- * allocated слотов. Слоты [ob_size, allocated) содержат NULL, для них
- * в оба списка кладётся None.
- *
- * Возвращает 0 при успехе, -1 при ошибке. При ошибке оба списка
- * освобождаются, а *ptrs и *values остаются NULL.
- */
 static int
 build_list_items_lists(
     PyListObject *list,
@@ -56,7 +45,6 @@ build_list_items_lists(
             Py_INCREF(value_item);
         }
 
-        /* PyList_SET_ITEM крадёт ссылку, DECREF не нужен */
         PyList_SET_ITEM(ptrs_list, i, ptr_item);
         PyList_SET_ITEM(values_list, i, value_item);
     }
@@ -106,6 +94,7 @@ get_list_structure(PyObject *self, PyObject *obj)
         goto error;
     }
 
+    /* Тип и размер элемента ob_item */
     SET_ITEM_TYPE(result, ob_item, "PyObject *", sizeof(PyObject *));
 
     if (PyDict_SetItemString(result, "ob_item", ptrs_list) < 0) {
@@ -120,6 +109,14 @@ get_list_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(values_list);
+
+    /* ob_item_table: пустое значение + размер таблицы */
+    SET_FIELD_IN(result, "", ob_item_table, PyUnicode_FromString);
+
+    Py_ssize_t ob_item_table_size =
+        (Py_ssize_t)sizeof(PyObject *) * list->allocated;
+    SET_FIELD_IN(result, ob_item_table_size, _info_tsize_ob_item_table,
+                 PyLong_FromSsize_t);
 
     return result;
 
