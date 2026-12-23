@@ -20,6 +20,8 @@ def _get_set_object_table(
     src["mask"] = utils._hex_format(src["mask"])
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
         "fill": (
             "Number of filled slots (active + dummy). "
             "Resize is triggered when fill > mask/2."
@@ -52,6 +54,8 @@ def _get_set_object_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=(
+            "ob_refcnt",
+            "ob_type",
             "fill",
             "used",
             "mask",

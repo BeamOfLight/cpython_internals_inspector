@@ -22,11 +22,10 @@ def structure_int_311() -> dict:
         "_info_digit_size": 4,
         "_info_layout": "legacy (ob_size + ob_digit)",
         "_info_ndigits": 1,
-        "_info_ptr_ob_digit": 0xA000,
         "_info_ptr": 0x9000,
         "_info_repr": "42",
         "_info_sign": 0,
-        "_info_type_ob_digit": "digit *",
+        "_info_type_ob_digit": "digit[]",
         "_info_type_ob_size": "Py_ssize_t",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
@@ -45,12 +44,11 @@ def structure_int_312() -> dict:
         "_info_lv_tag_digit_count": 1,
         "_info_lv_tag_sign_bits": 0,
         "_info_ndigits": 1,
-        "_info_ptr_ob_digit": 0xA000,
         "_info_ptr": 0x9000,
         "_info_repr": "42",
         "_info_sign": 0,
         "_info_type_lv_tag": "uintptr_t",
-        "_info_type_ob_digit": "digit *",
+        "_info_type_ob_digit": "digit[]",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
         "lv_tag": 8,
@@ -68,12 +66,11 @@ def structure_zero() -> dict:
         "_info_lv_tag_digit_count": 0,
         "_info_lv_tag_sign_bits": 1,
         "_info_ndigits": 0,
-        "_info_ptr_ob_digit": 0xA000,
         "_info_ptr": 0x9000,
         "_info_repr": "0",
         "_info_sign": 1,
         "_info_type_lv_tag": "uintptr_t",
-        "_info_type_ob_digit": "digit *",
+        "_info_type_ob_digit": "digit[]",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
         "lv_tag": 1,
@@ -123,11 +120,6 @@ def test_get_int_object_table_312_no_ob_size(structure_int_312):
     assert "ob_size" not in text
 
 
-def test_get_int_object_table_uses_ob_digit_ptr(structure_int_312):
-    text = str(fmt_int._get_int_object_table(structure_int_312))
-    assert "0xa000" in text
-
-
 def test_get_int_object_table_comments_disabled(structure_int_312):
     text = str(fmt_int._get_int_object_table(structure_int_312, show_comments=False))
     # Без комментариев слово "layout" не должно появляться из комментариев,
@@ -148,7 +140,7 @@ def test_get_int_digits_table_str_returns_str(structure_int_312):
 
 def test_get_int_digits_table_str_title(structure_int_312):
     text = fmt_int._get_int_digits_table_str(structure_int_312)
-    assert "digit *ob_digit" in text
+    assert "digit[]" in text
 
 
 def test_get_int_digits_table_str_contains_digit(structure_int_312):
@@ -184,7 +176,7 @@ def test_inspect_int_contains_object_table():
 
 def test_inspect_int_contains_digits_table():
     out = IntFormatter(42).inspect()
-    assert "digit *ob_digit" in out
+    assert "digit[] ob_digit" in out
 
 
 def test_inspect_int_sections_count():
@@ -209,7 +201,7 @@ def test_inspect_int_negative():
 def test_inspect_int_large():
     out = IntFormatter(10**100).inspect()
     assert "type: int" in out
-    assert "digit *ob_digit" in out
+    assert "digit[] ob_digit" in out
 
 
 @pytest.mark.skipif(

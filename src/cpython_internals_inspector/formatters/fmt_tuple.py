@@ -19,6 +19,8 @@ def _get_tuple_object_table(
     src = structure.copy()
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
         "ob_size": "Number of items in the tuple (len of the tuple).",
         "ob_item": (
             "Array of PyObject * pointers with ob_size slots. "
@@ -30,7 +32,7 @@ def _get_tuple_object_table(
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("ob_size", "ob_item"),
+        fields=("ob_refcnt", "ob_type", "ob_size", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )

@@ -131,11 +131,8 @@ get_int_structure(PyObject *self, PyObject *obj)
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 #endif
 
-    /* Указатель на массив цифр */
-    if (set_ptr_field(result, CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
-        goto error;
-    }
-    SET_FIELD_TYPE_ONLY(result, ob_digit, "digit *", sizeof(digit *));
+    /* Массив цифр */
+    SET_FIELD_TYPE_ONLY(result, ob_digit, "digit[]", (size_t)ndigits * sizeof(digit));
 
     /* Общие поля: размер digit и бит на digit */
     SET_FIELD_IN(result, sizeof(digit), _info_digit_size, PyLong_FromSize_t);

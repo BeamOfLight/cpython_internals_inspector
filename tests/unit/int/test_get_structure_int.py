@@ -22,7 +22,6 @@ def test_get_structure_int_has_common_fields():
         "_info_digit_size",
         "_info_layout",
         "_info_ndigits",
-        "_info_ptr_ob_digit",
         "_info_ptr",
         "_info_repr",
         "_info_sign",

@@ -14,12 +14,12 @@ from .fmt_base import BaseFormatter
 def _get_int_object_table(
     structure: struct_int.IntStructure, show_comments: bool = True
 ) -> PrettyTable:
-    src = structure.copy()
+    src = dict(structure)
 
     info_layout = src["_info_layout"]
-    src["_info_layout"] = info_layout.split(" ")[0]
+    src["_info_layout"] = str(info_layout).split(" ")[0]
 
-    fields = ["ob_digit"]
+    fields = ["ob_refcnt", "ob_type", "ob_digit"]
     extra_fields = [
         "_info_digit_size",
         "_info_ndigits",
@@ -37,8 +37,11 @@ def _get_int_object_table(
                 "_info_lv_tag_sign_bits",
             ]
         )
+    src["ob_digit"] = "..."
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
         "ob_digit": (
             "Array of digits (base 2**PyLong_SHIFT). "
             "The least significant digit is ob_digit[0]."
@@ -70,7 +73,7 @@ def _get_int_object_table(
 def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_ob_digit']}ob_digit",
+        title=f"{structure['_info_type_ob_digit']} ob_digit",
         align="l",
         field_names=["digit"],
     )
