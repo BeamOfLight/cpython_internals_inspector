@@ -1,32 +1,39 @@
 ```
 Probing for key 'tmp'
-  hash = -0x1b0b36a3fee3f436
+  hash = -0x2086592c18ba65f5
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 2
-  initial perturb = hash & 0xffffffffffffffff = 0xe4f4c95c011c0bca
+  initial i = hash & mask = 3
+  initial perturb = hash & 0xffffffffffffffff = 0xdf79a6d3e7459a0b
   next_i = (5 * i + 1 + perturb) & mask
 
-+-----------------------------------------------------+
-|                    Probing steps                    |
-+---+---+-----------+---------------------------------+
-| n | i | perturb   | comment                         |
-+---+---+-----------+---------------------------------+
-| 0 | 2 | 0xe4f4c95 | ix = dk_indices[2] = -1 (EMPTY) |
-|   |   | c011c0bca | KEY_NOT_FOUND                   |
-+---+---+-----------+---------------------------------+
++------------------------------------------------------------------------+
+|                             Probing steps                              |
++---+---+-----------+----------------------------------------------------+
+| n | i | perturb   | comment                                            |
++---+---+-----------+----------------------------------------------------+
+| 0 | 3 | 0xdf79a6d | ix = dk_indices[3] = 0                             |
+|   |   | 3e7459a0b | dk_entries[0].hash = 0x96d716ce3f6c03b differs     |
+|   |   |           | from -0x2086592c18ba65f5                           |
+|   |   |           | next_perturb = 0xdf79a6d3e7459a0b >> 5 =           |
+|   |   |           | 0x6fbcd369f3a2cd0                                  |
+|   |   |           | next_i = (5*3 + 1 + 0x6fbcd369f3a2cd0) & 0x7 = 0   |
+|   |   |           | HASH_DIFFERS => continue probing                   |
++---+---+-----------+----------------------------------------------------+
+| 1 | 0 | 0x6fbcd36 | ix = dk_indices[0] = -1 (EMPTY)                    |
+|   |   | 9f3a2cd0  | KEY_NOT_FOUND                                      |
++---+---+-----------+----------------------------------------------------+
 
 From: {'one': 1}
 To:   {'one': 1, 'tmp': 2}
 
 Values changed:
-  INFO: ma_keys->dk_indices[2]                              EMPTY => 1
-  ma_keys->dk_indices[2]                                       -1 => 1
-  ma_keys->dk_nentries                                          1 => 2
-  ma_keys->dk_usable                                            4 => 3
-  ma_keys._info_tsize_dk_indices                               24 => 40
-  ma_used                                                       1 => 2
-Iterable item added:
-  *ma_keys->dk_entries[1]          {'me_key': 'tmp', 'me_value': 2}
-  ma_keys->dk_entries[1]           {'me_key': 136268721848800, 'me_value': 11370128}
+  *ma_keys->dk_entries[1]                                  NULL => {'me_key': 'tmp', 'me_value...
+  INFO: ma_keys->dk_indices[0]                            EMPTY => 1
+  ma_keys->dk_entries[1]                                   NULL => {'me_key': 138266184663376,...
+  ma_keys->dk_indices[0]                                     -1 => 1
+  ma_keys->dk_nentries                                        1 => 2
+  ma_keys->dk_usable                                          4 => 3
+  ma_used                                                     1 => 2
+  ob_refcnt                                                   4 => 2
 
 ```
