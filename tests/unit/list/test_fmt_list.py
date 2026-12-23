@@ -16,6 +16,7 @@ from cpython_internals_inspector.formatters.fmt_list import ListFormatter
 def structure_simple_list() -> dict:
     """ListStructure для списка [10, 20, 30] с allocated=4."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "[10, 20, 30]",
@@ -35,6 +36,7 @@ def structure_simple_list() -> dict:
 def structure_empty_list() -> dict:
     """ListStructure для пустого списка."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": None,
         "_info_ptr": 0x7000,
         "_info_repr": "[]",
@@ -54,6 +56,7 @@ def structure_empty_list() -> dict:
 def structure_list_with_none() -> dict:
     """ListStructure с None-значением в ob_item."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": None,
         "_info_ptr": 0x7000,
         "_info_repr": "[None]",

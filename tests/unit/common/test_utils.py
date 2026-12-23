@@ -98,7 +98,7 @@ def test_skips_field_without_type():
         fields=["a"],
         comments={},
     )
-    assert len(table.rows) == 0
+    assert len(table.rows) == 1
 
 
 def test_skips_field_without_value():
@@ -108,7 +108,7 @@ def test_skips_field_without_value():
         fields=["a"],
         comments={},
     )
-    assert len(table.rows) == 0
+    assert len(table.rows) == 1
 
 
 def test_skips_missing_field_entirely():
@@ -118,7 +118,7 @@ def test_skips_missing_field_entirely():
         fields=["a", "b"],  # b отсутствует
         comments={},
     )
-    assert len(table.rows) == 1
+    assert len(table.rows) == 2
 
 
 def test_empty_fields_list():
@@ -128,7 +128,7 @@ def test_empty_fields_list():
         fields=[],
         comments={},
     )
-    assert len(table.rows) == 0
+    assert len(table.rows) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -239,7 +239,7 @@ def test_row_order_matches_fields():
         fields=["c", "a", "b"],
         comments={},
     )
-    assert [row[0] for row in table.rows] == ["c", "a", "b"]
+    assert [row[0] for row in table.rows] == ["c", "a", "b", "base_struct_size"]
 
 
 def test_type_is_taken_from_type_field():
@@ -265,7 +265,7 @@ def test_multiple_fields():
         fields=["a", "b"],
         comments={"a": "comment_a", "b": "comment_b"},
     )
-    assert len(table.rows) == 2
+    assert len(table.rows) == 3
     assert table.rows[0][0] == "a"
     assert table.rows[0][4] == "comment_a"
     assert table.rows[1][0] == "b"
@@ -663,7 +663,7 @@ def test_create_base_structure_table_no_value_shows_empty_value():
     )
 
     rows = table.rows
-    assert len(rows) == 1
+    assert len(rows) == 2
     assert rows[0][0] == "foo"  # field
     assert rows[0][1] == "int"  # type
     assert rows[0][2] == 0  # size (нет _info_tsize_foo → 0)
@@ -684,5 +684,8 @@ def test_create_base_structure_table_value_missing_skips_field():
         show_value=True,
     )
 
-    assert table.rows == []  # поле пропущено — нет значения
+    assert table.rows == [
+        ["base_struct_size", "", "0", ""],
+    ]
+    # поле пропущено — нет значения
     assert table.field_names == ["field", "type", "size", "value"]

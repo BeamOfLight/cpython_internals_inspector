@@ -22,6 +22,7 @@ def out_simple_tuple() -> str:
 def structure_simple_tuple() -> dict:
     """TupleStructure для кортежа (10, 20, 30)."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "(10, 20, 30)",
@@ -39,6 +40,7 @@ def structure_simple_tuple() -> dict:
 def structure_empty_tuple() -> dict:
     """TupleStructure для пустого кортежа ()."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "()",
@@ -56,6 +58,7 @@ def structure_empty_tuple() -> dict:
 def structure_tuple_with_none() -> dict:
     """TupleStructure для кортежа (None,)."""
     return {
+        "_info_item_tsize_ob_item": 8,
         "_info_ptr_ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "(None,)",

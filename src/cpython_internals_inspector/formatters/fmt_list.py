@@ -16,7 +16,13 @@ from .fmt_base import BaseFormatter
 def _get_list_object_table(
     structure: struct_list.ListStructure, show_comments: bool = True
 ) -> PrettyTable:
-    src = structure.copy()
+    src = dict(structure)
+
+    src["ob_item_table"] = ""
+    ob_item_table_size = int(str(src["_info_item_tsize_ob_item"])) * int(
+        str(src["allocated"])
+    )
+    src["_info_tsize_ob_item_table"] = ob_item_table_size
 
     comments = {
         "ob_refcnt": "Reference count of the tuple object.",
@@ -39,6 +45,8 @@ def _get_list_object_table(
         fields=("ob_refcnt", "ob_type", "gc_head", "ob_size", "allocated", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
+        extra_fields=["ob_item_table"],
+        initial_size=ob_item_table_size,
     )
     return table
 

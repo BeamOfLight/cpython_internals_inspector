@@ -106,6 +106,8 @@ get_list_structure(PyObject *self, PyObject *obj)
         goto error;
     }
 
+    SET_ITEM_TYPE(result, ob_item, "PyObject *", sizeof(PyObject *));
+
     if (PyDict_SetItemString(result, "ob_item", ptrs_list) < 0) {
         Py_DECREF(ptrs_list);
         Py_DECREF(values_list);
