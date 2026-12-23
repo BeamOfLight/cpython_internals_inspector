@@ -1,16 +1,12 @@
-from typing import Any
 from pprint import pprint
 from .c._core import get_structure  # type: ignore[import-not-found,import-untyped]
-from .formatters.fmt_dict import inspect_dict
-from .formatters.fmt_list import inspect_list
-from .formatters.fmt_set import inspect_set
-from .formatters.fmt_tuple import inspect_tuple
-from .formatters.fmt_int import inspect_int
+from .formatters.fmt_dict import DictFormatter
+from .formatters.fmt_int import IntFormatter
+from .formatters.fmt_list import ListFormatter
+from .formatters.fmt_set import SetFormatter
+from .formatters.fmt_tuple import TupleFormatter
 from .trackers.diff import compare_states
-
-Inspectable = (
-    dict[Any, Any] | frozenset[Any] | list[Any] | set[Any] | tuple[Any, ...] | int
-)
+from .types import Inspectable
 
 
 def inspect(obj: Inspectable, /, *, show_comments: bool = False) -> str:
@@ -21,17 +17,16 @@ def inspect(obj: Inspectable, /, *, show_comments: bool = False) -> str:
         obj: Объект для инспекции.
         show_comments: Добавлять ли колонку с комментариями к полям.
     """
-    structure = get_structure(obj)
     if isinstance(obj, dict):
-        return inspect_dict(structure, show_comments=show_comments)
-    elif isinstance(obj, (frozenset, set)):
-        return inspect_set(structure, show_comments=show_comments)
-    elif isinstance(obj, list):
-        return inspect_list(structure, show_comments=show_comments)
-    elif isinstance(obj, tuple):
-        return inspect_tuple(structure, show_comments=show_comments)
+        return DictFormatter(obj, show_comments=show_comments).inspect()
     elif isinstance(obj, int):
-        return inspect_int(structure, show_comments=show_comments)
+        return IntFormatter(obj, show_comments=show_comments).inspect()
+    elif isinstance(obj, list):
+        return ListFormatter(obj, show_comments=show_comments).inspect()
+    elif isinstance(obj, (frozenset, set)):
+        return SetFormatter(obj, show_comments=show_comments).inspect()
+    elif isinstance(obj, tuple):
+        return TupleFormatter(obj, show_comments=show_comments).inspect()
     raise TypeError(f"Unsupported type: {type(obj).__name__}")
 
 

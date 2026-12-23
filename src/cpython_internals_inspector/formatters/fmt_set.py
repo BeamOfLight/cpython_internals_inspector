@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_struct_seture()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_set
 from .. import utils
+from .fmt_base import BaseFormatter
 
 # ---------------------------------------------------------------------------
 # Секции вывода
@@ -131,17 +133,21 @@ def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) 
 # ---------------------------------------------------------------------------
 
 
-def inspect_set(
-    structure: struct_set.SetStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_struct_seture()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_set_object_table(structure, show_comments)),
-        str(_get_set_item_struct_table(structure, show_comments)),
-        _get_set_table_str(structure, is_smalltable=True),
-    ]
+class SetFormatter(BaseFormatter[set[Any] | frozenset[Any]]):
+    """Форматтер отчёта для set/frozenset-объектов."""
 
-    if structure["_info_ptr_smalltable"] != structure["_info_ptr_table"]:
-        parts.append(_get_set_table_str(structure))
-    return "\n\n".join(parts)
+    _target_type = set | frozenset
+
+    def _get_report_parts(self) -> list[str]:
+        parts = [
+            str(_get_set_object_table(self._structure, self._show_comments)),
+            str(_get_set_item_struct_table(self._structure, self._show_comments)),
+            _get_set_table_str(self._structure, is_smalltable=True),
+        ]
+
+        if (
+            self._structure["_info_ptr_smalltable"]
+            != self._structure["_info_ptr_table"]
+        ):
+            parts.append(_get_set_table_str(self._structure))
+        return parts

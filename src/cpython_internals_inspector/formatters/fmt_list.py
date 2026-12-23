@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_list_structure()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_list
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -75,13 +77,13 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_list(
-    structure: struct_list.ListStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_list_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_list_object_table(structure, show_comments)),
-        _get_list_items_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class ListFormatter(BaseFormatter[list[Any]]):
+    """Форматтер отчёта для list-объектов."""
+
+    _target_type = list
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_list_object_table(self._structure, self._show_comments)),
+            _get_list_items_table_str(self._structure),
+        ]

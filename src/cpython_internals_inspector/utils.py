@@ -2,16 +2,18 @@ from typing import Any, Final, Iterable
 from collections.abc import Mapping
 from prettytable import PrettyTable
 from .structures.struct_common import CommonFields
+import sys
 
 
 MAX_TABLE_VALUE_LEN: Final = 20
 
 
-def _get_greeting(structure: CommonFields) -> str:
+def _get_greeting(obj: Any, structure: CommonFields) -> str:
     parts = (
         f"type: {structure['_info_type_py']}",
         f"ptr: {_ptr_format(structure['_info_ptr'])}",
         f"repr: {structure['_info_repr']}",
+        f"sys.getsizeof: {sys.getsizeof(obj)}",
     )
     return "\n".join(parts)
 

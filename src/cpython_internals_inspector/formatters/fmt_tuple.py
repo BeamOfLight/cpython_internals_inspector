@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_tuple_structure()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_tuple
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -66,13 +68,13 @@ def _get_tuple_items_table_str(structure: struct_tuple.TupleStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_tuple(
-    structure: struct_tuple.TupleStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_tuple_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_tuple_object_table(structure, show_comments)),
-        _get_tuple_items_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class TupleFormatter(BaseFormatter[tuple[Any, ...]]):
+    """Форматтер отчёта для tuple-объектов."""
+
+    _target_type = tuple
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_tuple_object_table(self._structure, self._show_comments)),
+            _get_tuple_items_table_str(self._structure),
+        ]

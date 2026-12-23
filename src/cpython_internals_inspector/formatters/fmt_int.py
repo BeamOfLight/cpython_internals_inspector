@@ -1,9 +1,9 @@
 """Форматирование данных, полученных из get_int_structure()."""
 
 from prettytable import PrettyTable
-
 from ..structures import struct_int
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -92,13 +92,13 @@ def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_int(
-    structure: struct_int.IntStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_int_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_int_object_table(structure, show_comments)),
-        _get_int_digits_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class IntFormatter(BaseFormatter[int]):
+    """Форматтер отчёта для int-объектов."""
+
+    _target_type = int
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_int_object_table(self._structure, self._show_comments)),
+            _get_int_digits_table_str(self._structure),
+        ]

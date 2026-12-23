@@ -6,6 +6,7 @@ from prettytable import PrettyTable
 
 from ..structures import struct_dict
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 MIN_COLUMN_HEIGHT: Final = 8
@@ -328,31 +329,33 @@ def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_dict(
-    structure: struct_dict.DictStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_structure()."""
-    ma_keys = structure["ma_keys"]
-    ma_values = structure.get("ma_values")
+class DictFormatter(BaseFormatter[dict[Any, Any]]):
+    """Форматтер отчёта для dict-объектов."""
 
-    parts = [
-        utils._get_greeting(structure),
-        str(_getstruct_dict_object_table(structure, show_comments)),
-        str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
-        str(_getstruct_dict_item_struct_table(ma_keys, show_comments)),
-        _getstruct_dict_key_indices_table_str(ma_keys),
-        _getstruct_dict_key_entries_table_str(ma_keys),
-    ]
-    if ma_values:
-        parts.extend(
-            [
-                str(
-                    _getstruct_dict_values_object_table(
-                        structure, ma_values, show_comments
-                    )
-                ),
-                _getstruct_dict_values_table_str(ma_values),
-            ]
-        )
+    _target_type = dict
 
-    return "\n\n".join(parts)
+    def _get_report_parts(self) -> list[str]:
+        structure = self._structure
+        ma_keys = structure["ma_keys"]
+        ma_values = structure.get("ma_values")
+        show_comments = self._show_comments
+
+        parts = [
+            str(_getstruct_dict_object_table(structure, show_comments)),
+            str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
+            str(_getstruct_dict_item_struct_table(ma_keys, show_comments)),
+            _getstruct_dict_key_indices_table_str(ma_keys),
+            _getstruct_dict_key_entries_table_str(ma_keys),
+        ]
+        if ma_values:
+            parts.extend(
+                [
+                    str(
+                        _getstruct_dict_values_object_table(
+                            structure, ma_values, show_comments
+                        )
+                    ),
+                    _getstruct_dict_values_table_str(ma_values),
+                ]
+            )
+        return parts

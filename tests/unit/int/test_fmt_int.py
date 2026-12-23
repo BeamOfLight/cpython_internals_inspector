@@ -1,13 +1,16 @@
 """Unit-тесты для fmt_int.py."""
 
+import sys
+
 import pytest
 from prettytable import PrettyTable
 
 from cpython_internals_inspector.formatters import fmt_int
+from cpython_internals_inspector.formatters.fmt_int import IntFormatter
 
 
 # ---------------------------------------------------------------------------
-# Фикстуры
+# Фикстуры (структуры — для тестов вспомогательных функций)
 # ---------------------------------------------------------------------------
 
 
@@ -125,6 +128,14 @@ def test_get_int_object_table_uses_ob_digit_ptr(structure_int_312):
     assert "0xa000" in text
 
 
+def test_get_int_object_table_comments_disabled(structure_int_312):
+    text = str(fmt_int._get_int_object_table(structure_int_312, show_comments=False))
+    # Без комментариев слово "layout" не должно появляться из комментариев,
+    # но может встречаться как значение поля _info_layout — поэтому проверяем
+    # только отсутствие длинного комментария.
+    assert "Compact representation" not in text
+
+
 # ---------------------------------------------------------------------------
 # _get_int_digits_table_str
 # ---------------------------------------------------------------------------
@@ -145,52 +156,92 @@ def test_get_int_digits_table_str_contains_digit(structure_int_312):
     assert "42" in text
 
 
+def test_get_int_digits_table_str_zero(structure_zero):
+    text = fmt_int._get_int_digits_table_str(structure_zero)
+    assert "0" in text
+
+
 # ---------------------------------------------------------------------------
-# inspect_int
+# IntFormatter / inspect
 # ---------------------------------------------------------------------------
 
 
-def test_inspect_int_returns_str(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_returns_str():
+    out = IntFormatter(42).inspect()
     assert isinstance(out, str)
     assert out
 
 
-def test_inspect_int_contains_greeting(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_contains_greeting():
+    out = IntFormatter(42).inspect()
     assert out.startswith("type: int")
 
 
-def test_inspect_int_contains_object_table(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_contains_object_table():
+    out = IntFormatter(42).inspect()
     assert "PyLongObject *object" in out
 
 
-def test_inspect_int_contains_digits_table(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_contains_digits_table():
+    out = IntFormatter(42).inspect()
     assert "digit *ob_digit" in out
 
 
-def test_inspect_int_sections_count(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_sections_count():
+    out = IntFormatter(42).inspect()
     parts = out.split("\n\n")
     # greeting + object table + digits table = 3 части
     assert len(parts) == 3
 
 
-def test_inspect_int_311_layout(structure_int_311):
-    out = fmt_int.inspect_int(structure_int_311)
-    assert "legacy" in out
-    assert "ob_size" in out
+def test_inspect_int_zero():
+    out = IntFormatter(0).inspect()
+    assert "type: int" in out
+    assert "PyLongObject *object" in out
 
 
-def test_inspect_int_312_layout(structure_int_312):
-    out = fmt_int.inspect_int(structure_int_312)
+def test_inspect_int_negative():
+    out = IntFormatter(-42).inspect()
+    assert "type: int" in out
+    assert "PyLongObject *object" in out
+
+
+def test_inspect_int_large():
+    out = IntFormatter(10**100).inspect()
+    assert "type: int" in out
+    assert "digit *ob_digit" in out
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 12),
+    reason="compact layout (lv_tag) появился в Python 3.12+",
+)
+def test_inspect_int_312_layout():
+    out = IntFormatter(42).inspect()
     assert "compact" in out
     assert "lv_tag" in out
 
 
-def test_inspect_zero(structure_zero):
-    out = fmt_int.inspect_int(structure_zero)
-    assert "type: int" in out
-    assert "PyLongObject *object" in out
+@pytest.mark.skipif(
+    sys.version_info >= (3, 12),
+    reason="legacy layout (ob_size) только в Python < 3.12",
+)
+def test_inspect_int_311_layout():
+    out = IntFormatter(42).inspect()
+    assert "legacy" in out
+    assert "ob_size" in out
+
+
+def test_formatter_rejects_non_int():
+    with pytest.raises(TypeError):
+        IntFormatter("42")
+
+
+def test_formatter_rejects_bool():
+    """bool — подкласс int, но IntFormatter._target_type = int, так что проходит.
+
+    Этот тест фиксирует текущее поведение. Если bool должен отвергаться —
+    нужно ужесточить проверку в BaseFormatter/IntFormatter.
+    """
+    out = IntFormatter(True).inspect()
+    assert isinstance(out, str)
