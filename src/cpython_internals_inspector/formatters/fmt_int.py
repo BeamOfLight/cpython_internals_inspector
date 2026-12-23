@@ -37,7 +37,6 @@ def _get_int_object_table(
                 "_info_lv_tag_sign_bits",
             ]
         )
-    src["ob_digit"] = "..."
 
     comments = {
         "ob_refcnt": "Reference count of the tuple object.",

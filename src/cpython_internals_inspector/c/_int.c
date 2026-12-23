@@ -79,6 +79,7 @@ build_int_digits_list(PyLongObject *op)
     return result;
 }
 
+
 /* ------------------------------------------------------------------ */
 /* Построение get_int_structure                                        */
 /* ------------------------------------------------------------------ */
@@ -130,6 +131,15 @@ get_int_structure(PyObject *self, PyObject *obj)
     SET_FIELD_WITH_TYPE(result, Py_SIZE(op), ob_size,
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 #endif
+
+    /* Указатель на массив цифр (адрес ob_digit[0]) */
+    if (set_ptr_field(result, (void *)CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
+        goto error;
+    }
+
+    /* Метаданные массива: тип и полный размер */
+    SET_FIELD_TYPE_ONLY(result, ob_digit, "digit[]",
+                        (size_t)ndigits * sizeof(digit));
 
     /* Массив цифр */
     SET_FIELD_TYPE_ONLY(result, ob_digit, "digit[]", (size_t)ndigits * sizeof(digit));

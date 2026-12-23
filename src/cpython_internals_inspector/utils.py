@@ -142,13 +142,14 @@ def _create_base_structure_table(
                 str(src.get(f"_info_tsize_{cutted_field_name}", "")),
             )
         )
-    extra_rows.append(
-        (
-            "base_struct_size",
-            "",
-            str(total_size - initial_size),
+    if initial_size > 0:
+        extra_rows.append(
+            (
+                "base_struct_size",
+                "",
+                str(total_size - initial_size),
+            )
         )
-    )
 
     table.add_divider()
     for field_name, value, size in extra_rows:

@@ -121,6 +121,14 @@ get_tuple_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(values_list);
 
+    /* ob_item_table: пустое значение + размер таблицы */
+    SET_FIELD_IN(result, "", ob_item_table, PyUnicode_FromString);
+
+    Py_ssize_t ob_item_table_size =
+        (Py_ssize_t)sizeof(PyObject *) * PyTuple_GET_SIZE(obj);
+    SET_FIELD_IN(result, ob_item_table_size, _info_tsize_ob_item_table,
+                 PyLong_FromSsize_t);
+
     return result;
 
 error:

@@ -300,6 +300,19 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(item_struct);
 
+    /* table_table: пустое значение + размер таблицы.
+     * Если set использует smalltable (so->table == so->smalltable),
+     * отдельная table[] не выделена — размер 0. */
+    SET_FIELD_IN(result, "", table_table, PyUnicode_FromString);
+
+    Py_ssize_t table_table_size = 0;
+    if (so->table != so->smalltable) {
+        table_table_size =
+            (Py_ssize_t)sizeof(setentry) * (so->mask + 1);
+    }
+    SET_FIELD_IN(result, table_table_size, _info_tsize_table_table,
+                 PyLong_FromSsize_t);
+
     return result;
 
 error:
