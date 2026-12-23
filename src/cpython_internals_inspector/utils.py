@@ -87,7 +87,9 @@ def _create_base_structure_table(
     comments: dict[str, str],
     max_width: dict[str, int] | None = None,
     extra_fields: list[str] | None = None,
+    *,
     show_value: bool = True,
+    show_total_size: bool = True,
     initial_size: int = 0,
 ) -> PrettyTable:
 
@@ -163,13 +165,23 @@ def _create_base_structure_table(
             show_value=show_value,
         )
 
-    if total_size:
+    if show_total_size and total_size:
         table.add_divider()
+        alignment = 0
+        if total_size % 4:
+            alignment = 4 + 4 * (total_size >> 2) - total_size
+            _add_row(
+                table,
+                comments,
+                "alignment",
+                size=str(alignment),
+                show_value=show_value,
+            )
         _add_row(
             table,
             comments,
             "total_size",
-            size=str(total_size),
+            size=str(total_size + alignment),
             show_value=show_value,
         )
 

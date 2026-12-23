@@ -40,9 +40,17 @@ def _getstruct_dict_object_table(
         "ma_values": "Per-instance values for split dicts, NULL for combined.",
     }
 
+    src = dict(structure)
+
+    # Полные размеры ma_keys / ma_values — в initial_size,
+    # чтобы total_size совпал с sys.getsizeof(obj).
+    initial_size = int(structure["_info_tsize_ma_keys_struct"]) + int(
+        structure["_info_tsize_ma_values_struct"]
+    )
+
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
-        src=structure,
+        src=src,
         fields=(
             "ob_refcnt",
             "ob_type",
@@ -54,7 +62,15 @@ def _getstruct_dict_object_table(
             "ma_values",
         ),
         comments=comments if show_comments else {},
-        max_width={"comment": 30, "value": 15},
+        max_width={
+            "comment": 30,
+            "value": 15 + 15 * (1 - int(show_comments)),
+        },
+        initial_size=initial_size,
+        extra_fields=[
+            "_info_ma_keys_struct",
+            "_info_ma_values_struct",
+        ],
     )
     return table
 
@@ -65,8 +81,6 @@ def _getstruct_dict_keys_object_table(
     show_comments: bool = True,
 ) -> PrettyTable:
     src = dict(keys)
-    src["_info_dk_size"] = 1 << keys["dk_log2_size"]
-    src["_info_dk_index_bytes"] = 1 << keys["dk_log2_index_bytes"]
 
     comments = {
         "dk_refcnt": "How many dicts currently share this keys object.",
@@ -103,13 +117,18 @@ def _getstruct_dict_keys_object_table(
             "dk_indices",
         ),
         comments=comments if show_comments else {},
-        max_width={"comment": 30, "field": 20, "value": 14},
+        max_width={
+            "comment": 30,
+            "field": 20 + 15 * (1 - int(show_comments)),
+            "value": 14 + 15 * (1 - int(show_comments)),
+        },
         extra_fields=[
             "_info_dk_indices_elem_size",
             "_info_dk_kind",
             "_info_dk_size",
             "_info_dk_index_bytes",
         ],
+        show_total_size=int(str(src["dk_log2_size"])) > 1,
     )
     return table
 
@@ -288,20 +307,23 @@ def _getstruct_dict_values_object_table(
     ma_values: struct_dict.MaValues,
     show_comments: bool = True,
 ) -> PrettyTable:
+    src = dict(ma_values)
+
     comments = {
         "capacity": "Maximum number of values this array can hold.",
         "size": "Number of values actually in use (<= capacity).",
         "embedded": "1 if values[] is inline in this block, 0 if separate. ",
         "valid": "1 if the values array is in a consistent state.",
         "values": "Flexible array of value pointers (values[0..size-1]).",
+        "ma_values_struct": ("Full size of the PyDictValues: header + values[]."),
     }
 
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type_ma_values']}ma_values",
-        src=ma_values,
-        fields=("capacity", "size", "embedded", "valid", "values"),
+        src=src,
+        fields=("capacity", "size", "embedded", "valid", "values", "ma_values_struct"),
         comments=comments if show_comments else {},
-        max_width={"comment": 40, "value": 15},
+        max_width={"comment": 40, "value": 15 + 20 * (1 - int(show_comments))},
     )
     return table
 

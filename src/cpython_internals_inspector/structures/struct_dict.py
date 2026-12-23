@@ -87,7 +87,7 @@ class MaValues(TypedDict):
     _info_type_valid: NotRequired[str]  # "uint8_t"
     _info_tsize_valid: NotRequired[int]  # sizeof(uint8_t) == 1
 
-    # Два параллельных списка длины dk_nentries
+    # Два параллельных списка длины dk_nentries (+ зарезервированные слоты)
     values: list[int | None]  # адреса PyObject * или None
     _info_values_values: list[Any]  # реальные значения или None
 
@@ -141,8 +141,13 @@ class MaKeys(TypedDict):
     _info_dk_indices: list[str]  # "EMPTY" | "DUMMY" | str(int)
     _info_ptr_dk_indices: int | None
     _info_type_dk_indices: str  # "char[]"
+    _info_tsize_dk_indices: int  # полный размер dk_indices[] + dk_entries[]
     _info_dk_indices_elem_size: int
     _info_dk_indices_elem_type: str  # "int8_t" | "int16_t" | "int32_t" | "int64_t"
+
+    # Производные значения
+    _info_dk_size: int  # 1 << dk_log2_size
+    _info_dk_index_bytes: int  # 1 << dk_log2_index_bytes
 
     # dk_entries
     dk_entries: list[Entry | None]
@@ -179,6 +184,17 @@ class DictStructure(CommonFields, TypedDict):
     _info_ptr_ma_values: int | None
     _info_type_ma_values: str  # "PyDictValues *" (3.13+) | "PyObject **" (3.11–3.12)
     _info_tsize_ma_values: int  # sizeof(PyDictValues *) | sizeof(PyObject **): 4 | 8
+
+    # Полные размеры структур ma_keys / ma_values (на верхнем уровне)
+    _info_ma_keys_struct: str  # пустая строка-заглушка
+    _info_type_ma_keys_struct: str  # "PyDictKeysObject"
+    _info_tsize_ma_keys_struct: (
+        int  # полный размер: header + dk_indices[] + dk_entries[]
+    )
+
+    _info_ma_values_struct: str  # пустая строка-заглушка
+    _info_type_ma_values_struct: str  # "PyDictValues"
+    _info_tsize_ma_values_struct: int  # полный размер: header + values[]
 
     # Вложенные структуры
     ma_keys: MaKeys

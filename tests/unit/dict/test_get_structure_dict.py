@@ -161,14 +161,14 @@ def test_get_structure_dk_indices_ptr():
 def test_get_structure_dk_entries_general_has_hash():
     result = get_structure({1: 1})
     entries = result["ma_keys"]["dk_entries"]
-    assert len(entries) == 1
+    assert len(entries) == 5
     assert "me_hash" in entries[0]
 
 
 def test_get_structure_dk_entries_unicode_no_hash():
     result = get_structure({"a": 1})
     entries = result["ma_keys"]["dk_entries"]
-    assert len(entries) == 1
+    assert len(entries) == 5
     assert "me_hash" not in entries[0]
 
 
@@ -176,16 +176,17 @@ def test_get_structure_dk_entries_only_addresses():
     result = get_structure({"a": 1, "b": 2})
     entries = result["ma_keys"]["dk_entries"]
     for entry in entries:
-        assert "key" not in entry
-        assert "value" not in entry
-        assert "me_key" in entry
-        assert "me_value" in entry
+        if entry is not None:
+            assert "key" not in entry
+            assert "value" not in entry
+            assert "me_key" in entry
+            assert "me_value" in entry
 
 
 def test_get_structure_info_values_dk_entries():
     result = get_structure({"a": 1, "b": 2})
     values = result["ma_keys"]["_info_values_dk_entries"]
-    assert len(values) == 2
+    assert len(values) == 5
     assert values[0]["me_key"] == "a"
     assert values[0]["me_value"] == 1
     assert values[1]["me_key"] == "b"
