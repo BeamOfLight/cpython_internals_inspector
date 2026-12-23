@@ -1,6 +1,28 @@
 #include "_utils.h"
 
 
+#if PY_VERSION_HEX >= 0x03080000
+#  define CII_PYGC_HEAD_SIZE 16
+#else
+#  define CII_PYGC_HEAD_SIZE 24
+#endif
+
+
+int
+add_gc_fields(PyObject *result, PyObject *obj)
+{
+    const char *value = PyObject_IS_GC(obj) ? "PyGC_Head" : "NULL";
+
+    SET_FIELD_IN(result, value, gc_head, PyUnicode_FromString);
+    SET_FIELD_TYPE_ONLY(result, gc_head, "PyGC_Head", CII_PYGC_HEAD_SIZE);
+
+    return 0;
+
+error:
+    return -1;
+}
+
+
 /* Добавляет в result общие поля для любого объекта:
  *   repr      — repr(obj)
  *   ptr       — адрес объекта (PyLong или None)
@@ -43,6 +65,11 @@ add_common_fields(PyObject *result, PyObject *obj, const char *type_name)
         return -1;
     }
     SET_FIELD_TYPE_ONLY(result, ob_type, "PyTypeObject *", sizeof(PyTypeObject *));
+
+    /* gc_head */
+    if (add_gc_fields(result, obj) < 0) {
+        return -1;
+    }
 
     return 0;
 

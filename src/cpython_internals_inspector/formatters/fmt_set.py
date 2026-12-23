@@ -22,6 +22,7 @@ def _get_set_object_table(
     comments = {
         "ob_refcnt": "Reference count of the tuple object.",
         "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "fill": (
             "Number of filled slots (active + dummy). "
             "Resize is triggered when fill > mask/2."
@@ -56,6 +57,7 @@ def _get_set_object_table(
         fields=(
             "ob_refcnt",
             "ob_type",
+            "gc_head",
             "fill",
             "used",
             "mask",

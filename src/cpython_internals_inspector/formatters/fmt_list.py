@@ -21,6 +21,7 @@ def _get_list_object_table(
     comments = {
         "ob_refcnt": "Reference count of the tuple object.",
         "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "ob_size": "Number of items in the list (len of the list).",
         "allocated": (
             "Number of slots allocated in ob_item[]. ob_size <= allocated. "
@@ -35,7 +36,7 @@ def _get_list_object_table(
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("ob_refcnt", "ob_type", "ob_size", "allocated", "ob_item"),
+        fields=("ob_refcnt", "ob_type", "gc_head", "ob_size", "allocated", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
     )

@@ -25,6 +25,7 @@ def _getstruct_dict_object_table(
     comments = {
         "ob_refcnt": "Reference count of the tuple object.",
         "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "ma_used": "Number of items in the dictionary.",
         "_ma_watcher_tag": (
             "Watcher tag (PEP 669, 3.12+). Used by the monitoring API "
@@ -45,6 +46,7 @@ def _getstruct_dict_object_table(
         fields=(
             "ob_refcnt",
             "ob_type",
+            "gc_head",
             "ma_used",
             "_ma_watcher_tag",
             "ma_version_tag",
