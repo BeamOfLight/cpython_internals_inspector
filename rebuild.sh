@@ -31,7 +31,6 @@ uv pip install --force-reinstall "${SCRIPT_DIR}/dist/"*.whl
 
 # 7. Проверка, что установлен именно свежий модуль
 python -c "import cpython_internals_inspector; print(cpython_internals_inspector.__file__)"
-python -c "from cpython_internals_inspector.formatters.fmt_tuple import inspect_tuple; print('fmt_tuple OK')"
 
 # 8. Запуск тестов
 pytest "${SCRIPT_DIR}/tests" -vv \

@@ -18,9 +18,9 @@ _KEY_PADDING: Final = 2  # минимальный отступ после сам
 
 
 # Ключи, значения которых нужно форматировать как строки
-_STR_KEY_SUBSTRS: Final = ("_info_values_", "*")
+_STR_KEY_SUBSTRS: Final = ("_info_values__", "*")
 # Ключи, значения которых нужно форматировать как hex-адреса
-_HEX_KEY_SUBSTRS: Final = ("_info_ptr_", "ob_item[")
+_HEX_KEY_SUBSTRS: Final = ("_info_ptr__", "ob_item[")
 _HEX_KEY_SUFFIXES: Final = ("_ptr", "hash", "].me_key", "].me_value")
 
 # Префикс служебных ключей, которые можно скрывать
@@ -38,12 +38,12 @@ _KEY_REPLACEMENTS: Final[tuple[tuple[str, str], ...]] = (
     ("']", ""),
     ("]['", "]."),
     ("ma_keys.dk", "ma_keys->dk"),
-    ("ma_keys._info_values_dk", "*ma_keys->dk"),
+    ("ma_keys._info_values__dk", "*ma_keys->dk"),
     ("ma_values.", "ma_values->"),
-    ("ma_values->_info_values_", "*ma_values->"),
-    ("ma_keys._info_dk_indices", "INFO: ma_keys->dk_indices"),
-    ("ma_keys._info_dk_kind", "INFO: ma_keys->dk_kind"),
-    ("_info_values_ob_item[", "*ob_item["),
+    ("ma_values->_info_values__", "*ma_values->"),
+    ("ma_keys._info__dk_indices", "INFO: ma_keys->dk_indices"),
+    ("ma_keys._info__dk_kind", "INFO: ma_keys->dk_kind"),
+    ("_info_values__ob_item[", "*ob_item["),
 )
 
 

@@ -7,8 +7,8 @@ class SetentryStructDesc(TypedDict):
 
     _info_type: str  # "setentry"
     _info_tsize: int  # sizeof(setentry): 16 (64-bit) | 8 (32-bit)
-    _info_type_hash: str  # "Py_hash_t"
-    _info_tsize_hash: int  # sizeof(Py_hash_t): 4 | 8
+    _info_type__hash: str  # "Py_hash_t"
+    _info_tsize__hash: int  # sizeof(Py_hash_t): 4 | 8
     _info_type_key: str  # "PyObject *"
     _info_tsize_key: int  # sizeof(PyObject *): 4 | 8
 
@@ -23,25 +23,25 @@ class SetEntry(TypedDict):
 class SetStructure(CommonFields, TypedDict):
     """Результат get_set_structure()."""
 
-    _info_ptr_smalltable: int | None
-    _info_ptr_table: int | None
-    _info_size_smalltable: int  # PySet_MINSIZE == 8
+    _info_ptr__smalltable: int | None
+    _info_ptr__table: int | None
+    _info_bytes__smalltable: int  # PySet_MINSIZE == 8
 
-    _info_type_fill: str  # "Py_ssize_t"
-    _info_tsize_fill: int  # sizeof(Py_ssize_t): 4 | 8
-    _info_type_finger: str  # "Py_ssize_t"
-    _info_tsize_finger: int  # sizeof(Py_ssize_t): 4 | 8
-    _info_type_hash: str  # "Py_hash_t"
-    _info_tsize_hash: int  # sizeof(Py_hash_t): 4 | 8
-    _info_type_mask: str  # "Py_ssize_t"
-    _info_tsize_mask: int  # sizeof(Py_ssize_t): 4 | 8
-    _info_type_smalltable: str  # "setentry[]"
-    _info_type_table: str  # "setentry *"
-    _info_type_used: str  # "Py_ssize_t"
-    _info_tsize_used: int  # sizeof(Py_ssize_t): 4 | 8
+    _info_type__fill: str  # "Py_ssize_t"
+    _info_tsize__fill: int  # sizeof(Py_ssize_t): 4 | 8
+    _info_type__finger: str  # "Py_ssize_t"
+    _info_tsize__finger: int  # sizeof(Py_ssize_t): 4 | 8
+    _info_type__hash: str  # "Py_hash_t"
+    _info_tsize__hash: int  # sizeof(Py_hash_t): 4 | 8
+    _info_type__mask: str  # "Py_ssize_t"
+    _info_tsize__mask: int  # sizeof(Py_ssize_t): 4 | 8
+    _info_type__smalltable: str  # "setentry[]"
+    _info_type__table: str  # "setentry *"
+    _info_type__used: str  # "Py_ssize_t"
+    _info_tsize__used: int  # sizeof(Py_ssize_t): 4 | 8
 
-    _info_values_smalltable: list[Any]
-    _info_values_table: list[Any]
+    _info_values__smalltable: list[Any]
+    _info_values__table: list[Any]
     fill: int
     finger: int
     hash: int
@@ -51,8 +51,8 @@ class SetStructure(CommonFields, TypedDict):
     used: int
 
     # weakreflist
-    _info_ptr_weakreflist: int | None
-    _info_type_weakreflist: str  # "PyObject *"
-    _info_tsize_weakreflist: int  # sizeof(PyObject *): 4 | 8
+    _info_ptr__weakreflist: int | None
+    _info_type__weakreflist: str  # "PyObject *"
+    _info_tsize__weakreflist: int  # sizeof(PyObject *): 4 | 8
 
-    _info_item_struct_setentry: SetentryStructDesc
+    _info_item_struct__setentry: SetentryStructDesc

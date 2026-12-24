@@ -126,7 +126,7 @@ def emulate_probing(
     dk_indices = ma_keys["dk_indices"]
     dk_entries = ma_keys["dk_entries"]
     dk_nentries = ma_keys["dk_nentries"]
-    info_values = ma_keys["_info_values_dk_entries"]
+    info_values = ma_keys["_info_values__dk_entries"]
 
     mask = len(dk_indices) - 1
 

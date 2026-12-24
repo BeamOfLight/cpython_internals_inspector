@@ -13,14 +13,14 @@ def test_get_structure_set_has_required_fields():
     s = {1, 2, 3}
     result = get_structure(s)
     for field in (
-        "_info_ptr_smalltable",
-        "_info_ptr_table",
-        "_info_size_smalltable",
-        "_info_type_smalltable",
-        "_info_type_table",
+        "_info_ptr__smalltable",
+        "_info_ptr__table",
+        "_info_bytes__smalltable",
+        "_info_type__smalltable",
+        "_info_type__table",
         "_info_type",
-        "_info_values_smalltable",
-        "_info_values_table",
+        "_info_values__smalltable",
+        "_info_values__table",
         "fill",
         "finger",
         "hash",
@@ -71,8 +71,8 @@ def test_get_structure_smalltable_entries():
     s = {1, 2, 3}
     result = get_structure(s)
     smalltable = result["smalltable"]
-    assert len(smalltable) == result["_info_size_smalltable"]
-    assert result["_info_size_smalltable"] == 8  # PySet_MINSIZE
+    assert len(smalltable) == result["_info_bytes__smalltable"]
+    assert result["_info_bytes__smalltable"] == 8  # PySet_MINSIZE
 
 
 def test_get_structure_table_entry_fields():

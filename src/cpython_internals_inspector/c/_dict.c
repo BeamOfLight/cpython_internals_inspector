@@ -96,15 +96,25 @@ dict_kind_str(uint8_t dk_kind)
 
 
 /* ------------------------------------------------------------------ */
-/* Построение dk_entries и _info_values_dk_entries                     */
+/* Построение dk_entries и _info_values__dk_entries                     */
 /* ------------------------------------------------------------------ */
 
+/* Создаёт два параллельных списка из dk_entries[]:
+ *   entries — список словарей {me_hash, me_key, me_value} (адреса)
+ *   values  — список реальных значений {me_key, me_value}
+ *
+ * Длина обоих списков — dk_nentries + dk_usable (полная ёмкость
+ * массива dk_entries[]). Слоты [dk_nentries, dk_nentries + dk_usable)
+ * зарезервированы, но не заполнены — для них кладётся None.
+ */
 static int
 build_dict_entries_lists(
     PyDictKeysObject *keys,
     PyObject **entries,
     PyObject **values)
 {
+    Py_ssize_t total = keys->dk_nentries + keys->dk_usable;
+
     PyObject *entries_list = PyList_New(0);
     if (entries_list == NULL) {
         return -1;
@@ -117,10 +127,15 @@ build_dict_entries_lists(
 
     if (keys->dk_kind == DICT_KEYS_GENERAL) {
         PyDictKeyEntry *raw = DK_ENTRIES(keys);
-        for (Py_ssize_t i = 0; i < keys->dk_nentries; i++) {
-            PyObject *key = raw[i].me_key;
-            PyObject *value = raw[i].me_value;
-            Py_hash_t hash = raw[i].me_hash;
+        for (Py_ssize_t i = 0; i < total; i++) {
+            PyObject *key = NULL;
+            PyObject *value = NULL;
+            Py_hash_t hash = 0;
+            if (i < keys->dk_nentries) {
+                key = raw[i].me_key;
+                value = raw[i].me_value;
+                hash = raw[i].me_hash;
+            }
 
             if (key == NULL) {
                 if (PyList_Append(entries_list, Py_None) < 0 ||
@@ -181,12 +196,14 @@ build_dict_entries_lists(
         }
     } else {
         PyDictUnicodeEntry *raw = DK_UNICODE_ENTRIES(keys);
-        for (Py_ssize_t i = 0; i < keys->dk_nentries; i++) {
-            PyObject *key = raw[i].me_key;
+        for (Py_ssize_t i = 0; i < total; i++) {
+            PyObject *key = NULL;
             PyObject *value = NULL;
-
-            if (keys->dk_kind == DICT_KEYS_UNICODE) {
-                value = raw[i].me_value;
+            if (i < keys->dk_nentries) {
+                key = raw[i].me_key;
+                if (keys->dk_kind == DICT_KEYS_UNICODE) {
+                    value = raw[i].me_value;
+                }
             }
 
             if (key == NULL) {
@@ -250,17 +267,7 @@ error:
 }
 
 
-/* Строит словарь _info_item_struct_dk_entries:
- *   {
- *     "_info_type":         "PyDictKeyEntry" | "PyDictUnicodeEntry",
- *     "_info_tsize":        sizeof(struct),
- *     "_info_type_me_hash": "Py_hash_t",  "_info_tsize_me_hash": N,  (только GENERAL)
- *     "_info_type_me_key":  "PyObject *", "_info_tsize_me_key":  N,
- *     "_info_type_me_value":"PyObject *", "_info_tsize_me_value": N,
- *   }
- *
- * Возвращает новый dict или NULL при ошибке.
- */
+/* Строит словарь _info_item_struct__dk_entries */
 static PyObject *
 build_item_struct_desc(uint8_t dk_kind)
 {
@@ -282,7 +289,6 @@ build_item_struct_desc(uint8_t dk_kind)
     SET_FIELD_IN(desc, type_str, _info_type, PyUnicode_FromString);
     SET_FIELD_IN(desc, type_size, _info_tsize, PyLong_FromSize_t);
 
-    /* Поля структуры через SET_FIELD_TYPE_ONLY */
     if (dk_kind == DICT_KEYS_GENERAL) {
         SET_FIELD_TYPE_ONLY(desc, me_hash, "Py_hash_t", sizeof(Py_hash_t));
     }
@@ -320,11 +326,15 @@ build_ma_keys_dict(PyDictKeysObject *keys)
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_version, dk_version, PyLong_FromUnsignedLong, "uint32_t", sizeof(uint32_t));
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_usable, dk_usable, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
     SET_FIELD_WITH_TYPE(ma_keys_dict, keys->dk_nentries, dk_nentries, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
-    SET_FIELD_IN(ma_keys_dict, dict_kind_str(keys->dk_kind), _info_dk_kind, PyUnicode_FromString);
-    SET_FIELD_IN(ma_keys_dict, index_elem_type_str((int)idx_elem_size), _info_dk_indices_elem_type, PyUnicode_FromString);
-    SET_FIELD_IN(ma_keys_dict, (Py_ssize_t)idx_elem_size, _info_dk_indices_elem_size, PyLong_FromSsize_t);
+    SET_FIELD_IN(ma_keys_dict, dict_kind_str(keys->dk_kind), _info__dk_kind, PyUnicode_FromString);
+    SET_FIELD_IN(ma_keys_dict, index_elem_type_str((int)idx_elem_size), _info__dk_indices_elem_type, PyUnicode_FromString);
+    SET_FIELD_IN(ma_keys_dict, (Py_ssize_t)idx_elem_size, _info__dk_indices_elem_size, PyLong_FromSsize_t);
 
-    if (set_ptr_field(ma_keys_dict, keys->dk_indices, "_info_ptr_dk_indices") < 0) {
+    /* _info__dk_size и _info__dk_index_bytes */
+    SET_FIELD_IN(ma_keys_dict, dk_size, _info__dk_size, PyLong_FromSsize_t);
+    SET_FIELD_IN(ma_keys_dict, index_bytes, _info__dk_index_bytes, PyLong_FromSsize_t);
+
+    if (set_ptr_field(ma_keys_dict, keys->dk_indices, "_info_ptr__dk_indices") < 0) {
         goto error;
     }
 
@@ -332,9 +342,10 @@ build_ma_keys_dict(PyDictKeysObject *keys)
         ? (Py_ssize_t)sizeof(PyDictKeyEntry)
         : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
 
-    /* dk_indices хранит и dk_indices[] и dk_entries[], поэтому вычисляется общий размер */
-    SET_FIELD_TYPE_ONLY(ma_keys_dict, dk_indices, "char[]", (Py_ssize_t)(index_bytes + keys->dk_nentries * entry_size));
+    Py_ssize_t dk_indices_size =
+        (Py_ssize_t)(index_bytes + (keys->dk_nentries + keys->dk_usable) * entry_size);
 
+    SET_FIELD_TYPE_ONLY(ma_keys_dict, dk_indices, "char[]", dk_indices_size);
 
     PyObject *dk_indices_list = NULL;
     PyObject *dk_indices_labels = NULL;
@@ -351,7 +362,7 @@ build_ma_keys_dict(PyDictKeysObject *keys)
     }
     Py_DECREF(dk_indices_list);
 
-    if (PyDict_SetItemString(ma_keys_dict, "_info_dk_indices", dk_indices_labels) < 0) {
+    if (PyDict_SetItemString(ma_keys_dict, "_info__dk_indices", dk_indices_labels) < 0) {
         Py_DECREF(dk_indices_labels);
         goto error;
     }
@@ -361,7 +372,7 @@ build_ma_keys_dict(PyDictKeysObject *keys)
     if (item_struct == NULL) {
         goto error;
     }
-    if (PyDict_SetItemString(ma_keys_dict, "_info_item_struct_dk_entries",
+    if (PyDict_SetItemString(ma_keys_dict, "_info_item_struct__dk_entries",
                             item_struct) < 0) {
         Py_DECREF(item_struct);
         goto error;
@@ -381,7 +392,7 @@ build_ma_keys_dict(PyDictKeysObject *keys)
     }
     Py_DECREF(keys_entries);
 
-    if (PyDict_SetItemString(ma_keys_dict, "_info_values_dk_entries", keys_values) < 0) {
+    if (PyDict_SetItemString(ma_keys_dict, "_info_values__dk_entries", keys_values) < 0) {
         Py_DECREF(keys_values);
         goto error;
     }
@@ -394,32 +405,25 @@ error:
     return NULL;
 }
 
+
 /* ------------------------------------------------------------------ */
-/* Построение values и _info_values                       */
+/* Построение values и _info_values                                    */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт два параллельных списка из PyDictValues:
- *   ptrs   — адреса значений (PyLong или None) для nentries слотов
- *   values — реальные значения (PyObject * или None)
- *
- * Длина обоих списков — nentries (позиционное соответствие ключам).
- * Слоты за пределами limit (capacity/size в 3.13+, nentries в 3.11–3.12)
- * получают None.
- *
- * Возвращает 0 при успехе, -1 при ошибке. При ошибке оба списка
- * освобождаются.
- */
 static int
 build_values_lists(
     PyDictValues *values_struct,
     Py_ssize_t nentries,
+    Py_ssize_t total,
     PyObject **ptrs,
     PyObject **values)
 {
-    Py_ssize_t limit = nentries;
+    Py_ssize_t limit = total;
 #if PY_VERSION_HEX >= 0x030D0000
     if (values_struct->capacity < limit) limit = values_struct->capacity;
     if (values_struct->size < limit) limit = values_struct->size;
+#else
+    if (nentries < limit) limit = nentries;
 #endif
 
     PyObject *ptrs_list = PyList_New(0);
@@ -432,13 +436,12 @@ build_values_lists(
         return -1;
     }
 
-    for (Py_ssize_t i = 0; i < nentries; i++) {
+    for (Py_ssize_t i = 0; i < total; i++) {
         PyObject *value = NULL;
         if (i < limit) {
             value = values_struct->values[i];
         }
 
-        /* ptr: адрес значения или None */
         PyObject *ptr;
         if (value != NULL) {
             ptr = PyLong_FromVoidPtr((void *)value);
@@ -459,7 +462,6 @@ build_values_lists(
         }
         Py_DECREF(ptr);
 
-        /* value: реальное значение или None */
         PyObject *val = (value != NULL) ? value : Py_None;
         if (value == NULL) {
             Py_INCREF(val);
@@ -478,8 +480,12 @@ build_values_lists(
     return 0;
 }
 
+
 static PyObject *
-build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
+build_ma_values_dict(
+    PyDictValues *values_struct,
+    Py_ssize_t nentries,
+    Py_ssize_t usable)
 {
     if (values_struct == NULL) {
         Py_INCREF(Py_None);
@@ -502,22 +508,19 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
                         PyLong_FromLong, "uint8_t", sizeof(uint8_t));
 #endif
 
-    if (set_ptr_field(result, values_struct->values, "_info_ptr_values") < 0) {
+    if (set_ptr_field(result, values_struct->values, "_info_ptr__values") < 0) {
         goto error;
     }
 
-    PyObject *values_type = PyUnicode_FromString("PyObject *");
-    if (values_type == NULL ||
-        PyDict_SetItemString(result, "_info_type_values", values_type) < 0) {
-        Py_XDECREF(values_type);
-        goto error;
-    }
-    Py_DECREF(values_type);
+    /* Метаданные массива values[]: тип и размер элемента */
+    SET_FIELD_TYPE_ONLY(result, values, "PyObject *", sizeof(PyObject *));
+
+    Py_ssize_t total = nentries + usable;
 
     PyObject *values_ptrs = NULL;
     PyObject *values = NULL;
     if (build_values_lists(
-            values_struct, nentries,
+            values_struct, nentries, total,
             &values_ptrs, &values) < 0) {
         goto error;
     }
@@ -529,7 +532,7 @@ build_ma_values_dict(PyDictValues *values_struct, Py_ssize_t nentries)
     }
     Py_DECREF(values_ptrs);
 
-    if (PyDict_SetItemString(result, "_info_values_values", values) < 0) {
+    if (PyDict_SetItemString(result, "_info_values__values", values) < 0) {
         Py_DECREF(values);
         goto error;
     }
@@ -551,7 +554,7 @@ add_dict_object_fields(PyDictObject *mp, PyObject *result)
 {
     SET_FIELD_WITH_TYPE(result, mp->ma_used, ma_used,
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
-    
+
 #if PY_VERSION_HEX >= 0x030E0000
     SET_FIELD_WITH_TYPE(result, mp->_ma_watcher_tag, _ma_watcher_tag,
                         PyLong_FromUnsignedLongLong, "uint64_t",
@@ -559,16 +562,15 @@ add_dict_object_fields(PyDictObject *mp, PyObject *result)
 #endif
 
 #if PY_VERSION_HEX >= 0x030B0000 && PY_VERSION_HEX < 0x030E0000
-    /* ma_version_tag exists in 3.11–3.13 */
     SET_FIELD_WITH_TYPE(result, mp->ma_version_tag, ma_version_tag,
                         PyLong_FromUnsignedLongLong, "uint64_t",
                         sizeof(uint64_t));
 #endif
 
-    if (set_ptr_field(result, mp->ma_keys, "_info_ptr_ma_keys") < 0) return -1;
+    if (set_ptr_field(result, mp->ma_keys, "_info_ptr__ma_keys") < 0) return -1;
     SET_FIELD_TYPE_ONLY(result, ma_keys, "PyDictKeysObject *", sizeof(PyDictKeysObject *));
 
-    if (set_ptr_field(result, mp->ma_values, "_info_ptr_ma_values") < 0) return -1;
+    if (set_ptr_field(result, mp->ma_values, "_info_ptr__ma_values") < 0) return -1;
 #if PY_VERSION_HEX >= 0x030D0000
     SET_FIELD_TYPE_ONLY(result, ma_values, "PyDictValues *", sizeof(PyDictValues *));
 #else
@@ -618,7 +620,8 @@ get_dict_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(ma_keys_dict);
 
-    PyObject *ma_values = build_ma_values_dict(mp->ma_values, keys->dk_nentries);
+    PyObject *ma_values = build_ma_values_dict(
+        mp->ma_values, keys->dk_nentries, keys->dk_usable);
     if (ma_values == NULL) {
         goto error;
     }
@@ -627,6 +630,43 @@ get_dict_structure(PyObject *self, PyObject *obj)
         goto error;
     }
     Py_DECREF(ma_values);
+
+    /* ma_keys_struct на верхнем уровне.
+     * Для пустого словаря (dk_nentries == 0) ma_keys — общий stub,
+     * который не учитывается в sys.getsizeof({}), поэтому размер 0. */
+    Py_ssize_t ma_keys_struct_size = 0;
+    if (keys->dk_nentries > 0) {
+        Py_ssize_t entry_size = (keys->dk_kind == DICT_KEYS_GENERAL)
+            ? (Py_ssize_t)sizeof(PyDictKeyEntry)
+            : (Py_ssize_t)sizeof(PyDictUnicodeEntry);
+        Py_ssize_t index_bytes = (Py_ssize_t)1 << keys->dk_log2_index_bytes;
+        Py_ssize_t dk_indices_size =
+            (Py_ssize_t)(index_bytes + (keys->dk_nentries + keys->dk_usable) * entry_size);
+        ma_keys_struct_size =
+            (Py_ssize_t)sizeof(PyDictKeysObject) + dk_indices_size;
+    }
+
+    SET_FIELD_IN(result, ma_keys_struct_size,
+                 _info_bytes__ma_keys, PyLong_FromSsize_t);
+
+    /* ma_values_struct на верхнем уровне */
+    Py_ssize_t ma_values_struct_size = 0;
+    if (mp->ma_values != NULL) {
+#if PY_VERSION_HEX >= 0x030D0000
+        ma_values_struct_size = (Py_ssize_t)sizeof(PyDictValues);
+        if (mp->ma_values->capacity > 1) {
+            ma_values_struct_size +=
+                (Py_ssize_t)(mp->ma_values->capacity - 1) *
+                (Py_ssize_t)sizeof(PyObject *);
+        }
+#else
+        ma_values_struct_size =
+            (Py_ssize_t)keys->dk_nentries * (Py_ssize_t)sizeof(PyObject *);
+#endif
+
+    }
+    SET_FIELD_IN(result, ma_values_struct_size,
+                 _info_bytes__ma_values, PyLong_FromSsize_t);
 
     return result;
 

@@ -44,6 +44,7 @@ To:   [1, 2, 3, 4]
 Values changed:
   *ob_item[3]                             NULL => 4
   ob_item[3]                              NULL => 0xad7ed0
+  ob_refcnt                                  4 => 2
   ob_size                                    3 => 4
 
 ```
@@ -72,20 +73,27 @@ Output:
 <!-- docsub: include templates/generated/examples_track_list/1_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x7674fd89a0c0
+ptr: 0x73c74129a0c0
 repr: [1, 2, 3, 4]
+sys.getsizeof: 88
 
-+-------------------------------------------------+
-|               PyListObject *object              |
-+-----------+-------------+------+----------------+
-| field     | type        | size | value          |
-+-----------+-------------+------+----------------+
-| ob_size   | Py_ssize_t  | 8    | 4              |
-| allocated | Py_ssize_t  | 8    | 4              |
-| ob_item   | PyObject ** | 8    | 0x7674fd91a3b0 |
-+-----------+-------------+------+----------------+
-| total     |             | 24   |                |
-+-----------+-------------+------+----------------+
++------------------------------------------------------------+
+|                    PyListObject *object                    |
++-------------------+----------------+------+----------------+
+| field             | type           | size | value          |
++-------------------+----------------+------+----------------+
+| ob_refcnt         | Py_ssize_t     | 8    | 6              |
+| ob_type           | PyTypeObject * | 8    | 0xa8ffc0       |
+| gc_head           | PyGC_Head      | 16   | PyGC_Head      |
+| ob_size           | Py_ssize_t     | 8    | 4              |
+| allocated         | Py_ssize_t     | 8    | 4              |
+| ob_item           | PyObject **    | 8    | 0x73c74131a3b0 |
++-------------------+----------------+------+----------------+
+| ob_item_bytes     |                | 32   |                |
+| base_struct_bytes |                | 56   |                |
++-------------------+----------------+------+----------------+
+| total_size        |                | 88   |                |
++-------------------+----------------+------+----------------+
 
      +--------------------+
      | PyObject **ob_item |
@@ -165,18 +173,19 @@ From: [1, 2, 3]
 To:   []
 
 Values changed:
-  _info_ptr_ob_item                   0x7674fd91a3b0 => NULL
-  allocated                                        4 => 0
-  ob_size                                          3 => 0
+  _info_bytes__ob_item                               32 => 0
+  _info_ptr__ob_item                     0x73c74131a3b0 => NULL
+  allocated                                           4 => 0
+  ob_size                                             3 => 0
 Iterable item removed:
-  *ob_item[0]                                      1
-  *ob_item[1]                                      2
-  *ob_item[2]                                      3
-  *ob_item[3]                                   None
-  ob_item[0]                                0xad7e70
-  ob_item[1]                                0xad7e90
-  ob_item[2]                                0xad7eb0
-  ob_item[3]                                  'None'
+  *ob_item[0]                                         1
+  *ob_item[1]                                         2
+  *ob_item[2]                                         3
+  *ob_item[3]                                      None
+  ob_item[0]                                   0xad7e70
+  ob_item[1]                                   0xad7e90
+  ob_item[2]                                   0xad7eb0
+  ob_item[3]                                     'None'
 
 ```
 <!-- docsub: end #code -->

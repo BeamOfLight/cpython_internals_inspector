@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_struct_seture()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_set
 from .. import utils
+from .fmt_base import BaseFormatter
 
 # ---------------------------------------------------------------------------
 # Секции вывода
@@ -18,6 +20,9 @@ def _get_set_object_table(
     src["mask"] = utils._hex_format(src["mask"])
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "fill": (
             "Number of filled slots (active + dummy). "
             "Resize is triggered when fill > mask/2."
@@ -50,6 +55,9 @@ def _get_set_object_table(
         title=f"{structure['_info_type']}object",
         src=src,
         fields=(
+            "ob_refcnt",
+            "ob_type",
+            "gc_head",
             "fill",
             "used",
             "mask",
@@ -61,6 +69,8 @@ def _get_set_object_table(
         ),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
+        extra_fields=["_info__table"],
+        initial_size=int(str(src["_info_bytes__table"])),
     )
     return table
 
@@ -69,7 +79,7 @@ def _get_set_item_struct_table(
     structure: struct_set.SetStructure,
     show_comments: bool = True,
 ) -> PrettyTable:
-    item_struct = structure["_info_item_struct_setentry"]
+    item_struct = structure["_info_item_struct__setentry"]
 
     comments = {
         "hash": "Cached hash of the key.",
@@ -91,15 +101,15 @@ def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) 
     if is_smalltable:
         table_name = "smalltable"
         table_structure = structure["smalltable"]
-        table_values = structure["_info_values_smalltable"]
+        table_values = structure["_info_values__smalltable"]
     else:
         table_name = "table"
         table_structure = structure["table"]
-        table_values = structure["_info_values_table"]
+        table_values = structure["_info_values__table"]
 
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_table']}{table_name}",
+        title=f"{structure['_info_type__table']}{table_name}",
         align="l",
         field_names=("hash", "key"),
     )
@@ -131,17 +141,21 @@ def _get_set_table_str(structure: struct_set.SetStructure, is_smalltable=False) 
 # ---------------------------------------------------------------------------
 
 
-def inspect_set(
-    structure: struct_set.SetStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_struct_seture()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_set_object_table(structure, show_comments)),
-        str(_get_set_item_struct_table(structure, show_comments)),
-        _get_set_table_str(structure, is_smalltable=True),
-    ]
+class SetFormatter(BaseFormatter[set[Any] | frozenset[Any]]):
+    """Форматтер отчёта для set/frozenset-объектов."""
 
-    if structure["_info_ptr_smalltable"] != structure["_info_ptr_table"]:
-        parts.append(_get_set_table_str(structure))
-    return "\n\n".join(parts)
+    _target_type = set | frozenset
+
+    def _get_report_parts(self) -> list[str]:
+        parts = [
+            str(_get_set_object_table(self._structure, self._show_comments)),
+            str(_get_set_item_struct_table(self._structure, self._show_comments)),
+            _get_set_table_str(self._structure, is_smalltable=True),
+        ]
+
+        if (
+            self._structure["_info_ptr__smalltable"]
+            != self._structure["_info_ptr__table"]
+        ):
+            parts.append(_get_set_table_str(self._structure))
+        return parts

@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_list_structure()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_list
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -14,9 +16,12 @@ from .. import utils
 def _get_list_object_table(
     structure: struct_list.ListStructure, show_comments: bool = True
 ) -> PrettyTable:
-    src = structure.copy()
+    src = dict(structure)
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "ob_size": "Number of items in the list (len of the list).",
         "allocated": (
             "Number of slots allocated in ob_item[]. ob_size <= allocated. "
@@ -31,9 +36,11 @@ def _get_list_object_table(
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("ob_size", "allocated", "ob_item"),
+        fields=("ob_refcnt", "ob_type", "gc_head", "ob_size", "allocated", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
+        extra_fields=["_info__ob_item"],
+        initial_size=int(str(src["_info_bytes__ob_item"])),
     )
     return table
 
@@ -41,7 +48,7 @@ def _get_list_object_table(
 def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_ob_item']}ob_item",
+        title=f"{structure['_info_type__ob_item']}ob_item",
         align="l",
         field_names=["ptr"],
     )
@@ -55,7 +62,7 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
             continue
 
         ptr = structure["ob_item"][idx]
-        value = structure["_info_values_ob_item"][idx]
+        value = structure["_info_values__ob_item"][idx]
 
         table_entries_cnt.add_row([idx])
         table_entries_struct.add_row([utils._hex_address_format(ptr)])
@@ -75,13 +82,13 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_list(
-    structure: struct_list.ListStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_list_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_list_object_table(structure, show_comments)),
-        _get_list_items_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class ListFormatter(BaseFormatter[list[Any]]):
+    """Форматтер отчёта для list-объектов."""
+
+    _target_type = list
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_list_object_table(self._structure, self._show_comments)),
+            _get_list_items_table_str(self._structure),
+        ]

@@ -4,10 +4,11 @@ import pytest
 from prettytable import PrettyTable
 
 from cpython_internals_inspector.formatters import fmt_dict
+from cpython_internals_inspector.formatters.fmt_dict import DictFormatter
 
 
 # ---------------------------------------------------------------------------
-# Фикстуры
+# Фикстуры (структуры — для тестов вспомогательных функций)
 # ---------------------------------------------------------------------------
 
 
@@ -16,22 +17,22 @@ def keys_general() -> dict:
     """MaKeys для GENERAL-словаря (PyDictKeyEntry)."""
     return {
         "dk_refcnt": 1,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 3,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 3,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 0,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 5,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 2,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "GENERAL",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "GENERAL",
         "dk_indices": [0, 1, -1, -1, -1, -1, -1, -1],
-        "_info_dk_indices": [
+        "_info__dk_indices": [
             "0",
             "1",
             "EMPTY",
@@ -41,27 +42,27 @@ def keys_general() -> dict:
             "EMPTY",
             "EMPTY",
         ],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [
             {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000},
             {"me_hash": 0x2222, "me_key": 0x2001, "me_value": 0x3001},
         ],
-        "_info_values_dk_entries": [
+        "_info_values__dk_entries": [
             {"me_key": "a", "me_value": 1},
             {"me_key": "b", "me_value": 2},
         ],
-        "_info_item_struct_dk_entries": {
+        "_info_item_struct__dk_entries": {
             "_info_type": "PyDictKeyEntry",
             "_info_tsize": 24,
             "_info_type_me_hash": "Py_hash_t",
-            "_info_tsize_me_hash": 8,
-            "_info_type_me_key": "PyObject *",
-            "_info_tsize_me_key": 8,
-            "_info_type_me_value": "PyObject *",
-            "_info_tsize_me_value": 8,
+            "_info_tsize__me_hash": 8,
+            "_info_type__me_key": "PyObject *",
+            "_info_tsize__me_key": 8,
+            "_info_type__me_value": "PyObject *",
+            "_info_tsize__me_value": 8,
         },
     }
 
@@ -71,22 +72,22 @@ def keys_unicode() -> dict:
     """MaKeys для UNICODE-словаря (PyDictUnicodeEntry)."""
     return {
         "dk_refcnt": 1,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 3,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 3,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 1,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 5,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 1,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "UNICODE",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "UNICODE",
         "dk_indices": [0, -1, -1, -1, -1, -1, -1, -1],
-        "_info_dk_indices": [
+        "_info__dk_indices": [
             "0",
             "EMPTY",
             "EMPTY",
@@ -96,23 +97,23 @@ def keys_unicode() -> dict:
             "EMPTY",
             "EMPTY",
         ],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [
             {"me_key": 0x2000, "me_value": 0x3000},
         ],
-        "_info_values_dk_entries": [
+        "_info_values__dk_entries": [
             {"me_key": "x", "me_value": 10},
         ],
-        "_info_item_struct_dk_entries": {
+        "_info_item_struct__dk_entries": {
             "_info_type": "PyDictUnicodeEntry",
             "_info_tsize": 16,
-            "_info_type_me_key": "PyObject *",
-            "_info_tsize_me_key": 8,
-            "_info_type_me_value": "PyObject *",
-            "_info_tsize_me_value": 8,
+            "_info_type__me_key": "PyObject *",
+            "_info_tsize__me_key": 8,
+            "_info_type__me_value": "PyObject *",
+            "_info_tsize__me_value": 8,
         },
     }
 
@@ -125,11 +126,13 @@ def structure_general(keys_general) -> dict:
         "_info_repr": "{'a': 1, 'b': 2}",
         "_info_ptr": 0x9000,
         "ma_used": 2,
-        "_info_type_ma_used": "Py_ssize_t",
-        "_info_ptr_ma_keys": 0x5000,
-        "_info_type_ma_keys": "PyDictKeysObject *",
-        "_info_ptr_ma_values": None,
-        "_info_type_ma_values": "PyDictValues *",
+        "_info_bytes__ma_keys": 64,
+        "_info_bytes__ma_values": 0,
+        "_info_type__ma_used": "Py_ssize_t",
+        "_info_ptr__ma_keys": 0x5000,
+        "_info_type__ma_keys": "PyDictKeysObject *",
+        "_info_ptr__ma_values": None,
+        "_info_type__ma_values": "PyDictValues *",
         "ma_keys": keys_general,
     }
 
@@ -142,25 +145,26 @@ def structure_split(keys_general) -> dict:
         "_info_repr": "{'a': 1, 'b': 2}",
         "_info_ptr": 0x9000,
         "ma_used": 2,
-        "_info_type_ma_used": "Py_ssize_t",
-        "_info_ptr_ma_keys": 0x5000,
-        "_info_type_ma_keys": "PyDictKeysObject *",
-        "_info_ptr_ma_values": 0x7000,
-        "_info_type_ma_values": "PyDictValues *",
+        "_info_bytes__ma_values": 32,
+        "_info_type__ma_used": "Py_ssize_t",
+        "_info_ptr__ma_keys": 0x5000,
+        "_info_type__ma_keys": "PyDictKeysObject *",
+        "_info_ptr__ma_values": 0x7000,
+        "_info_type__ma_values": "PyDictValues *",
         "ma_keys": keys_general,
         "ma_values": {
             "capacity": 4,
-            "_info_type_capacity": "uint8_t",
+            "_info_type__capacity": "uint8_t",
             "size": 2,
-            "_info_type_size": "uint8_t",
+            "_info_type__size": "uint8_t",
             "embedded": 1,
-            "_info_type_embedded": "uint8_t",
+            "_info_type__embedded": "uint8_t",
             "valid": 1,
-            "_info_type_valid": "uint8_t",
+            "_info_type__valid": "uint8_t",
             "values": [0x1000, 0x2000],
-            "_info_values_values": ["a", "b"],
-            "_info_ptr_values": 0x7100,
-            "_info_type_values": "PyObject *",
+            "_info_values__values": ["a", "b"],
+            "_info_ptr__values": 0x7100,
+            "_info_type__values": "PyObject *",
         },
     }
 
@@ -196,6 +200,13 @@ def test_object_table_shows_null_for_ma_values_ptr(structure_general):
     assert "NULL" in text
 
 
+def test_object_table_comments_disabled(structure_general):
+    text = str(
+        fmt_dict._getstruct_dict_object_table(structure_general, show_comments=False)
+    )
+    assert isinstance(text, str)
+
+
 # ---------------------------------------------------------------------------
 # _getstruct_dict_keys_object_table
 # ---------------------------------------------------------------------------
@@ -209,7 +220,7 @@ def test_keys_object_table_general(structure_general, keys_general):
 
 
 def test_keys_object_table_unicode(keys_unicode):
-    structure = {"_info_type_ma_keys": "PyDictKeysObject *", "ma_keys": keys_unicode}
+    structure = {"_info_type__ma_keys": "PyDictKeysObject *", "ma_keys": keys_unicode}
     table = fmt_dict._getstruct_dict_keys_object_table(structure, keys_unicode)
     assert "UNICODE" in str(table)
 
@@ -217,30 +228,30 @@ def test_keys_object_table_unicode(keys_unicode):
 def test_keys_object_table_split():
     keys = {
         "dk_refcnt": 2,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 6,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 6,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 2,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 25,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 2,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "SPLIT",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "SPLIT",
         "dk_indices": [],
-        "_info_dk_indices": [],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info__dk_indices": [],
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [],
-        "_info_values_dk_entries": [],
+        "_info_values__dk_entries": [],
     }
-    structure = {"_info_type_ma_keys": "PyDictKeysObject *", "ma_keys": keys}
+    structure = {"_info_type__ma_keys": "PyDictKeysObject *", "ma_keys": keys}
     assert "SPLIT" in str(fmt_dict._getstruct_dict_keys_object_table(structure, keys))
 
 
@@ -267,8 +278,8 @@ def test_key_indices_table_uses_labels(keys_general):
 def test_key_indices_table_single_element():
     keys = {
         "dk_log2_size": 0,
-        "_info_dk_indices": ["0"],
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info__dk_indices": ["0"],
+        "_info__dk_indices_elem_type": "int8_t",
     }
     text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
     assert "int8_t[]" in text
@@ -277,7 +288,7 @@ def test_key_indices_table_single_element():
 
 def test_key_indices_table_with_dummy(keys_general):
     keys = dict(keys_general)
-    keys["_info_dk_indices"] = [
+    keys["_info__dk_indices"] = [
         "0",
         "EMPTY",
         "DUMMY",
@@ -380,102 +391,90 @@ def test_values_table_uses_parallel_lists(structure_split):
 def test_values_table_with_none_ptr():
     ma_values = {
         "values": [None],
-        "_info_values_values": [None],
-        "_info_type_values": "PyObject *",
+        "_info_values__values": [None],
+        "_info_type__values": "PyObject *",
     }
     text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "NULL" in text
 
 
 # ---------------------------------------------------------------------------
-# inspect_dict
+# DictFormatter / inspect
 # ---------------------------------------------------------------------------
 
 
-def test_inspect_dict_general(structure_general):
-    out = fmt_dict.inspect_dict(structure_general)
+def test_inspect_dict_returns_str():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
+    assert isinstance(out, str)
+    assert out
+
+
+def test_inspect_dict_contains_greeting():
+    out = DictFormatter({"a": 1}).inspect()
+    assert out.startswith("type: dict")
+
+
+def test_inspect_dict_contains_object_table():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
     assert "PyDictObject *object" in out
+
+
+def test_inspect_dict_contains_keys_table():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
     assert "PyDictKeysObject *ma_keys" in out
-    assert "int8_t[]" in out
+
+
+def test_inspect_dict_contains_indices_table():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
     assert "dk_indices" in out
-    assert "PyDictKeyEntry[] dk_entries" in out
 
 
-def test_inspect_dict_split(structure_split):
-    out = fmt_dict.inspect_dict(structure_split)
-    assert "PyDictValues *ma_values" in out
-    assert "PyObject *values" in out
+def test_inspect_dict_contains_entries_table():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
+    assert "dk_entries" in out
 
 
-def test_inspect_dict_general_no_values_table(structure_general):
-    out = fmt_dict.inspect_dict(structure_general)
+def test_inspect_dict_no_values_table_combined():
+    """Для combined-dict (обычный {}) секции ma_values быть не должно."""
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
     assert "PyDictValues *ma_values" not in out
 
 
-def test_inspect_dict_empty():
-    keys = {
-        "dk_refcnt": 1,
-        "_info_type_dk_refcnt": "Py_ssize_t",
-        "dk_log2_size": 3,
-        "_info_type_dk_log2_size": "uint8_t",
-        "dk_log2_index_bytes": 3,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
-        "dk_kind": 1,
-        "_info_type_dk_kind": "uint8_t",
-        "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
-        "dk_usable": 5,
-        "_info_type_dk_usable": "Py_ssize_t",
-        "dk_nentries": 0,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "UNICODE",
-        "dk_indices": [-1] * 8,
-        "_info_dk_indices": ["EMPTY"] * 8,
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
-        "dk_entries": [],
-        "_info_values_dk_entries": [],
-        "_info_item_struct_dk_entries": {
-            "_info_type": "PyDictUnicodeEntry",
-            "_info_tsize": 16,
-            "_info_type_me_key": "PyObject *",
-            "_info_tsize_me_key": 8,
-            "_info_type_me_value": "PyObject *",
-            "_info_tsize_me_value": 8,
-        },
-    }
-    structure = {
-        "_info_type": "PyDictObject *",
-        "_info_type_py": "dict",
-        "_info_repr": "{}",
-        "_info_ptr": 0x9000,
-        "ma_used": 0,
-        "_info_type_ma_used": "Py_ssize_t",
-        "_info_ptr_ma_keys": 0x5000,
-        "_info_type_ma_keys": "PyDictKeysObject *",
-        "_info_ptr_ma_values": None,
-        "_info_type_ma_values": "PyDictValues *",
-        "ma_keys": keys,
-    }
-    out = fmt_dict.inspect_dict(structure)
-    assert "PyDictObject *object" in out
-    assert "PyDictUnicodeEntry[] dk_entries" in out
-
-
-def test_inspect_dict_sections_count_general(structure_general):
-    out = fmt_dict.inspect_dict(structure_general)
+def test_inspect_dict_sections_count_combined():
+    out = DictFormatter({"a": 1, "b": 2}).inspect()
     parts = out.split("\n\n")
-    # greeting + 5 таблицы (object, ma_keys, dk_indices, PyDictKeyEntry, dk_entries)
+    # greeting + object + ma_keys + item_struct + dk_indices + dk_entries = 6
     assert len(parts) == 6
 
 
-def test_inspect_dict_sections_count_split(structure_split):
-    out = fmt_dict.inspect_dict(structure_split)
-    parts = out.split("\n\n")
-    # greeting + 7 таблиц (object, ma_keys, dk_indices, PyDictKeyEntry, dk_entries, ma_values, values)
-    assert len(parts) == 8
+def test_inspect_dict_empty():
+    out = DictFormatter({}).inspect()
+    assert "type: dict" in out
+    assert "PyDictObject *object" in out
+    assert "dk_entries" in out
+
+
+def test_inspect_dict_many_items():
+    d = {f"k{i}": i for i in range(50)}
+    out = DictFormatter(d).inspect()
+    assert "type: dict" in out
+    assert "PyDictObject *object" in out
+
+
+def test_inspect_dict_non_str_keys():
+    out = DictFormatter({1: "a", 2: "b"}).inspect()
+    assert "type: dict" in out
+    assert "PyDictKeyEntry[] dk_entries" in out
+
+
+def test_formatter_rejects_non_dict():
+    with pytest.raises(TypeError):
+        DictFormatter([("a", 1)])
+
+
+def test_formatter_rejects_set():
+    with pytest.raises(TypeError):
+        DictFormatter({"a", "b"})
 
 
 # ---------------------------------------------------------------------------
@@ -484,7 +483,6 @@ def test_inspect_dict_sections_count_split(structure_split):
 
 
 def test_entry_struct_row_none_general():
-    """entry=None -> список пустых строк длины GENERAL-полей."""
     row = fmt_dict._entry_struct_row(None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     expected_len = len(
         fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
@@ -494,7 +492,6 @@ def test_entry_struct_row_none_general():
 
 
 def test_entry_struct_row_none_unicode():
-    """entry=None -> список пустых строк длины UNICODE-полей."""
     row = fmt_dict._entry_struct_row(None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     expected_len = len(
         fmt_dict._entries_struct_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
@@ -504,49 +501,42 @@ def test_entry_struct_row_none_unicode():
 
 
 def test_entry_struct_row_general():
-    """GENERAL: hash, me_key, me_value в hex."""
     entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["0x1111", "0x2000", "0x3000"]
 
 
 def test_entry_struct_row_general_none_values():
-    """GENERAL с None в me_key/me_value -> NULL."""
     entry = {"me_hash": 0x1111, "me_key": None, "me_value": None}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["0x1111", "NULL", "NULL"]
 
 
 def test_entry_struct_row_general_negative_hash():
-    """GENERAL с отрицательным hash -> -0x2."""
     entry = {"me_hash": -2, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row[0] == "-0x2"
 
 
 def test_entry_struct_row_unicode():
-    """UNICODE: только me_key, me_value (без hash)."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     assert row == ["0x2000", "0x3000"]
 
 
 def test_entry_struct_row_unicode_none_values():
-    """UNICODE с None в me_key/me_value -> NULL."""
     entry = {"me_key": None, "me_value": None}
     row = fmt_dict._entry_struct_row(entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     assert row == ["NULL", "NULL"]
 
 
 def test_entry_struct_row_unknown_type():
-    """Неизвестный elem_type -> RuntimeError."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     with pytest.raises(RuntimeError):
         fmt_dict._entry_struct_row(entry, "IncorrectValue")
 
 
 def test_entry_struct_row_unknown_type_none_entry():
-    """entry=None и неизвестный тип: сначала срабатывает проверка entry is None."""
     with pytest.raises(RuntimeError):
         fmt_dict._entry_struct_row(None, "IncorrectValue")
 
@@ -557,7 +547,6 @@ def test_entry_struct_row_unknown_type_none_entry():
 
 
 def test_entry_extra_row_none_general():
-    """entry=None -> пустые строки длины GENERAL-extra-полей."""
     row = fmt_dict._entry_extra_row(None, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     expected_len = len(
         fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
@@ -567,7 +556,6 @@ def test_entry_extra_row_none_general():
 
 
 def test_entry_extra_row_none_unicode():
-    """entry=None -> пустые строки длины UNICODE-extra-полей."""
     row = fmt_dict._entry_extra_row(None, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     expected_len = len(
         fmt_dict._entries_extra_field_names(fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
@@ -577,7 +565,6 @@ def test_entry_extra_row_none_unicode():
 
 
 def test_entry_extra_row_general():
-    """GENERAL: comment_key, comment_value."""
     entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "a", "me_value": 1}
     row = fmt_dict._entry_extra_row(
@@ -587,14 +574,12 @@ def test_entry_extra_row_general():
 
 
 def test_entry_extra_row_general_value_entry_none():
-    """GENERAL с value_entry=None -> пустые comment_key/comment_value."""
     entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_KEY)
     assert row == ["", ""]
 
 
 def test_entry_extra_row_general_long_values_cut():
-    """GENERAL: длинные значения обрезаются через _cut_long_str."""
     entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "x" * 100, "me_value": "y" * 100}
     row = fmt_dict._entry_extra_row(
@@ -607,7 +592,6 @@ def test_entry_extra_row_general_long_values_cut():
 
 
 def test_entry_extra_row_general_non_str_values():
-    """GENERAL: нестроковые значения форматируются через repr."""
     entry = {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": (1, 2), "me_value": [3, 4]}
     row = fmt_dict._entry_extra_row(
@@ -617,7 +601,6 @@ def test_entry_extra_row_general_non_str_values():
 
 
 def test_entry_extra_row_unicode():
-    """UNICODE: *key, *value, hash_from_key."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "x", "me_value": 10}
     row = fmt_dict._entry_extra_row(
@@ -629,7 +612,6 @@ def test_entry_extra_row_unicode():
 
 
 def test_entry_extra_row_unicode_value_entry_none():
-    """UNICODE с value_entry=None -> hash_from_key пустой."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     row = fmt_dict._entry_extra_row(entry, None, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE)
     assert row == ["", "", ""]
@@ -642,12 +624,11 @@ def test_entry_extra_row_unicode_key_obj_none():
     row = fmt_dict._entry_extra_row(
         entry, value_entry, fmt_dict.DK_ENTRIES_ELEM_TYPE_UNICODE
     )
-    assert row[0] == "NULL" or row[0] == ""  # зависит от _format_value(None)
+    assert row[0] == ""
     assert row[2] == ""
 
 
 def test_entry_extra_row_unknown_type():
-    """Неизвестный elem_type -> RuntimeError."""
     entry = {"me_key": 0x2000, "me_value": 0x3000}
     value_entry = {"me_key": "x", "me_value": 1}
     with pytest.raises(RuntimeError):

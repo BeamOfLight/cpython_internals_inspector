@@ -45,10 +45,10 @@ d["tmp"] = 2
 <!-- docsub: include templates/generated/examples_track_dict/0_out_py314.tmpl -->
 ```
 Probing for key 'tmp'
-  hash = -0x1b0b36a3fee3f436
+  hash = 0xcfde76119f839a0
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 2
-  initial perturb = hash & 0xffffffffffffffff = 0xe4f4c95c011c0bca
+  initial i = hash & mask = 0
+  initial perturb = hash & 0xffffffffffffffff = 0xcfde76119f839a0
   next_i = (5 * i + 1 + perturb) & mask
 
 +-----------------------------------------------------+
@@ -56,23 +56,22 @@ Probing for key 'tmp'
 +---+---+-----------+---------------------------------+
 | n | i | perturb   | comment                         |
 +---+---+-----------+---------------------------------+
-| 0 | 2 | 0xe4f4c95 | ix = dk_indices[2] = -1 (EMPTY) |
-|   |   | c011c0bca | KEY_NOT_FOUND                   |
+| 0 | 0 | 0xcfde761 | ix = dk_indices[0] = -1 (EMPTY) |
+|   |   | 19f839a0  | KEY_NOT_FOUND                   |
 +---+---+-----------+---------------------------------+
 
 From: {'one': 1}
 To:   {'one': 1, 'tmp': 2}
 
 Values changed:
-  INFO: ma_keys->dk_indices[2]                              EMPTY => 1
-  ma_keys->dk_indices[2]                                       -1 => 1
-  ma_keys->dk_nentries                                          1 => 2
-  ma_keys->dk_usable                                            4 => 3
-  ma_keys._info_tsize_dk_indices                               24 => 40
-  ma_used                                                       1 => 2
-Iterable item added:
-  *ma_keys->dk_entries[1]          {'me_key': 'tmp', 'me_value': 2}
-  ma_keys->dk_entries[1]           {'me_key': 136268721848800, 'me_value': 11370128}
+  *ma_keys->dk_entries[1]                                  NULL => {'me_key': 'tmp', 'me_value...
+  INFO: ma_keys->dk_indices[0]                            EMPTY => 1
+  ma_keys->dk_entries[1]                                   NULL => {'me_key': 133758037672272,...
+  ma_keys->dk_indices[0]                                     -1 => 1
+  ma_keys->dk_nentries                                        1 => 2
+  ma_keys->dk_usable                                          4 => 3
+  ma_used                                                     1 => 2
+  ob_refcnt                                                   4 => 2
 
 ```
 <!-- docsub: end #code -->
@@ -130,26 +129,26 @@ From: {'one': 1, 'tmp': 2}
 To:   {'one': 1, 'tmp': 2, 1: 1}
 
 Values changed:
-  INFO: ma_keys->dk_indices[1]                                                        EMPTY => 2
-  INFO: ma_keys->dk_kind                                                            UNICODE => GENERAL
-  _info_ptr_ma_keys                                                          0x7bef87f37a30 => 0x7bef87bc0030
-  ma_keys->dk_indices[1]                                                                 -1 => 2
-  ma_keys->dk_kind                                                                        1 => 0
-  ma_keys->dk_nentries                                                                    2 => 3
-  ma_keys->dk_usable                                                                      3 => 2
-  ma_keys._info_item_struct_dk_entries._info_tsize                                       16 => 24
-  ma_keys._info_item_struct_dk_entries._info_type                        PyDictUnicodeEntry => PyDictKeyEntry
-  ma_keys._info_ptr_dk_indices                                               0x7bef87f37a50 => 0x7bef87bc0050
-  ma_keys._info_tsize_dk_indices                                                         40 => 80
-  ma_used                                                                                 2 => 3
-Iterable item added:
-  *ma_keys->dk_entries[2]                                      {'me_key': 1, 'me_value': 1}
-  ma_keys->dk_entries[2]                                     {'me_hash': 1, 'me_key': 11370096, 'me_value': 11370096}
+  *ma_keys->dk_entries[2]                                                                NULL => {'me_key': 1, 'me_value': 1}
+  INFO: ma_keys->dk_indices[1]                                                          EMPTY => 2
+  INFO: ma_keys->dk_kind                                                              UNICODE => GENERAL
+  _info_bytes__ma_keys                                                                    120 => 160
+  _info_ptr__ma_keys                                                           0x79a6f7867d30 => 0x79a6f74cc2b0
+  ma_keys->dk_entries[2]                                                                 NULL => {'me_hash': 1, 'me_key': 11...
+  ma_keys->dk_indices[1]                                                                   -1 => 2
+  ma_keys->dk_kind                                                                          1 => 0
+  ma_keys->dk_nentries                                                                      2 => 3
+  ma_keys->dk_usable                                                                        3 => 2
+  ma_keys._info_item_struct__dk_entries._info_tsize                                        16 => 24
+  ma_keys._info_item_struct__dk_entries._info_type                         PyDictUnicodeEntry => PyDictKeyEntry
+  ma_keys._info_ptr__dk_indices                                                0x79a6f7867d50 => 0x79a6f74cc2d0
+  ma_keys._info_tsize__dk_indices                                                          88 => 128
+  ma_used                                                                                   2 => 3
 Dictionary item added:
   ma_keys->dk_entries[0].me_hash
   ma_keys->dk_entries[1].me_hash
-  ma_keys._info_item_struct_dk_entries._info_tsize_me_hash
-  ma_keys._info_item_struct_dk_entries._info_type_me_hash
+  ma_keys._info_item_struct__dk_entries._info_tsize__me_hash
+  ma_keys._info_item_struct__dk_entries._info_type__me_hash
 
 ```
 <!-- docsub: end #code -->
@@ -177,21 +176,29 @@ d.show()
 <!-- docsub: include templates/generated/examples_track_dict/2_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7bef88c22880
+ptr: 0x79a6f851e8c0
 repr: {'one': 1, 'tmp': 2, 1: 1}
+sys.getsizeof: 224
 
-+--------------------------------------------------------------+
-|                     PyDictObject *object                     |
-+-----------------+--------------------+------+----------------+
-| field           | type               | size | value          |
-+-----------------+--------------------+------+----------------+
-| ma_used         | Py_ssize_t         | 8    | 3              |
-| _ma_watcher_tag | uint64_t           | 8    | 0              |
-| ma_keys         | PyDictKeysObject * | 8    | 0x7bef87bc0030 |
-| ma_values       | PyDictValues *     | 8    | NULL           |
-+-----------------+--------------------+------+----------------+
-| total           |                    | 32   |                |
-+-----------------+--------------------+------+----------------+
++----------------------------------------------------------------+
+|                      PyDictObject *object                      |
++-------------------+--------------------+------+----------------+
+| field             | type               | size | value          |
++-------------------+--------------------+------+----------------+
+| ob_refcnt         | Py_ssize_t         | 8    | 6              |
+| ob_type           | PyTypeObject *     | 8    | 0xa8eda0       |
+| gc_head           | PyGC_Head          | 16   | PyGC_Head      |
+| ma_used           | Py_ssize_t         | 8    | 3              |
+| _ma_watcher_tag   | uint64_t           | 8    | 0              |
+| ma_keys           | PyDictKeysObject * | 8    | 0x79a6f74cc2b0 |
+| ma_values         | PyDictValues *     | 8    | NULL           |
++-------------------+--------------------+------+----------------+
+| ma_keys_bytes     |                    | 160  |                |
+| ma_values_bytes   |                    | 0    |                |
+| base_struct_bytes |                    | 64   |                |
++-------------------+--------------------+------+----------------+
+| total_size        |                    | 224  |                |
++-------------------+--------------------+------+----------------+
 
 +-----------------------------------------------------------+
 |                 PyDictKeysObject *ma_keys                 |
@@ -205,27 +212,28 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | dk_version           | uint32_t   | 4    | 0              |
 | dk_usable            | Py_ssize_t | 8    | 2              |
 | dk_nentries          | Py_ssize_t | 8    | 3              |
-| dk_indices           | char[]     | 80   | 0x7bef87bc0050 |
+| dk_indices           | char[]     | 128  | 0x79a6f74cc2d0 |
 +----------------------+------------+------+----------------+
 | dk_indices_elem_size |            |      | 1              |
 | dk_kind              |            |      | GENERAL        |
 | dk_size              |            |      | 8              |
 | dk_index_bytes       |            |      | 8              |
 +----------------------+------------+------+----------------+
-| total                |            | 111  |                |
+| alignment            |            | 1    |                |
+| total_size           |            | 160  |                |
 +----------------------+------------+------+----------------+
 
-+------------------------------+
-|        PyDictKeyEntry        |
-+----------+------------+------+
-| field    | type       | size |
-+----------+------------+------+
-| me_hash  | Py_hash_t  | 8    |
-| me_key   | PyObject * | 8    |
-| me_value | PyObject * | 8    |
-+----------+------------+------+
-| total    |            | 24   |
-+----------+------------+------+
++--------------------------------+
+|         PyDictKeyEntry         |
++------------+------------+------+
+| field      | type       | size |
++------------+------------+------+
+| me_hash    | Py_hash_t  | 8    |
+| me_key     | PyObject * | 8    |
+| me_value   | PyObject * | 8    |
++------------+------------+------+
+| total_size |            | 24   |
++------------+------------+------+
 
      +------------+
      |  int8_t[]  |
@@ -233,9 +241,9 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 +---++------------+
 | n || ix         |
 +---++------------+
-| 0 || EMPTY      |
+| 0 || 1          |
 | 1 || 2          |
-| 2 || 1          |
+| 2 || EMPTY      |
 | 3 || EMPTY      |
 | 4 || EMPTY      |
 | 5 || EMPTY      |
@@ -243,15 +251,17 @@ repr: {'one': 1, 'tmp': 2, 1: 1}
 | 7 || 0          |
 +---++------------+
 
-     +-------------------------------------------------+
-     |           PyDictKeyEntry[] dk_entries           |
-+---++---------------------+----------------+----------++---------+-----------+
-| n ||       me_hash       |     me_key     | me_value || *me_key | *me_value |
-+---++---------------------+----------------+----------++---------+-----------+
-| 0 || -0x2a247e15c87d1c11 | 0x7bef88c28180 | 0xad7e70 ||   one   |     1     |
-| 1 || -0x1b0b36a3fee3f436 | 0x7bef88c281e0 | 0xad7e90 ||   tmp   |     2     |
-| 2 ||         0x1         |    0xad7e70    | 0xad7e70 ||    1    |     1     |
-+---++---------------------+----------------+----------++---------+-----------+
+     +------------------------------------------------+
+     |          PyDictKeyEntry[] dk_entries           |
++---++--------------------+----------------+----------++---------+-----------+
+| n ||      me_hash       |     me_key     | me_value || *me_key | *me_value |
++---++--------------------+----------------+----------++---------+-----------+
+| 0 || 0x57eac3222984fe5f | 0x79a6f85240f0 | 0xad7e70 ||   one   |     1     |
+| 1 || 0xcfde76119f839a0  | 0x79a6f8524150 | 0xad7e90 ||   tmp   |     2     |
+| 2 ||        0x1         |    0xad7e70    | 0xad7e70 ||    1    |     1     |
+| 3 ||                    |                |          ||         |           |
+| 4 ||                    |                |          ||         |           |
++---++--------------------+----------------+----------++---------+-----------+
 
 ```
 <!-- docsub: end #code -->
@@ -289,9 +299,9 @@ To:   {'one': 1, 1: 1}
 
 Values changed:
   *ma_keys->dk_entries[1]        {'me_key': 'tmp', 'me_value... => NULL
-  INFO: ma_keys->dk_indices[2]                                1 => DUMMY
-  ma_keys->dk_entries[1]         {'me_hash': -19487113417517... => NULL
-  ma_keys->dk_indices[2]                                      1 => -2
+  INFO: ma_keys->dk_indices[0]                                1 => DUMMY
+  ma_keys->dk_entries[1]         {'me_hash': 936158701796473... => NULL
+  ma_keys->dk_indices[0]                                      1 => -2
   ma_used                                                     3 => 2
 
 ```
@@ -333,42 +343,48 @@ From: {'one': 1, 1: 1}
 To:   {}
 
 Values changed:
-  INFO: ma_keys->dk_indices_elem_size                                             1 => 8
-  INFO: ma_keys->dk_indices_elem_type                                        int8_t => int64_t
-  INFO: ma_keys->dk_kind                                                    GENERAL => UNICODE
-  _info_ptr_ma_keys                                                  0x7bef87bc0030 => 0xaab7c0
-  ma_keys->dk_kind                                                                0 => 1
-  ma_keys->dk_log2_size                                                           3 => 0
-  ma_keys->dk_nentries                                                            3 => 0
-  ma_keys->dk_refcnt                                                              1 => -9223372036854775808
-  ma_keys->dk_usable                                                              2 => 0
-  ma_keys->dk_version                                                             0 => 1
-  ma_keys._info_item_struct_dk_entries._info_tsize                               24 => 16
-  ma_keys._info_item_struct_dk_entries._info_type                    PyDictKeyEntry => PyDictUnicodeEntry
-  ma_keys._info_ptr_dk_indices                                       0x7bef87bc0050 => 0xaab7e0
-  ma_keys._info_tsize_dk_indices                                                 80 => 8
-  ma_used                                                                         2 => 0
+  INFO: ma_keys->dk_indices_elem_size                                              1 => 8
+  INFO: ma_keys->dk_indices_elem_type                                         int8_t => int64_t
+  INFO: ma_keys->dk_kind                                                     GENERAL => UNICODE
+  _info_bytes__ma_keys                                                           160 => 0
+  _info_ptr__ma_keys                                                  0x79a6f74cc2b0 => 0xaab7c0
+  ma_keys->dk_kind                                                                 0 => 1
+  ma_keys->dk_log2_size                                                            3 => 0
+  ma_keys->dk_nentries                                                             3 => 0
+  ma_keys->dk_refcnt                                                               1 => -9223372036854775808
+  ma_keys->dk_usable                                                               2 => 0
+  ma_keys->dk_version                                                              0 => 1
+  ma_keys._info__dk_size                                                           8 => 1
+  ma_keys._info_item_struct__dk_entries._info_tsize                               24 => 16
+  ma_keys._info_item_struct__dk_entries._info_type                    PyDictKeyEntry => PyDictUnicodeEntry
+  ma_keys._info_ptr__dk_indices                                       0x79a6f74cc2d0 => 0xaab7e0
+  ma_keys._info_tsize__dk_indices                                                128 => 8
+  ma_used                                                                          2 => 0
 Iterable item removed:
-  *ma_keys->dk_entries[0]                            {'me_key': 'one', 'me_value': 1}
-  *ma_keys->dk_entries[1]                                                      None
-  *ma_keys->dk_entries[2]                              {'me_key': 1, 'me_value': 1}
-  INFO: ma_keys->dk_indices[1]                                                    2
-  INFO: ma_keys->dk_indices[2]                                                DUMMY
-  INFO: ma_keys->dk_indices[3]                                                EMPTY
-  INFO: ma_keys->dk_indices[4]                                                EMPTY
-  INFO: ma_keys->dk_indices[5]                                                EMPTY
-  INFO: ma_keys->dk_indices[6]                                                EMPTY
-  INFO: ma_keys->dk_indices[7]                                                    0
-  ma_keys->dk_entries[0]                             {'me_hash': -3036690680777612305, 'me_key': 136268721848704, 'me_value': 11370096}
-  ma_keys->dk_entries[1]                                                       None
-  ma_keys->dk_entries[2]                             {'me_hash': 1, 'me_key': 11370096, 'me_value': 11370096}
-  ma_keys->dk_indices[1]                                                          2
-  ma_keys->dk_indices[2]                                                         -2
-  ma_keys->dk_indices[3]                                                         -1
-  ma_keys->dk_indices[4]                                                         -1
-  ma_keys->dk_indices[5]                                                         -1
-  ma_keys->dk_indices[6]                                                         -1
-  ma_keys->dk_indices[7]                                                          0
+  *ma_keys->dk_entries[0]                             {'me_key': 'one', 'me_value': 1}
+  *ma_keys->dk_entries[1]                                                       None
+  *ma_keys->dk_entries[2]                               {'me_key': 1, 'me_value': 1}
+  *ma_keys->dk_entries[3]                                                       None
+  *ma_keys->dk_entries[4]                                                       None
+  INFO: ma_keys->dk_indices[0]                                                 DUMMY
+  INFO: ma_keys->dk_indices[1]                                                     2
+  INFO: ma_keys->dk_indices[3]                                                 EMPTY
+  INFO: ma_keys->dk_indices[4]                                                 EMPTY
+  INFO: ma_keys->dk_indices[5]                                                 EMPTY
+  INFO: ma_keys->dk_indices[6]                                                 EMPTY
+  INFO: ma_keys->dk_indices[7]                                                     0
+  ma_keys->dk_entries[0]                              {'me_hash': 6335090377342910047, 'me_key': 133758037672176, 'me_value': 11370096}
+  ma_keys->dk_entries[1]                                                        None
+  ma_keys->dk_entries[2]                              {'me_hash': 1, 'me_key': 11370096, 'me_value': 11370096}
+  ma_keys->dk_entries[3]                                                        None
+  ma_keys->dk_entries[4]                                                        None
+  ma_keys->dk_indices[0]                                                          -2
+  ma_keys->dk_indices[1]                                                           2
+  ma_keys->dk_indices[3]                                                          -1
+  ma_keys->dk_indices[4]                                                          -1
+  ma_keys->dk_indices[5]                                                          -1
+  ma_keys->dk_indices[6]                                                          -1
+  ma_keys->dk_indices[7]                                                           0
 
 ```
 <!-- docsub: end #code -->

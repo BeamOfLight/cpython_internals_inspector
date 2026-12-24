@@ -1,9 +1,11 @@
 """Форматирование данных, полученных из get_tuple_structure()."""
 
+from typing import Any
 from prettytable import PrettyTable
 
 from ..structures import struct_tuple
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -14,9 +16,15 @@ from .. import utils
 def _get_tuple_object_table(
     structure: struct_tuple.TupleStructure, show_comments: bool = True
 ) -> PrettyTable:
-    src = structure.copy()
+    src = dict(structure)
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": (
+            "Address of the PyGC_Head that precedes the object in memory "
+            "(NULL if the tuple is not tracked by the cyclic GC)."
+        ),
         "ob_size": "Number of items in the tuple (len of the tuple).",
         "ob_item": (
             "Array of PyObject * pointers with ob_size slots. "
@@ -28,9 +36,11 @@ def _get_tuple_object_table(
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
         src=src,
-        fields=("ob_size", "ob_item"),
+        fields=("ob_refcnt", "ob_type", "gc_head", "ob_size", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
+        extra_fields=["_info__ob_item"],
+        initial_size=int(str(src["_info_bytes__ob_item"])),
     )
     return table
 
@@ -38,7 +48,7 @@ def _get_tuple_object_table(
 def _get_tuple_items_table_str(structure: struct_tuple.TupleStructure) -> str:
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_ob_item']}ob_item",
+        title=f"{structure['_info_type__ob_item']}ob_item",
         align="l",
         field_names=["ptr"],
     )
@@ -46,7 +56,7 @@ def _get_tuple_items_table_str(structure: struct_tuple.TupleStructure) -> str:
 
     for idx in range(len(structure["ob_item"])):
         ptr = structure["ob_item"][idx]
-        value = structure["_info_values_ob_item"][idx]
+        value = structure["_info_values__ob_item"][idx]
 
         table_entries_cnt.add_row([idx])
         table_entries_struct.add_row([utils._hex_address_format(ptr)])
@@ -66,13 +76,13 @@ def _get_tuple_items_table_str(structure: struct_tuple.TupleStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_tuple(
-    structure: struct_tuple.TupleStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_tuple_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_tuple_object_table(structure, show_comments)),
-        _get_tuple_items_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class TupleFormatter(BaseFormatter[tuple[Any, ...]]):
+    """Форматтер отчёта для tuple-объектов."""
+
+    _target_type = tuple
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_tuple_object_table(self._structure, self._show_comments)),
+            _get_tuple_items_table_str(self._structure),
+        ]

@@ -1,9 +1,9 @@
 """Форматирование данных, полученных из get_int_structure()."""
 
 from prettytable import PrettyTable
-
 from ..structures import struct_int
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 # ---------------------------------------------------------------------------
@@ -14,18 +14,18 @@ from .. import utils
 def _get_int_object_table(
     structure: struct_int.IntStructure, show_comments: bool = True
 ) -> PrettyTable:
-    src = structure.copy()
+    src = dict(structure)
 
-    info_layout = src["_info_layout"]
-    src["_info_layout"] = info_layout.split(" ")[0]
+    info_layout = src["_info__layout"]
+    src["_info__layout"] = str(info_layout).split(" ")[0]
 
-    fields = ["ob_digit"]
+    fields = ["ob_refcnt", "ob_type", "ob_digit"]
     extra_fields = [
-        "_info_digit_size",
-        "_info_ndigits",
-        "_info_layout",
-        "_info_bits_per_digit",
-        "_info_sign",
+        "_info__digit_size",
+        "_info__ndigits",
+        "_info__layout",
+        "_info__bits_per_digit",
+        "_info__sign",
     ]
     if "ob_size" in structure:
         fields.append("ob_size")
@@ -33,27 +33,29 @@ def _get_int_object_table(
         fields.append("lv_tag")
         extra_fields.extend(
             [
-                "_info_lv_tag_digit_count",
-                "_info_lv_tag_sign_bits",
+                "_info__lv_tag_digit_count",
+                "_info__lv_tag_sign_bits",
             ]
         )
 
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
         "ob_digit": (
             "Array of digits (base 2**PyLong_SHIFT). "
             "The least significant digit is ob_digit[0]."
         ),
         "ob_size": ("Py_ssize_t ob_size (3.11 only): sign and number of digits."),
         "lv_tag": "uintptr_t lv_tag (3.12+ only): ",
-        "_info_digit_size": "Size of one digit in bytes (sizeof(digit)).",
-        "_info_ndigits": "Number of digits in ob_digit[].",
-        "_info_layout": (f"Internal layout of PyLongObject: {info_layout}"),
-        "_info_bits_per_digit": (
+        "_info_tsize__digit": "Size of one digit in bytes (sizeof(digit)).",
+        "_info__ndigits": "Number of digits in ob_digit[].",
+        "_info__layout": (f"Internal layout of PyLongObject: {info_layout}"),
+        "_info__bits_per_digit": (
             "Number of bits per digit (PyLong_SHIFT). 30 on most platforms, 15 on some."
         ),
-        "_info_sign": "Sign: 0 — positive, 1 — zero, 2 — negative.",
-        "_info_lv_tag_sign_bits": ("Sign bits extracted from lv_tag (lv_tag & 3)."),
-        "_info_lv_tag_digit_count": "Digit count extracted from lv_tag (lv_tag >> 3).",
+        "_info__sign": "Sign: 0 — positive, 1 — zero, 2 — negative.",
+        "_info__lv_tag_sign_bits": ("Sign bits extracted from lv_tag (lv_tag & 3)."),
+        "_info__lv_tag_digit_count": "Digit count extracted from lv_tag (lv_tag >> 3).",
     }
 
     table = utils._create_base_structure_table(
@@ -70,7 +72,7 @@ def _get_int_object_table(
 def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_ob_digit']}ob_digit",
+        title=f"{structure['_info_type__ob_digit']} ob_digit",
         align="l",
         field_names=["digit"],
     )
@@ -92,13 +94,13 @@ def _get_int_digits_table_str(structure: struct_int.IntStructure) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_int(
-    structure: struct_int.IntStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_int_structure()."""
-    parts = [
-        utils._get_greeting(structure),
-        str(_get_int_object_table(structure, show_comments)),
-        _get_int_digits_table_str(structure),
-    ]
-    return "\n\n".join(parts)
+class IntFormatter(BaseFormatter[int]):
+    """Форматтер отчёта для int-объектов."""
+
+    _target_type = int
+
+    def _get_report_parts(self) -> list[str]:
+        return [
+            str(_get_int_object_table(self._structure, self._show_comments)),
+            _get_int_digits_table_str(self._structure),
+        ]

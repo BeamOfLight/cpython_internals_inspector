@@ -6,6 +6,7 @@ from prettytable import PrettyTable
 
 from ..structures import struct_dict
 from .. import utils
+from .fmt_base import BaseFormatter
 
 
 MIN_COLUMN_HEIGHT: Final = 8
@@ -22,6 +23,9 @@ def _getstruct_dict_object_table(
     structure: struct_dict.DictStructure, show_comments: bool = True
 ) -> PrettyTable:
     comments = {
+        "ob_refcnt": "Reference count of the tuple object.",
+        "ob_type": "Pointer to the type object (PyTypeObject *).",
+        "gc_head": ("Address of the PyGC_Head that precedes the object in memory"),
         "ma_used": "Number of items in the dictionary.",
         "_ma_watcher_tag": (
             "Watcher tag (PEP 669, 3.12+). Used by the monitoring API "
@@ -36,10 +40,21 @@ def _getstruct_dict_object_table(
         "ma_values": "Per-instance values for split dicts, NULL for combined.",
     }
 
+    src = dict(structure)
+
+    # Полные размеры ma_keys / ma_values — в initial_size,
+    # чтобы total_size совпал с sys.getsizeof(obj).
+    initial_size = int(structure["_info_bytes__ma_keys"]) + int(
+        structure["_info_bytes__ma_values"]
+    )
+
     table = utils._create_base_structure_table(
         title=f"{structure['_info_type']}object",
-        src=structure,
+        src=src,
         fields=(
+            "ob_refcnt",
+            "ob_type",
+            "gc_head",
             "ma_used",
             "_ma_watcher_tag",
             "ma_version_tag",
@@ -47,7 +62,15 @@ def _getstruct_dict_object_table(
             "ma_values",
         ),
         comments=comments if show_comments else {},
-        max_width={"comment": 30, "value": 15},
+        max_width={
+            "comment": 30,
+            "value": 15 + 15 * (1 - int(show_comments)),
+        },
+        initial_size=initial_size,
+        extra_fields=[
+            "_info__ma_keys",
+            "_info__ma_values",
+        ],
     )
     return table
 
@@ -58,8 +81,6 @@ def _getstruct_dict_keys_object_table(
     show_comments: bool = True,
 ) -> PrettyTable:
     src = dict(keys)
-    src["_info_dk_size"] = 1 << keys["dk_log2_size"]
-    src["_info_dk_index_bytes"] = 1 << keys["dk_log2_index_bytes"]
 
     comments = {
         "dk_refcnt": "How many dicts currently share this keys object.",
@@ -76,14 +97,14 @@ def _getstruct_dict_keys_object_table(
             "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
             "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
         ),
-        "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
-        "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
-        "_info_dk_size": "1 << dk_log2_size",
-        "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
+        "_info__dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
+        "_info__dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
+        "_info__dk_size": "1 << dk_log2_size",
+        "_info__dk_index_bytes": "1 << dk_log2_index_bytes",
     }
 
     table = utils._create_base_structure_table(
-        title=f"{structure['_info_type_ma_keys']}ma_keys",
+        title=f"{structure['_info_type__ma_keys']}ma_keys",
         src=src,
         fields=(
             "dk_refcnt",
@@ -96,21 +117,26 @@ def _getstruct_dict_keys_object_table(
             "dk_indices",
         ),
         comments=comments if show_comments else {},
-        max_width={"comment": 30, "field": 20, "value": 14},
+        max_width={
+            "comment": 30,
+            "field": 20 + 15 * (1 - int(show_comments)),
+            "value": 14 + 15 * (1 - int(show_comments)),
+        },
         extra_fields=[
-            "_info_dk_indices_elem_size",
-            "_info_dk_kind",
-            "_info_dk_size",
-            "_info_dk_index_bytes",
+            "_info__dk_indices_elem_size",
+            "_info__dk_kind",
+            "_info__dk_size",
+            "_info__dk_index_bytes",
         ],
+        show_total_size=int(str(src["dk_log2_size"])) > 1,
     )
     return table
 
 
 def _getstruct_dict_key_indices_table_str(keys: struct_dict.MaKeys) -> str:
     dk_size = 1 << keys["dk_log2_size"]
-    labels = keys["_info_dk_indices"]
-    dk_indices_elem_type = keys["_info_dk_indices_elem_type"]
+    labels = keys["_info__dk_indices"]
+    dk_indices_elem_type = keys["_info__dk_indices_elem_type"]
 
     rows_per_table = 1
     if dk_size > 1:
@@ -223,7 +249,7 @@ def _getstruct_dict_item_struct_table(
     keys: struct_dict.MaKeys,
     show_comments: bool = True,
 ) -> PrettyTable:
-    item_struct = keys["_info_item_struct_dk_entries"]
+    item_struct = keys["_info_item_struct__dk_entries"]
     item_type = item_struct["_info_type"]
 
     comments = {
@@ -233,7 +259,7 @@ def _getstruct_dict_item_struct_table(
     }
 
     fields: tuple[str, ...] = ("me_key", "me_value")
-    if "_info_type_me_hash" in item_struct:
+    if "_info_type__me_hash" in item_struct:
         fields = ("me_hash", "me_key", "me_value")
 
     table = utils._create_base_structure_table(
@@ -248,7 +274,7 @@ def _getstruct_dict_item_struct_table(
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
-    dk_entries_elem_type = keys["_info_item_struct_dk_entries"]["_info_type"]
+    dk_entries_elem_type = keys["_info_item_struct__dk_entries"]["_info_type"]
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
@@ -259,7 +285,7 @@ def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
     )
 
     entries = keys["dk_entries"]
-    values = keys["_info_values_dk_entries"]
+    values = keys["_info_values__dk_entries"]
     for i, (entry, value_entry) in enumerate(zip(entries, values)):
         table_entries_cnt.add_row([i])
         table_entries_struct.add_row(_entry_struct_row(entry, dk_entries_elem_type))
@@ -281,20 +307,23 @@ def _getstruct_dict_values_object_table(
     ma_values: struct_dict.MaValues,
     show_comments: bool = True,
 ) -> PrettyTable:
+    src = dict(ma_values)
+
     comments = {
         "capacity": "Maximum number of values this array can hold.",
         "size": "Number of values actually in use (<= capacity).",
         "embedded": "1 if values[] is inline in this block, 0 if separate. ",
         "valid": "1 if the values array is in a consistent state.",
         "values": "Flexible array of value pointers (values[0..size-1]).",
+        "ma_values_struct": ("Full size of the PyDictValues: header + values[]."),
     }
 
     table = utils._create_base_structure_table(
-        title=f"{structure['_info_type_ma_values']}ma_values",
-        src=ma_values,
-        fields=("capacity", "size", "embedded", "valid", "values"),
+        title=f"{structure['_info_type__ma_values']}ma_values",
+        src=src,
+        fields=("capacity", "size", "embedded", "valid", "values", "ma_values_struct"),
         comments=comments if show_comments else {},
-        max_width={"comment": 40, "value": 15},
+        max_width={"comment": 40, "value": 15 + 20 * (1 - int(show_comments))},
     )
     return table
 
@@ -302,13 +331,13 @@ def _getstruct_dict_values_object_table(
 def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
     table_values_cnt = PrettyTable(field_names=["n"])
     table_values_struct = PrettyTable(
-        title=f"{ma_values['_info_type_values']}values",
+        title=f"{ma_values['_info_type__values']}values",
         field_names=["ptr"],
     )
     table_values_extra = PrettyTable(field_names=["*ptr"])
 
     ptrs = ma_values["values"]
-    values = ma_values["_info_values_values"]
+    values = ma_values["_info_values__values"]
     for idx, (ptr, value) in enumerate(zip(ptrs, values)):
         table_values_cnt.add_row([idx])
         table_values_struct.add_row([utils._hex_address_format(ptr)])
@@ -328,31 +357,33 @@ def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
 # ---------------------------------------------------------------------------
 
 
-def inspect_dict(
-    structure: struct_dict.DictStructure, *, show_comments: bool = True
-) -> str:
-    """Сформировать человекочитаемый отчёт из словаря get_structure()."""
-    ma_keys = structure["ma_keys"]
-    ma_values = structure.get("ma_values")
+class DictFormatter(BaseFormatter[dict[Any, Any]]):
+    """Форматтер отчёта для dict-объектов."""
 
-    parts = [
-        utils._get_greeting(structure),
-        str(_getstruct_dict_object_table(structure, show_comments)),
-        str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
-        str(_getstruct_dict_item_struct_table(ma_keys, show_comments)),
-        _getstruct_dict_key_indices_table_str(ma_keys),
-        _getstruct_dict_key_entries_table_str(ma_keys),
-    ]
-    if ma_values:
-        parts.extend(
-            [
-                str(
-                    _getstruct_dict_values_object_table(
-                        structure, ma_values, show_comments
-                    )
-                ),
-                _getstruct_dict_values_table_str(ma_values),
-            ]
-        )
+    _target_type = dict
 
-    return "\n\n".join(parts)
+    def _get_report_parts(self) -> list[str]:
+        structure = self._structure
+        ma_keys = structure["ma_keys"]
+        ma_values = structure.get("ma_values")
+        show_comments = self._show_comments
+
+        parts = [
+            str(_getstruct_dict_object_table(structure, show_comments)),
+            str(_getstruct_dict_keys_object_table(structure, ma_keys, show_comments)),
+            str(_getstruct_dict_item_struct_table(ma_keys, show_comments)),
+            _getstruct_dict_key_indices_table_str(ma_keys),
+            _getstruct_dict_key_entries_table_str(ma_keys),
+        ]
+        if ma_values:
+            parts.extend(
+                [
+                    str(
+                        _getstruct_dict_values_object_table(
+                            structure, ma_values, show_comments
+                        )
+                    ),
+                    _getstruct_dict_values_table_str(ma_values),
+                ]
+            )
+        return parts

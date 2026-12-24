@@ -1,10 +1,8 @@
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic
 from ..c._core import get_structure
-from ..main import inspect, show, show_structure, Inspectable
+from ..main import inspect, show, show_structure
+from ..types import Inspectable, T
 from .diff import compare_states
-
-
-T = TypeVar("T", bound=Inspectable)
 
 
 class BaseTracker(Generic[T]):

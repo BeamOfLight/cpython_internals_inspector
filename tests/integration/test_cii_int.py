@@ -8,7 +8,7 @@ def test_integration_int_simple():
     out = inspect(42)
     assert "type: int" in out
     assert "PyLongObject *object" in out
-    assert "digit *ob_digit" in out
+    assert "digit[] ob_digit" in out
 
 
 def test_integration_int_zero():

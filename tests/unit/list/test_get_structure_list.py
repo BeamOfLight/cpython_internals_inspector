@@ -14,12 +14,12 @@ def test_get_structure_list_has_required_fields():
     lst = [1, 2, 3]
     result = get_structure(lst)
     for field in (
-        "_info_ptr_ob_item",
+        "_info_ptr__ob_item",
         "_info_ptr",
         "_info_repr",
-        "_info_type_allocated",
-        "_info_type_ob_item",
-        "_info_type_ob_size",
+        "_info_type__allocated",
+        "_info_type__ob_item",
+        "_info_type__ob_size",
         "_info_type_py",
         "_info_type",
         "allocated",
@@ -64,8 +64,8 @@ def test_get_structure_empty_list():
     result = get_structure(lst)
     assert result["ob_size"] == 0
     assert result["allocated"] == 0
-    assert result["_info_ptr_ob_item"] is None
-    assert result["_info_values_ob_item"] == []
+    assert result["_info_ptr__ob_item"] is None
+    assert result["_info_values__ob_item"] == []
 
 
 @pytest.mark.parametrize(
@@ -77,6 +77,6 @@ def test_get_structure_empty_list():
         ([(1, 2), (3, 4)], [(1, 2), (3, 4)]),
     ],
 )
-def test_get_structure_tuple_info_values_ob_item(obj, expected):
+def test_get_structure_tuple_info_values__ob_item(obj, expected):
     result = get_structure(obj)
-    assert result["_info_values_ob_item"] == expected
+    assert result["_info_values__ob_item"] == expected

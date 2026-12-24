@@ -2,20 +2,9 @@
 #include "_utils.h"
 
 /* ------------------------------------------------------------------ */
-/* Построение ob_item и _info_values_ob_item                           */
+/* Построение ob_item и _info_values__ob_item                           */
 /* ------------------------------------------------------------------ */
 
-/* Создаёт два параллельных списка из ob_item[]:
- *   ptrs   — адреса элементов (PyObject *) или None для пустых слотов
- *   values — сами значения элементов или None для пустых слотов
- *
- * Длина обоих списков — allocated, потому что ob_item[] выделен на
- * allocated слотов. Слоты [ob_size, allocated) содержат NULL, для них
- * в оба списка кладётся None.
- *
- * Возвращает 0 при успехе, -1 при ошибке. При ошибке оба списка
- * освобождаются, а *ptrs и *values остаются NULL.
- */
 static int
 build_list_items_lists(
     PyListObject *list,
@@ -56,7 +45,6 @@ build_list_items_lists(
             Py_INCREF(value_item);
         }
 
-        /* PyList_SET_ITEM крадёт ссылку, DECREF не нужен */
         PyList_SET_ITEM(ptrs_list, i, ptr_item);
         PyList_SET_ITEM(values_list, i, value_item);
     }
@@ -94,17 +82,20 @@ get_list_structure(PyObject *self, PyObject *obj)
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* ob_item_ptr + type */
-    if (set_ptr_field(result, list->ob_item, "_info_ptr_ob_item") < 0) {
+    if (set_ptr_field(result, list->ob_item, "_info_ptr__ob_item") < 0) {
         goto error;
     }
     SET_FIELD_TYPE_ONLY(result, ob_item, "PyObject **", sizeof(PyObject **));
 
-    /* ob_item: список адресов + _info_values_ob_item: список значений */
+    /* ob_item: список адресов + _info_values__ob_item: список значений */
     PyObject *ptrs_list = NULL;
     PyObject *values_list = NULL;
     if (build_list_items_lists(list, &ptrs_list, &values_list) < 0) {
         goto error;
     }
+
+    /* Тип и размер элемента ob_item */
+    SET_ITEM_TYPE(result, ob_item, "PyObject *", sizeof(PyObject *));
 
     if (PyDict_SetItemString(result, "ob_item", ptrs_list) < 0) {
         Py_DECREF(ptrs_list);
@@ -113,11 +104,19 @@ get_list_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(ptrs_list);
 
-    if (PyDict_SetItemString(result, "_info_values_ob_item", values_list) < 0) {
+    if (PyDict_SetItemString(result, "_info_values__ob_item", values_list) < 0) {
         Py_DECREF(values_list);
         goto error;
     }
     Py_DECREF(values_list);
+
+    /* ob_item_table: пустое значение + размер таблицы */
+    SET_FIELD_IN(result, "", ob_item_table, PyUnicode_FromString);
+
+    Py_ssize_t ob_item_table_size =
+        (Py_ssize_t)sizeof(PyObject *) * list->allocated;
+    SET_FIELD_IN(result, ob_item_table_size, _info_bytes__ob_item,
+                 PyLong_FromSsize_t);
 
     return result;
 
