@@ -19,7 +19,7 @@ def test_get_structure_int_has_common_fields():
     result = get_structure(42)
     for field in (
         "_info__bits_per_digit",
-        "_info_tsize__digit",
+        "_info__digit_size",
         "_info__layout",
         "_info__ndigits",
         "_info_ptr",
@@ -77,7 +77,7 @@ def test_get_structure_int_large_ndigits():
 
 def test_get_structure_int_digit_size():
     result = get_structure(42)
-    assert result["_info_tsize__digit"] in (2, 4)
+    assert result["_info__digit_size"] in (2, 4)
 
 
 def test_get_structure_int_bits_per_digit():

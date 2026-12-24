@@ -145,7 +145,7 @@ get_int_structure(PyObject *self, PyObject *obj)
     SET_FIELD_TYPE_ONLY(result, ob_digit, "digit[]", (size_t)ndigits * sizeof(digit));
 
     /* Общие поля: размер digit и бит на digit */
-    SET_FIELD_IN(result, sizeof(digit), _info_tsize__digit, PyLong_FromSize_t);
+    SET_FIELD_IN(result, sizeof(digit), _info__digit_size, PyLong_FromSize_t);
     SET_FIELD_IN(result, PyLong_SHIFT, _info__bits_per_digit, PyLong_FromLong);
 
     /* Массив цифр */

@@ -54,12 +54,13 @@ def run_all_steps(
     common: list[list[str]],
     steps: list[list[str]],
     python_version: str,
+    group_name: str = "",
 ) -> list[str]:
     """Выполнить common_commands и steps в одном процессе.
 
     Возвращает список выводов: сначала для common_commands, затем
-    для steps группы. Если процесс упал, последний элемент содержит
-    traceback.
+    для steps группы. Если процесс упал или в выводе есть Traceback,
+    выбрасывает RuntimeError с диагностикой.
     """
     script = build_script(common, steps)
     result = subprocess.run(
@@ -80,12 +81,25 @@ def run_all_steps(
 
     if result.returncode != 0:
         error = result.stderr.strip() or result.stdout.strip()
-        return [error]
+        code = "\n".join(["\n".join(step) for step in steps])
+        raise RuntimeError(
+            f"[{group_name}] py{python_version}: process failed\n"
+            f"Code:\n{code}\n"
+            f"(returncode={result.returncode}):\n{error}"
+        )
 
     parts = result.stdout.split(STEP_MARKER)
     outputs = parts[:-1]
     if outputs and outputs[0] == "":
         outputs = outputs[1:]
+
+    for idx, output in enumerate(outputs):
+        if "Traceback" in output:
+            raise RuntimeError(
+                f"[{group_name}] py{python_version} step {idx}: "
+                f"Traceback in output:\n{output}"
+            )
+
     return outputs
 
 
@@ -110,7 +124,7 @@ def process_group(
             f"[{group_name}] py{version}: "
             f"{len(common_commands)} common + {len(steps)} group steps"
         )
-        outputs = run_all_steps(common_commands, steps, version)
+        outputs = run_all_steps(common_commands, steps, version, group_name=group_name)
 
         for idx, output in enumerate(outputs):
             output = f"{output_header}\n{output}\n{output_footer}"

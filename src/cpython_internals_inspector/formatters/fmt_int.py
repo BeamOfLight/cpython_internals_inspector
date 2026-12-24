@@ -21,7 +21,7 @@ def _get_int_object_table(
 
     fields = ["ob_refcnt", "ob_type", "ob_digit"]
     extra_fields = [
-        "_info_tsize__digit",
+        "_info__digit_size",
         "_info__ndigits",
         "_info__layout",
         "_info__bits_per_digit",

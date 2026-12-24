@@ -69,7 +69,7 @@ def _get_set_object_table(
         ),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
-        extra_fields=["_info_bytes__table"],
+        extra_fields=["_info__table"],
         initial_size=int(str(src["_info_bytes__table"])),
     )
     return table

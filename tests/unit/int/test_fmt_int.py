@@ -19,7 +19,7 @@ def structure_int_311() -> dict:
     """IntStructure для Python 3.11 (legacy layout с ob_size)."""
     return {
         "_info__bits_per_digit": 30,
-        "_info_tsize__digit": 4,
+        "_info__digit_size": 4,
         "_info__layout": "legacy (ob_size + ob_digit)",
         "_info__ndigits": 1,
         "_info_ptr": 0x9000,
@@ -39,7 +39,7 @@ def structure_int_312() -> dict:
     """IntStructure для Python 3.12+ (compact layout с lv_tag)."""
     return {
         "_info__bits_per_digit": 30,
-        "_info_tsize__digit": 4,
+        "_info__digit_size": 4,
         "_info__layout": "compact (_PyLongValue with lv_tag)",
         "_info__lv_tag_digit_count": 1,
         "_info__lv_tag_sign_bits": 0,
@@ -61,7 +61,7 @@ def structure_zero() -> dict:
     """IntStructure для нуля (одна цифра 0)."""
     return {
         "_info__bits_per_digit": 30,
-        "_info_tsize__digit": 4,
+        "_info__digit_size": 4,
         "_info__layout": "compact (_PyLongValue with lv_tag)",
         "_info__lv_tag_digit_count": 0,
         "_info__lv_tag_sign_bits": 1,

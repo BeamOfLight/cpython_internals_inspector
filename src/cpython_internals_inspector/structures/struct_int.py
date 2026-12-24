@@ -19,7 +19,7 @@ class IntStructure(CommonFields, TypedDict):
 
     _info__ndigits: int
     _info__sign: int
-    _info_tsize__digit: int  # sizeof(digit): 2 (PyLong_SHIFT=15) | 4 (PyLong_SHIFT=30)
+    _info__digit_size: int  # sizeof(digit): 2 (PyLong_SHIFT=15) | 4 (PyLong_SHIFT=30)
     _info__bits_per_digit: int  # PyLong_SHIFT: 15 | 30
     _info_type__ob_digit: str  # "digit *"
     # "legacy (ob_size + ob_digit)" | "compact (_PyLongValue with lv_tag)"
