@@ -1,44 +1,28 @@
 ```
 Probing for key 'a'
-  hash = 0x46d97c1ba8479979
+  hash = -0x5a4f8368fcc813d1
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 1
-  initial perturb = hash & 0xffffffffffffffff = 0x46d97c1ba8479979
+  initial i = hash & mask = 7
+  initial perturb = hash & 0xffffffffffffffff = 0xa5b07c970337ec2f
   next_i = (5 * i + 1 + perturb) & mask
 
-+------------------------------------------------------------------------+
-|                             Probing steps                              |
-+---+---+-----------+----------------------------------------------------+
-| n | i | perturb   | comment                                            |
-+---+---+-----------+----------------------------------------------------+
-| 0 | 1 | 0x46d97c1 | ix = dk_indices[1] = 0                             |
-|   |   | ba8479979 | dk_entries[0].hash = 0x1 differs from              |
-|   |   |           | 0x46d97c1ba8479979                                 |
-|   |   |           | next_perturb = 0x46d97c1ba8479979 >> 5 =           |
-|   |   |           | 0x236cbe0dd423ccb                                  |
-|   |   |           | next_i = (5*1 + 1 + 0x236cbe0dd423ccb) & 0x7 = 1   |
-|   |   |           | HASH_DIFFERS => continue probing                   |
-+---+---+-----------+----------------------------------------------------+
-| 1 | 1 | 0x236cbe0 | ix = dk_indices[1] = 0                             |
-|   |   | dd423ccb  | dk_entries[0].hash = 0x1 differs from              |
-|   |   |           | 0x46d97c1ba8479979                                 |
-|   |   |           | next_perturb = 0x236cbe0dd423ccb >> 5 =            |
-|   |   |           | 0x11b65f06ea11e6                                   |
-|   |   |           | next_i = (5*1 + 1 + 0x11b65f06ea11e6) & 0x7 = 4    |
-|   |   |           | HASH_DIFFERS => continue probing                   |
-+---+---+-----------+----------------------------------------------------+
-| 2 | 4 | 0x11b65f0 | ix = dk_indices[4] = -1 (EMPTY)                    |
-|   |   | 6ea11e6   | KEY_NOT_FOUND                                      |
-+---+---+-----------+----------------------------------------------------+
++-----------------------------------------------------+
+|                    Probing steps                    |
++---+---+-----------+---------------------------------+
+| n | i | perturb   | comment                         |
++---+---+-----------+---------------------------------+
+| 0 | 7 | 0xa5b07c9 | ix = dk_indices[7] = -1 (EMPTY) |
+|   |   | 70337ec2f | KEY_NOT_FOUND                   |
++---+---+-----------+---------------------------------+
 
 From: {1: 10}
 To:   {1: 10, 'a': 20}
 
 Values changed:
   *ma_keys->dk_entries[1]                                  NULL => {'me_key': 'a', 'me_value':...
-  INFO: ma_keys->dk_indices[4]                            EMPTY => 1
-  ma_keys->dk_entries[1]                                   NULL => {'me_hash': 510524811083039...
-  ma_keys->dk_indices[4]                                     -1 => 1
+  INFO: ma_keys->dk_indices[7]                            EMPTY => 1
+  ma_keys->dk_entries[1]                                   NULL => {'me_hash': -65075644735144...
+  ma_keys->dk_indices[7]                                     -1 => 1
   ma_keys->dk_nentries                                        1 => 2
   ma_keys->dk_usable                                          4 => 3
   ma_used                                                     1 => 2

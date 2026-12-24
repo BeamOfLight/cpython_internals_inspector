@@ -69,29 +69,29 @@ Output:
 <!-- docsub: include templates/generated/readme_dict/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7a34a599ec80
+ptr: 0x7c840f29acc0
 repr: {1: 5}
 sys.getsizeof: 224
 
-+---------------------------------------------------------------+
-|                      PyDictObject *object                     |
-+------------------+--------------------+------+----------------+
-| field            | type               | size | value          |
-+------------------+--------------------+------+----------------+
-| ob_refcnt        | Py_ssize_t         | 8    | 5              |
-| ob_type          | PyTypeObject *     | 8    | 0xa8eda0       |
-| gc_head          | PyGC_Head          | 16   | PyGC_Head      |
-| ma_used          | Py_ssize_t         | 8    | 1              |
-| _ma_watcher_tag  | uint64_t           | 8    | 0              |
-| ma_keys          | PyDictKeysObject * | 8    | 0x7a34a54a7410 |
-| ma_values        | PyDictValues *     | 8    | NULL           |
-+------------------+--------------------+------+----------------+
-| ma_keys_struct   |                    | 160  |                |
-| ma_values_struct |                    | 0    |                |
-| base_struct_size |                    | 64   |                |
-+------------------+--------------------+------+----------------+
-| total_size       |                    | 224  |                |
-+------------------+--------------------+------+----------------+
++----------------------------------------------------------------+
+|                      PyDictObject *object                      |
++-------------------+--------------------+------+----------------+
+| field             | type               | size | value          |
++-------------------+--------------------+------+----------------+
+| ob_refcnt         | Py_ssize_t         | 8    | 5              |
+| ob_type           | PyTypeObject *     | 8    | 0xa8eda0       |
+| gc_head           | PyGC_Head          | 16   | PyGC_Head      |
+| ma_used           | Py_ssize_t         | 8    | 1              |
+| _ma_watcher_tag   | uint64_t           | 8    | 0              |
+| ma_keys           | PyDictKeysObject * | 8    | 0x7c840eda7550 |
+| ma_values         | PyDictValues *     | 8    | NULL           |
++-------------------+--------------------+------+----------------+
+| ma_keys_bytes     |                    | 160  |                |
+| ma_values_bytes   |                    | 0    |                |
+| base_struct_bytes |                    | 64   |                |
++-------------------+--------------------+------+----------------+
+| total_size        |                    | 224  |                |
++-------------------+--------------------+------+----------------+
 
 +-----------------------------------------------------------+
 |                 PyDictKeysObject *ma_keys                 |
@@ -105,10 +105,10 @@ sys.getsizeof: 224
 | dk_version           | uint32_t   | 4    | 0              |
 | dk_usable            | Py_ssize_t | 8    | 4              |
 | dk_nentries          | Py_ssize_t | 8    | 1              |
-| dk_indices           | char[]     | 128  | 0x7a34a54a7430 |
+| dk_indices           | char[]     | 128  | 0x7c840eda7570 |
 +----------------------+------------+------+----------------+
 | dk_indices_elem_size |            |      | 1              |
-| dk_kind              |            | 1    | GENERAL        |
+| dk_kind              |            |      | GENERAL        |
 | dk_size              |            |      | 8              |
 | dk_index_bytes       |            |      | 8              |
 +----------------------+------------+------+----------------+
@@ -176,8 +176,8 @@ Output:
 <!-- docsub: include templates/generated/readme_set/0_out_py314.tmpl -->
 ```
 type: set
-ptr: 0x735780d0d9a0
-repr: {'b', 'c', 'a'}
+ptr: 0x711e1a0119a0
+repr: {'c', 'b', 'a'}
 sys.getsizeof: 216
 
 +------------------------------------------------------+
@@ -193,11 +193,11 @@ sys.getsizeof: 216
 | mask        | Py_ssize_t     | 8    | 0x7            |
 | hash        | Py_hash_t      | 8    | -0x1           |
 | finger      | Py_ssize_t     | 8    | 0              |
-| table       | setentry *     | 8    | 0x735780d0d9e0 |
-| smalltable  | setentry[]     | 128  | 0x735780d0d9e0 |
+| table       | setentry *     | 8    | 0x711e1a0119e0 |
+| smalltable  | setentry[]     | 128  | 0x711e1a0119e0 |
 | weakreflist | PyObject *     | 8    | NULL           |
 +-------------+----------------+------+----------------+
-| table_table |                | 0    |                |
+| table_bytes |                | 0    |                |
 +-------------+----------------+------+----------------+
 | total_size  |                | 216  |                |
 +-------------+----------------+------+----------------+
@@ -219,13 +219,13 @@ sys.getsizeof: 216
 | n || hash                | key      || *key |
 +---++---------------------+----------++------+
 | 0 || 0x0                 | NULL     ||      |
-| 1 || 0x0                 | NULL     ||      |
-| 2 || 0xf5ab6107f294d12   | 0xae8320 ||  b   |
+| 1 || 0x5a3b6441625b0401  | 0xae8350 ||  c   |
+| 2 || 0x0                 | NULL     ||      |
 | 3 || 0x0                 | NULL     ||      |
 | 4 || 0x0                 | NULL     ||      |
-| 5 || -0x52ffb7157eff4733 | 0xae8350 ||  c   |
-| 6 || -0x383f81005fcf07aa | 0xae82f0 ||  a   |
-| 7 || 0x0                 | NULL     ||      |
+| 5 || 0x0                 | NULL     ||      |
+| 6 || 0x3557196dd9b736a6  | 0xae8320 ||  b   |
+| 7 || -0x1e471b66626e2429 | 0xae82f0 ||  a   |
 +---++---------------------+----------++------+
 
 ```
@@ -248,27 +248,27 @@ Output:
 <!-- docsub: include templates/generated/readme_list/0_out_py314.tmpl -->
 ```
 type: list
-ptr: 0x740196b9a140
+ptr: 0x77f22aa9a0c0
 repr: [1, 2, 3]
 sys.getsizeof: 88
 
-+-----------------------------------------------------------+
-|                    PyListObject *object                   |
-+------------------+----------------+------+----------------+
-| field            | type           | size | value          |
-+------------------+----------------+------+----------------+
-| ob_refcnt        | Py_ssize_t     | 8    | 5              |
-| ob_type          | PyTypeObject * | 8    | 0xa8ffc0       |
-| gc_head          | PyGC_Head      | 16   | PyGC_Head      |
-| ob_size          | Py_ssize_t     | 8    | 3              |
-| allocated        | Py_ssize_t     | 8    | 4              |
-| ob_item          | PyObject **    | 8    | 0x74019752e3b0 |
-+------------------+----------------+------+----------------+
-| ob_item_table    |                | 32   |                |
-| base_struct_size |                | 56   |                |
-+------------------+----------------+------+----------------+
-| total_size       |                | 88   |                |
-+------------------+----------------+------+----------------+
++------------------------------------------------------------+
+|                    PyListObject *object                    |
++-------------------+----------------+------+----------------+
+| field             | type           | size | value          |
++-------------------+----------------+------+----------------+
+| ob_refcnt         | Py_ssize_t     | 8    | 5              |
+| ob_type           | PyTypeObject * | 8    | 0xa8ffc0       |
+| gc_head           | PyGC_Head      | 16   | PyGC_Head      |
+| ob_size           | Py_ssize_t     | 8    | 3              |
+| allocated         | Py_ssize_t     | 8    | 4              |
+| ob_item           | PyObject **    | 8    | 0x77f22ab1a3b0 |
++-------------------+----------------+------+----------------+
+| ob_item_bytes     |                | 32   |                |
+| base_struct_bytes |                | 56   |                |
++-------------------+----------------+------+----------------+
+| total_size        |                | 88   |                |
++-------------------+----------------+------+----------------+
 
      +--------------------+
      | PyObject **ob_item |
@@ -369,16 +369,16 @@ From: ('a', 'b')
 To:   (1,)
 
 Values changed:
-  *ob_item[0]                                              a => 1
-  _info_ptr                                   0x7395d1521980 => 0x7395d161a0c0
-  _info_ptr_ob_item                           0x7395d15219a0 => 0x7395d161a0e0
-  _info_tsize_ob_item_table                               16 => 8
-  ob_hash                                  0x8eeb2b67a2280e1 => 0xa3cb0227e5be44b1
-  ob_item[0]                                        0xae82f0 => 0xad7e70
-  ob_size                                                  2 => 1
+  *ob_item[0]                                         a => 1
+  _info_bytes__ob_item                               16 => 8
+  _info_ptr                              0x7c162a321980 => 0x7c162a41a0c0
+  _info_ptr__ob_item                     0x7c162a3219a0 => 0x7c162a41a0e0
+  ob_hash                            0x7c85dfcf20ae0399 => 0xa3cb0227e5be44b1
+  ob_item[0]                                   0xae82f0 => 0xad7e70
+  ob_size                                             2 => 1
 Iterable item removed:
-  *ob_item[1]                                              b
-  ob_item[1]                                        0xae8320
+  *ob_item[1]                                         b
+  ob_item[1]                                   0xae8320
 
 ```
 <!-- docsub: end #code -->
@@ -418,15 +418,15 @@ Output:
 <!-- docsub: include templates/generated/readme_tracker/0_out_py314.tmpl -->
 ```
 From: {'e', 'l', 'o', 'n', 'm'}
-To:   {1, 'e', 'l', 'o', 'n', 'm'}
+To:   {'e', 1, 'l', 'o', 'n', 'm'}
 
 Values changed:
-  _info_values_table[1]                             NULL => 1
-  fill                                                 5 => 6
-  ob_refcnt                                            4 => 2
-  table[1].hash                                      0x0 => 0x1
-  table[1].key                                      NULL => 11370096
-  used                                                 5 => 6
+  _info_values__table[2]                             NULL => 1
+  fill                                                  5 => 6
+  ob_refcnt                                             4 => 2
+  table[2].hash                                       0x0 => 0x1
+  table[2].key                                       NULL => 11370096
+  used                                                  5 => 6
 
 ```
 <!-- docsub: end #code -->
@@ -459,45 +459,29 @@ Output:
 <!-- docsub: include templates/generated/readme_tracker_dict_emulate_probing/0_out_py314.tmpl -->
 ```
 Probing for key 'a'
-  hash = 0x46d97c1ba8479979
+  hash = -0x5a4f8368fcc813d1
   mask = 0x7 (dk_size = 8)
-  initial i = hash & mask = 1
-  initial perturb = hash & 0xffffffffffffffff = 0x46d97c1ba8479979
+  initial i = hash & mask = 7
+  initial perturb = hash & 0xffffffffffffffff = 0xa5b07c970337ec2f
   next_i = (5 * i + 1 + perturb) & mask
 
-+------------------------------------------------------------------------+
-|                             Probing steps                              |
-+---+---+-----------+----------------------------------------------------+
-| n | i | perturb   | comment                                            |
-+---+---+-----------+----------------------------------------------------+
-| 0 | 1 | 0x46d97c1 | ix = dk_indices[1] = 0                             |
-|   |   | ba8479979 | dk_entries[0].hash = 0x1 differs from              |
-|   |   |           | 0x46d97c1ba8479979                                 |
-|   |   |           | next_perturb = 0x46d97c1ba8479979 >> 5 =           |
-|   |   |           | 0x236cbe0dd423ccb                                  |
-|   |   |           | next_i = (5*1 + 1 + 0x236cbe0dd423ccb) & 0x7 = 1   |
-|   |   |           | HASH_DIFFERS => continue probing                   |
-+---+---+-----------+----------------------------------------------------+
-| 1 | 1 | 0x236cbe0 | ix = dk_indices[1] = 0                             |
-|   |   | dd423ccb  | dk_entries[0].hash = 0x1 differs from              |
-|   |   |           | 0x46d97c1ba8479979                                 |
-|   |   |           | next_perturb = 0x236cbe0dd423ccb >> 5 =            |
-|   |   |           | 0x11b65f06ea11e6                                   |
-|   |   |           | next_i = (5*1 + 1 + 0x11b65f06ea11e6) & 0x7 = 4    |
-|   |   |           | HASH_DIFFERS => continue probing                   |
-+---+---+-----------+----------------------------------------------------+
-| 2 | 4 | 0x11b65f0 | ix = dk_indices[4] = -1 (EMPTY)                    |
-|   |   | 6ea11e6   | KEY_NOT_FOUND                                      |
-+---+---+-----------+----------------------------------------------------+
++-----------------------------------------------------+
+|                    Probing steps                    |
++---+---+-----------+---------------------------------+
+| n | i | perturb   | comment                         |
++---+---+-----------+---------------------------------+
+| 0 | 7 | 0xa5b07c9 | ix = dk_indices[7] = -1 (EMPTY) |
+|   |   | 70337ec2f | KEY_NOT_FOUND                   |
++---+---+-----------+---------------------------------+
 
 From: {1: 10}
 To:   {1: 10, 'a': 20}
 
 Values changed:
   *ma_keys->dk_entries[1]                                  NULL => {'me_key': 'a', 'me_value':...
-  INFO: ma_keys->dk_indices[4]                            EMPTY => 1
-  ma_keys->dk_entries[1]                                   NULL => {'me_hash': 510524811083039...
-  ma_keys->dk_indices[4]                                     -1 => 1
+  INFO: ma_keys->dk_indices[7]                            EMPTY => 1
+  ma_keys->dk_entries[1]                                   NULL => {'me_hash': -65075644735144...
+  ma_keys->dk_indices[7]                                     -1 => 1
   ma_keys->dk_nentries                                        1 => 2
   ma_keys->dk_usable                                          4 => 3
   ma_used                                                     1 => 2

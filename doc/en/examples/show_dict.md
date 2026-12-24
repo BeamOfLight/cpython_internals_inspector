@@ -35,29 +35,29 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_general/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x72724899ed40
+ptr: 0x7662f949acc0
 repr: {1: 1}
 sys.getsizeof: 224
 
-+---------------------------------------------------------------+
-|                      PyDictObject *object                     |
-+------------------+--------------------+------+----------------+
-| field            | type               | size | value          |
-+------------------+--------------------+------+----------------+
-| ob_refcnt        | Py_ssize_t         | 8    | 5              |
-| ob_type          | PyTypeObject *     | 8    | 0xa8eda0       |
-| gc_head          | PyGC_Head          | 16   | PyGC_Head      |
-| ma_used          | Py_ssize_t         | 8    | 1              |
-| _ma_watcher_tag  | uint64_t           | 8    | 0              |
-| ma_keys          | PyDictKeysObject * | 8    | 0x7272484a7410 |
-| ma_values        | PyDictValues *     | 8    | NULL           |
-+------------------+--------------------+------+----------------+
-| ma_keys_struct   |                    | 160  |                |
-| ma_values_struct |                    | 0    |                |
-| base_struct_size |                    | 64   |                |
-+------------------+--------------------+------+----------------+
-| total_size       |                    | 224  |                |
-+------------------+--------------------+------+----------------+
++----------------------------------------------------------------+
+|                      PyDictObject *object                      |
++-------------------+--------------------+------+----------------+
+| field             | type               | size | value          |
++-------------------+--------------------+------+----------------+
+| ob_refcnt         | Py_ssize_t         | 8    | 5              |
+| ob_type           | PyTypeObject *     | 8    | 0xa8eda0       |
+| gc_head           | PyGC_Head          | 16   | PyGC_Head      |
+| ma_used           | Py_ssize_t         | 8    | 1              |
+| _ma_watcher_tag   | uint64_t           | 8    | 0              |
+| ma_keys           | PyDictKeysObject * | 8    | 0x7662f8f37550 |
+| ma_values         | PyDictValues *     | 8    | NULL           |
++-------------------+--------------------+------+----------------+
+| ma_keys_bytes     |                    | 160  |                |
+| ma_values_bytes   |                    | 0    |                |
+| base_struct_bytes |                    | 64   |                |
++-------------------+--------------------+------+----------------+
+| total_size        |                    | 224  |                |
++-------------------+--------------------+------+----------------+
 
 +-----------------------------------------------------------+
 |                 PyDictKeysObject *ma_keys                 |
@@ -71,10 +71,10 @@ sys.getsizeof: 224
 | dk_version           | uint32_t   | 4    | 0              |
 | dk_usable            | Py_ssize_t | 8    | 4              |
 | dk_nentries          | Py_ssize_t | 8    | 1              |
-| dk_indices           | char[]     | 128  | 0x7272484a7430 |
+| dk_indices           | char[]     | 128  | 0x7662f8f37570 |
 +----------------------+------------+------+----------------+
 | dk_indices_elem_size |            |      | 1              |
-| dk_kind              |            | 1    | GENERAL        |
+| dk_kind              |            |      | GENERAL        |
 | dk_size              |            |      | 8              |
 | dk_index_bytes       |            |      | 8              |
 +----------------------+------------+------+----------------+
@@ -156,29 +156,29 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_unicode/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x7c69d0b22800
+ptr: 0x7366d1122800
 repr: {'a': 1}
 sys.getsizeof: 184
 
-+---------------------------------------------------------------+
-|                      PyDictObject *object                     |
-+------------------+--------------------+------+----------------+
-| field            | type               | size | value          |
-+------------------+--------------------+------+----------------+
-| ob_refcnt        | Py_ssize_t         | 8    | 5              |
-| ob_type          | PyTypeObject *     | 8    | 0xa8eda0       |
-| gc_head          | PyGC_Head          | 16   | PyGC_Head      |
-| ma_used          | Py_ssize_t         | 8    | 1              |
-| _ma_watcher_tag  | uint64_t           | 8    | 0              |
-| ma_keys          | PyDictKeysObject * | 8    | 0x7c69cfe63bb0 |
-| ma_values        | PyDictValues *     | 8    | NULL           |
-+------------------+--------------------+------+----------------+
-| ma_keys_struct   |                    | 120  |                |
-| ma_values_struct |                    | 0    |                |
-| base_struct_size |                    | 64   |                |
-+------------------+--------------------+------+----------------+
-| total_size       |                    | 184  |                |
-+------------------+--------------------+------+----------------+
++----------------------------------------------------------------+
+|                      PyDictObject *object                      |
++-------------------+--------------------+------+----------------+
+| field             | type               | size | value          |
++-------------------+--------------------+------+----------------+
+| ob_refcnt         | Py_ssize_t         | 8    | 5              |
+| ob_type           | PyTypeObject *     | 8    | 0xa8eda0       |
+| gc_head           | PyGC_Head          | 16   | PyGC_Head      |
+| ma_used           | Py_ssize_t         | 8    | 1              |
+| _ma_watcher_tag   | uint64_t           | 8    | 0              |
+| ma_keys           | PyDictKeysObject * | 8    | 0x7366d0a7fcb0 |
+| ma_values         | PyDictValues *     | 8    | NULL           |
++-------------------+--------------------+------+----------------+
+| ma_keys_bytes     |                    | 120  |                |
+| ma_values_bytes   |                    | 0    |                |
+| base_struct_bytes |                    | 64   |                |
++-------------------+--------------------+------+----------------+
+| total_size        |                    | 184  |                |
++-------------------+--------------------+------+----------------+
 
 +-----------------------------------------------------------+
 |                 PyDictKeysObject *ma_keys                 |
@@ -192,10 +192,10 @@ sys.getsizeof: 184
 | dk_version           | uint32_t   | 4    | 0              |
 | dk_usable            | Py_ssize_t | 8    | 4              |
 | dk_nentries          | Py_ssize_t | 8    | 1              |
-| dk_indices           | char[]     | 88   | 0x7c69cfe63bd0 |
+| dk_indices           | char[]     | 88   | 0x7366d0a7fcd0 |
 +----------------------+------------+------+----------------+
 | dk_indices_elem_size |            |      | 1              |
-| dk_kind              |            | 1    | UNICODE        |
+| dk_kind              |            |      | UNICODE        |
 | dk_size              |            |      | 8              |
 | dk_index_bytes       |            |      | 8              |
 +----------------------+------------+------+----------------+
@@ -226,21 +226,21 @@ sys.getsizeof: 184
 | 3 || EMPTY      |
 | 4 || EMPTY      |
 | 5 || EMPTY      |
-| 6 || EMPTY      |
-| 7 || 0          |
+| 6 || 0          |
+| 7 || EMPTY      |
 +---++------------+
 
      +---------------------------------+
      | PyDictUnicodeEntry[] dk_entries |
-+---++----------------+----------------++---------+-----------+--------------------+
-| n ||     me_key     |    me_value    || *me_key | *me_value |   hash_from_key    |
-+---++----------------+----------------++---------+-----------+--------------------+
-| 0 ||    0xae82f0    |    0xad7e70    ||    a    |     1     | 0x6e789f9e878640b7 |
-| 1 ||                |                ||         |           |                    |
-| 2 ||                |                ||         |           |                    |
-| 3 ||                |                ||         |           |                    |
-| 4 ||                |                ||         |           |                    |
-+---++----------------+----------------++---------+-----------+--------------------+
++---++----------------+----------------++---------+-----------+-------------------+
+| n ||     me_key     |    me_value    || *me_key | *me_value |   hash_from_key   |
++---++----------------+----------------++---------+-----------+-------------------+
+| 0 ||    0xae82f0    |    0xad7e70    ||    a    |     1     | 0xf85dbe8bbde3376 |
+| 1 ||                |                ||         |           |                   |
+| 2 ||                |                ||         |           |                   |
+| 3 ||                |                ||         |           |                   |
+| 4 ||                |                ||         |           |                   |
++---++----------------+----------------++---------+-----------+-------------------+
 
 ```
 <!-- docsub: end #code -->
@@ -290,29 +290,29 @@ Output:
 <!-- docsub: include templates/generated/examples_show_dict_split/0_out_py314.tmpl -->
 ```
 type: dict
-ptr: 0x73711e09acc0
+ptr: 0x77a51d89acc0
 repr: {'a': 1, 'b': 2}
 sys.getsizeof: 296
 
-+---------------------------------------------------------------+
-|                      PyDictObject *object                     |
-+------------------+--------------------+------+----------------+
-| field            | type               | size | value          |
-+------------------+--------------------+------+----------------+
-| ob_refcnt        | Py_ssize_t         | 8    | 6              |
-| ob_type          | PyTypeObject *     | 8    | 0xa8eda0       |
-| gc_head          | PyGC_Head          | 16   | PyGC_Head      |
-| ma_used          | Py_ssize_t         | 8    | 2              |
-| _ma_watcher_tag  | uint64_t           | 8    | 0              |
-| ma_keys          | PyDictKeysObject * | 8    | 0x18f8a180     |
-| ma_values        | PyDictValues *     | 8    | 0x73711e08b780 |
-+------------------+--------------------+------+----------------+
-| ma_keys_struct   |                    | 560  |                |
-| ma_values_struct |                    | 240  |                |
-| base_struct_size |                    | 64   |                |
-+------------------+--------------------+------+----------------+
-| total_size       |                    | 864  |                |
-+------------------+--------------------+------+----------------+
++----------------------------------------------------------------+
+|                      PyDictObject *object                      |
++-------------------+--------------------+------+----------------+
+| field             | type               | size | value          |
++-------------------+--------------------+------+----------------+
+| ob_refcnt         | Py_ssize_t         | 8    | 6              |
+| ob_type           | PyTypeObject *     | 8    | 0xa8eda0       |
+| gc_head           | PyGC_Head          | 16   | PyGC_Head      |
+| ma_used           | Py_ssize_t         | 8    | 2              |
+| _ma_watcher_tag   | uint64_t           | 8    | 0              |
+| ma_keys           | PyDictKeysObject * | 8    | 0x185369b0     |
+| ma_values         | PyDictValues *     | 8    | 0x77a51d88b780 |
++-------------------+--------------------+------+----------------+
+| ma_keys_bytes     |                    | 560  |                |
+| ma_values_bytes   |                    | 240  |                |
+| base_struct_bytes |                    | 64   |                |
++-------------------+--------------------+------+----------------+
+| total_size        |                    | 864  |                |
++-------------------+--------------------+------+----------------+
 
 +-------------------------------------------------------+
 |               PyDictKeysObject *ma_keys               |
@@ -326,10 +326,10 @@ sys.getsizeof: 296
 | dk_version           | uint32_t   | 4    | 0          |
 | dk_usable            | Py_ssize_t | 8    | 27         |
 | dk_nentries          | Py_ssize_t | 8    | 2          |
-| dk_indices           | char[]     | 528  | 0x18f8a1a0 |
+| dk_indices           | char[]     | 528  | 0x185369d0 |
 +----------------------+------------+------+------------+
 | dk_indices_elem_size |            |      | 1          |
-| dk_kind              |            | 1    | SPLIT      |
+| dk_kind              |            |      | SPLIT      |
 | dk_size              |            |      | 64         |
 | dk_index_bytes       |            |      | 64         |
 +----------------------+------------+------+------------+
@@ -356,13 +356,13 @@ sys.getsizeof: 296
 +----++------------++----++------------++----++------------++----++------------+
 | 0  || EMPTY      || 16 || EMPTY      || 32 || EMPTY      || 48 || EMPTY      |
 | 1  || EMPTY      || 17 || EMPTY      || 33 || EMPTY      || 49 || EMPTY      |
-| 2  || EMPTY      || 18 || EMPTY      || 34 || EMPTY      || 50 || EMPTY      |
+| 2  || EMPTY      || 18 || 0          || 34 || EMPTY      || 50 || EMPTY      |
 | 3  || EMPTY      || 19 || EMPTY      || 35 || EMPTY      || 51 || EMPTY      |
 | 4  || EMPTY      || 20 || EMPTY      || 36 || EMPTY      || 52 || EMPTY      |
 | 5  || EMPTY      || 21 || EMPTY      || 37 || EMPTY      || 53 || EMPTY      |
-| 6  || EMPTY      || 22 || EMPTY      || 38 || EMPTY      || 54 || 1          |
-| 7  || EMPTY      || 23 || EMPTY      || 39 || EMPTY      || 55 || EMPTY      |
-| 8  || 0          || 24 || EMPTY      || 40 || EMPTY      || 56 || EMPTY      |
+| 6  || EMPTY      || 22 || EMPTY      || 38 || EMPTY      || 54 || EMPTY      |
+| 7  || EMPTY      || 23 || 1          || 39 || EMPTY      || 55 || EMPTY      |
+| 8  || EMPTY      || 24 || EMPTY      || 40 || EMPTY      || 56 || EMPTY      |
 | 9  || EMPTY      || 25 || EMPTY      || 41 || EMPTY      || 57 || EMPTY      |
 | 10 || EMPTY      || 26 || EMPTY      || 42 || EMPTY      || 58 || EMPTY      |
 | 11 || EMPTY      || 27 || EMPTY      || 43 || EMPTY      || 59 || EMPTY      |
@@ -377,8 +377,8 @@ sys.getsizeof: 296
 +----++----------------+----------------++---------+-----------+--------------------+
 | n  ||     me_key     |    me_value    || *me_key | *me_value |   hash_from_key    |
 +----++----------------+----------------++---------+-----------+--------------------+
-| 0  ||    0xae82f0    |      NULL      ||    a    |           | 0x31f6266155c7bd48 |
-| 1  ||    0xae8320    |      NULL      ||    b    |           | 0x2606a09fdf4100b6 |
+| 0  ||    0xae82f0    |      NULL      ||    a    |           | -0x51c865de05a932e |
+| 1  ||    0xae8320    |      NULL      ||    b    |           | 0x7fc64ae3846ace97 |
 | 2  ||                |                ||         |           |                    |
 | 3  ||                |                ||         |           |                    |
 | 4  ||                |                ||         |           |                    |
@@ -417,9 +417,9 @@ sys.getsizeof: 296
 | size       | uint8_t    | 1    | 2              |
 | embedded   | uint8_t    | 1    | 1              |
 | valid      | uint8_t    | 1    | 1              |
-| values     | PyObject * | 0    | 0x73711e08b788 |
+| values     | PyObject * | 8    | 0x77a51d88b788 |
 +------------+------------+------+----------------+
-| total_size |            | 4    |                |
+| total_size |            | 12   |                |
 +------------+------------+------+----------------+
 
       +------------------+
