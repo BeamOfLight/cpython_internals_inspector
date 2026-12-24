@@ -92,26 +92,52 @@ def _create_base_structure_table(
     show_total_size: bool = True,
     initial_size: int = 0,
 ) -> PrettyTable:
-
     field_names = ["field", "type", "size"]
     if show_value:
         field_names.append("value")
     if comments:
         field_names.append("comment")
-    if not extra_fields:
-        extra_fields = []
 
     table = PrettyTable(title=title, align="l", field_names=field_names)
     if max_width:
         table.max_width = max_width
 
+    total_size = _add_struct_fields(
+        table, src, fields, comments, show_value, initial_size
+    )
+    _add_extra_rows(
+        table,
+        src,
+        extra_fields or [],
+        comments,
+        show_value,
+        initial_size=initial_size,
+        total_size=total_size,
+    )
+    _add_total_size(table, comments, total_size, show_total_size, show_value)
+
+    return table
+
+
+def _add_struct_fields(
+    table: PrettyTable,
+    src: Mapping[str, object],
+    fields: Iterable[str],
+    comments: dict[str, str],
+    show_value: bool,
+    initial_size: int,
+) -> int:
+    """Добавляет строки для полей структуры. Возвращает total_size."""
     total_size = initial_size
+
     for field in fields:
-        if f"_info_type__{field}" not in src:
+        type_key = f"_info_type__{field}"
+        if type_key not in src:
             continue
 
-        if f"_info_ptr__{field}" in src:
-            value = _ptr_format(src[f"_info_ptr__{field}"])
+        ptr_key = f"_info_ptr__{field}"
+        if ptr_key in src:
+            value = _ptr_format(src[ptr_key])
         elif field in src:
             value = str(src[field])
         else:
@@ -127,28 +153,62 @@ def _create_base_structure_table(
             table,
             comments,
             field,
-            str(src[f"_info_type__{field}"]),
+            str(src[type_key]),
             type_size,
             value,
             show_value=show_value,
         )
 
-    # extra_fields + вычисленный base_struct_bytes — без мутации src
-    extra_rows: list[tuple[str, str, str]] = []
-    for extra_field in extra_fields:
-        cutted_field_name = extra_field.removeprefix("_info__")
-        bytes_field = f"_info_bytes__{cutted_field_name}"
-        extra_rows.append(
-            (
-                f"{cutted_field_name}_bytes"
-                if bytes_field in src
-                else cutted_field_name,
-                "" if bytes_field in src else str(src.get(extra_field, "")),
-                str(src.get(bytes_field, "")),
-            )
+    return total_size
+
+
+def _add_extra_rows(
+    table: PrettyTable,
+    src: Mapping[str, object],
+    extra_fields: list[str],
+    comments: dict[str, str],
+    show_value: bool,
+    initial_size: int = 0,
+    total_size: int = 0,
+) -> None:
+    """Добавляет строки для extra_fields и base_struct_bytes."""
+    extra_rows = _collect_extra_rows(src, extra_fields, initial_size, total_size)
+
+    if not extra_rows:
+        return
+
+    table.add_divider()
+    for field_name, value, size in extra_rows:
+        _add_row(
+            table,
+            comments,
+            field_name,
+            value=value,
+            size=size,
+            show_value=show_value,
         )
+
+
+def _collect_extra_rows(
+    src: Mapping[str, object],
+    extra_fields: list[str],
+    initial_size: int,
+    total_size: int,
+) -> list[tuple[str, str, str]]:
+    """Собирает строки (field_name, value, size) для extra_fields."""
+    rows: list[tuple[str, str, str]] = []
+
+    for extra_field in extra_fields:
+        cutted = extra_field.removeprefix("_info__")
+        bytes_field = f"_info_bytes__{cutted}"
+
+        if bytes_field in src:
+            rows.append((f"{cutted}_bytes", "", str(src[bytes_field])))
+        else:
+            rows.append((cutted, str(src.get(extra_field, "")), ""))
+
     if initial_size > 0:
-        extra_rows.append(
+        rows.append(
             (
                 "base_struct_bytes",
                 "",
@@ -156,39 +216,46 @@ def _create_base_structure_table(
             )
         )
 
+    return rows
+
+
+def _add_total_size(
+    table: PrettyTable,
+    comments: dict[str, str],
+    total_size: int,
+    show_total_size: bool,
+    show_value: bool,
+) -> None:
+    """Добавляет разделитель, alignment и total_size."""
+    if not (show_total_size and total_size):
+        return
+
     table.add_divider()
-    for field_name, value, size in extra_rows:
-        size_arg: int | str = size if isinstance(size, (int, str)) else str(size)
+
+    alignment = _calc_alignment(total_size)
+    if alignment:
         _add_row(
             table,
             comments,
-            field_name,
-            value=value,
-            size=size_arg,
+            "alignment",
+            size=str(alignment),
             show_value=show_value,
         )
 
-    if show_total_size and total_size:
-        table.add_divider()
-        alignment = 0
-        if total_size % 4:
-            alignment = 4 + 4 * (total_size >> 2) - total_size
-            _add_row(
-                table,
-                comments,
-                "alignment",
-                size=str(alignment),
-                show_value=show_value,
-            )
-        _add_row(
-            table,
-            comments,
-            "total_size",
-            size=str(total_size + alignment),
-            show_value=show_value,
-        )
+    _add_row(
+        table,
+        comments,
+        "total_size",
+        size=str(total_size + alignment),
+        show_value=show_value,
+    )
 
-    return table
+
+def _calc_alignment(total_size: int) -> int:
+    """Выравнивание до 4 байт: 0, если уже кратно 4."""
+    if total_size % 4 == 0:
+        return 0
+    return 4 - total_size % 4
 
 
 def _join_tables(
