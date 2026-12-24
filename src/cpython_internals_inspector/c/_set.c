@@ -72,7 +72,7 @@ build_setentry_dict(setentry *entry, PyObject **out_value)
 }
 
 /* ------------------------------------------------------------------ */
-/* Построение table и _info_values_table                               */
+/* Построение table и _info_values__table                               */
 /* ------------------------------------------------------------------ */
 
 /* Создаёт два параллельных списка из table[]:
@@ -120,7 +120,7 @@ build_set_table_lists(
 }
 
 /* ------------------------------------------------------------------ */
-/* Построение smalltable и _info_values_smalltable                     */
+/* Построение smalltable и _info_values__smalltable                     */
 /* ------------------------------------------------------------------ */
 
 /* Создаёт два параллельных списка из smalltable[]:
@@ -165,11 +165,11 @@ build_set_small_table_lists(
 }
 
 
-/* Строит словарь _info_item_struct_setentry:
+/* Строит словарь _info_item_struct__setentry:
  *   {
  *     "_info_type":       "setentry",
  *     "_info_tsize":      sizeof(setentry),
- *     "_info_type_hash":  "Py_hash_t", "_info_tsize_hash": N,
+ *     "_info_type__hash":  "Py_hash_t", "_info_tsize__hash": N,
  *     "_info_type_key":   "PyObject *", "_info_tsize_key": N,
  *   }
  *
@@ -232,17 +232,17 @@ get_set_structure(PyObject *self, PyObject *obj)
     SET_FIELD_WITH_TYPE(result, so->finger, finger, PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* table_ptr + type */
-    if (set_ptr_field(result, so->table, "_info_ptr_table") < 0) {
+    if (set_ptr_field(result, so->table, "_info_ptr__table") < 0) {
         goto error;
     }
     SET_FIELD_TYPE_ONLY(result, table, "setentry *", sizeof(setentry *));
 
-    if (set_ptr_field(result, so->weakreflist, "_info_ptr_weakreflist") < 0) {
+    if (set_ptr_field(result, so->weakreflist, "_info_ptr__weakreflist") < 0) {
         goto error;
     }
     SET_FIELD_TYPE_ONLY(result, weakreflist, "PyObject *", sizeof(PyObject *));
 
-    /* table: список {hash, key (адрес)} + _info_values_table: реальные ключи */
+    /* table: список {hash, key (адрес)} + _info_values__table: реальные ключи */
     PyObject *table_entries = NULL;
     PyObject *table_values = NULL;
     if (build_set_table_lists(so, &table_entries, &table_values) < 0) {
@@ -256,21 +256,21 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(table_entries);
 
-    if (PyDict_SetItemString(result, "_info_values_table", table_values) < 0) {
+    if (PyDict_SetItemString(result, "_info_values__table", table_values) < 0) {
         Py_DECREF(table_values);
         goto error;
     }
     Py_DECREF(table_values);
 
     /* smalltable_ptr + type + size */
-    if (set_ptr_field(result, so->smalltable, "_info_ptr_smalltable") < 0) {
+    if (set_ptr_field(result, so->smalltable, "_info_ptr__smalltable") < 0) {
         goto error;
     }
 
     SET_FIELD_TYPE_ONLY(result, smalltable, "setentry[]", PySet_MINSIZE * sizeof(setentry));
-    SET_FIELD_IN(result, PySet_MINSIZE, _info_size_smalltable, PyLong_FromSsize_t);
+    SET_FIELD_IN(result, PySet_MINSIZE, _info_bytes__smalltable, PyLong_FromSsize_t);
 
-    /* smalltable: список {hash, key (адрес)} + _info_values_smalltable: реальные ключи */
+    /* smalltable: список {hash, key (адрес)} + _info_values__smalltable: реальные ключи */
     PyObject *small_entries = NULL;
     PyObject *small_values = NULL;
     if (build_set_small_table_lists(so, &small_entries, &small_values) < 0) {
@@ -284,7 +284,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(small_entries);
 
-    if (PyDict_SetItemString(result, "_info_values_smalltable", small_values) < 0) {
+    if (PyDict_SetItemString(result, "_info_values__smalltable", small_values) < 0) {
         Py_DECREF(small_values);
         goto error;
     }
@@ -294,7 +294,7 @@ get_set_structure(PyObject *self, PyObject *obj)
     if (item_struct == NULL) {
         goto error;
     }
-    if (PyDict_SetItemString(result, "_info_item_struct_setentry", item_struct) < 0) {
+    if (PyDict_SetItemString(result, "_info_item_struct__setentry", item_struct) < 0) {
         Py_DECREF(item_struct);
         goto error;
     }
@@ -310,7 +310,7 @@ get_set_structure(PyObject *self, PyObject *obj)
         table_table_size =
             (Py_ssize_t)sizeof(setentry) * (so->mask + 1);
     }
-    SET_FIELD_IN(result, table_table_size, _info_tsize_table_table,
+    SET_FIELD_IN(result, table_table_size, _info_bytes__table,
                  PyLong_FromSsize_t);
 
     return result;

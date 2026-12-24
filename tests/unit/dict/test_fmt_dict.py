@@ -17,22 +17,22 @@ def keys_general() -> dict:
     """MaKeys для GENERAL-словаря (PyDictKeyEntry)."""
     return {
         "dk_refcnt": 1,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 3,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 3,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 0,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 5,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 2,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "GENERAL",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "GENERAL",
         "dk_indices": [0, 1, -1, -1, -1, -1, -1, -1],
-        "_info_dk_indices": [
+        "_info__dk_indices": [
             "0",
             "1",
             "EMPTY",
@@ -42,27 +42,27 @@ def keys_general() -> dict:
             "EMPTY",
             "EMPTY",
         ],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [
             {"me_hash": 0x1111, "me_key": 0x2000, "me_value": 0x3000},
             {"me_hash": 0x2222, "me_key": 0x2001, "me_value": 0x3001},
         ],
-        "_info_values_dk_entries": [
+        "_info_values__dk_entries": [
             {"me_key": "a", "me_value": 1},
             {"me_key": "b", "me_value": 2},
         ],
-        "_info_item_struct_dk_entries": {
+        "_info_item_struct__dk_entries": {
             "_info_type": "PyDictKeyEntry",
             "_info_tsize": 24,
             "_info_type_me_hash": "Py_hash_t",
-            "_info_tsize_me_hash": 8,
-            "_info_type_me_key": "PyObject *",
-            "_info_tsize_me_key": 8,
-            "_info_type_me_value": "PyObject *",
-            "_info_tsize_me_value": 8,
+            "_info_tsize__me_hash": 8,
+            "_info_type__me_key": "PyObject *",
+            "_info_tsize__me_key": 8,
+            "_info_type__me_value": "PyObject *",
+            "_info_tsize__me_value": 8,
         },
     }
 
@@ -72,22 +72,22 @@ def keys_unicode() -> dict:
     """MaKeys для UNICODE-словаря (PyDictUnicodeEntry)."""
     return {
         "dk_refcnt": 1,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 3,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 3,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 1,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 5,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 1,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "UNICODE",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "UNICODE",
         "dk_indices": [0, -1, -1, -1, -1, -1, -1, -1],
-        "_info_dk_indices": [
+        "_info__dk_indices": [
             "0",
             "EMPTY",
             "EMPTY",
@@ -97,23 +97,23 @@ def keys_unicode() -> dict:
             "EMPTY",
             "EMPTY",
         ],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [
             {"me_key": 0x2000, "me_value": 0x3000},
         ],
-        "_info_values_dk_entries": [
+        "_info_values__dk_entries": [
             {"me_key": "x", "me_value": 10},
         ],
-        "_info_item_struct_dk_entries": {
+        "_info_item_struct__dk_entries": {
             "_info_type": "PyDictUnicodeEntry",
             "_info_tsize": 16,
-            "_info_type_me_key": "PyObject *",
-            "_info_tsize_me_key": 8,
-            "_info_type_me_value": "PyObject *",
-            "_info_tsize_me_value": 8,
+            "_info_type__me_key": "PyObject *",
+            "_info_tsize__me_key": 8,
+            "_info_type__me_value": "PyObject *",
+            "_info_tsize__me_value": 8,
         },
     }
 
@@ -126,13 +126,13 @@ def structure_general(keys_general) -> dict:
         "_info_repr": "{'a': 1, 'b': 2}",
         "_info_ptr": 0x9000,
         "ma_used": 2,
-        "_info_tsize_ma_keys_struct": 64,
-        "_info_tsize_ma_values_struct": 0,
-        "_info_type_ma_used": "Py_ssize_t",
-        "_info_ptr_ma_keys": 0x5000,
-        "_info_type_ma_keys": "PyDictKeysObject *",
-        "_info_ptr_ma_values": None,
-        "_info_type_ma_values": "PyDictValues *",
+        "_info_bytes__ma_keys": 64,
+        "_info_bytes__ma_values": 0,
+        "_info_type__ma_used": "Py_ssize_t",
+        "_info_ptr__ma_keys": 0x5000,
+        "_info_type__ma_keys": "PyDictKeysObject *",
+        "_info_ptr__ma_values": None,
+        "_info_type__ma_values": "PyDictValues *",
         "ma_keys": keys_general,
     }
 
@@ -145,26 +145,26 @@ def structure_split(keys_general) -> dict:
         "_info_repr": "{'a': 1, 'b': 2}",
         "_info_ptr": 0x9000,
         "ma_used": 2,
-        "_info_tsize_ma_values_struct": 32,
-        "_info_type_ma_used": "Py_ssize_t",
-        "_info_ptr_ma_keys": 0x5000,
-        "_info_type_ma_keys": "PyDictKeysObject *",
-        "_info_ptr_ma_values": 0x7000,
-        "_info_type_ma_values": "PyDictValues *",
+        "_info_bytes__ma_values": 32,
+        "_info_type__ma_used": "Py_ssize_t",
+        "_info_ptr__ma_keys": 0x5000,
+        "_info_type__ma_keys": "PyDictKeysObject *",
+        "_info_ptr__ma_values": 0x7000,
+        "_info_type__ma_values": "PyDictValues *",
         "ma_keys": keys_general,
         "ma_values": {
             "capacity": 4,
-            "_info_type_capacity": "uint8_t",
+            "_info_type__capacity": "uint8_t",
             "size": 2,
-            "_info_type_size": "uint8_t",
+            "_info_type__size": "uint8_t",
             "embedded": 1,
-            "_info_type_embedded": "uint8_t",
+            "_info_type__embedded": "uint8_t",
             "valid": 1,
-            "_info_type_valid": "uint8_t",
+            "_info_type__valid": "uint8_t",
             "values": [0x1000, 0x2000],
-            "_info_values_values": ["a", "b"],
-            "_info_ptr_values": 0x7100,
-            "_info_type_values": "PyObject *",
+            "_info_values__values": ["a", "b"],
+            "_info_ptr__values": 0x7100,
+            "_info_type__values": "PyObject *",
         },
     }
 
@@ -220,7 +220,7 @@ def test_keys_object_table_general(structure_general, keys_general):
 
 
 def test_keys_object_table_unicode(keys_unicode):
-    structure = {"_info_type_ma_keys": "PyDictKeysObject *", "ma_keys": keys_unicode}
+    structure = {"_info_type__ma_keys": "PyDictKeysObject *", "ma_keys": keys_unicode}
     table = fmt_dict._getstruct_dict_keys_object_table(structure, keys_unicode)
     assert "UNICODE" in str(table)
 
@@ -228,30 +228,30 @@ def test_keys_object_table_unicode(keys_unicode):
 def test_keys_object_table_split():
     keys = {
         "dk_refcnt": 2,
-        "_info_type_dk_refcnt": "Py_ssize_t",
+        "_info_type__dk_refcnt": "Py_ssize_t",
         "dk_log2_size": 6,
-        "_info_type_dk_log2_size": "uint8_t",
+        "_info_type__dk_log2_size": "uint8_t",
         "dk_log2_index_bytes": 6,
-        "_info_type_dk_log2_index_bytes": "uint8_t",
+        "_info_type__dk_log2_index_bytes": "uint8_t",
         "dk_kind": 2,
-        "_info_type_dk_kind": "uint8_t",
+        "_info_type__dk_kind": "uint8_t",
         "dk_version": 0,
-        "_info_type_dk_version": "uint32_t",
+        "_info_type__dk_version": "uint32_t",
         "dk_usable": 25,
-        "_info_type_dk_usable": "Py_ssize_t",
+        "_info_type__dk_usable": "Py_ssize_t",
         "dk_nentries": 2,
-        "_info_type_dk_nentries": "Py_ssize_t",
-        "_info_dk_kind": "SPLIT",
+        "_info_type__dk_nentries": "Py_ssize_t",
+        "_info__dk_kind": "SPLIT",
         "dk_indices": [],
-        "_info_dk_indices": [],
-        "_info_ptr_dk_indices": 0x1000,
-        "_info_type_dk_indices": "char[]",
-        "_info_dk_indices_elem_size": 1,
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info__dk_indices": [],
+        "_info_ptr__dk_indices": 0x1000,
+        "_info_type__dk_indices": "char[]",
+        "_info__dk_indices_elem_size": 1,
+        "_info__dk_indices_elem_type": "int8_t",
         "dk_entries": [],
-        "_info_values_dk_entries": [],
+        "_info_values__dk_entries": [],
     }
-    structure = {"_info_type_ma_keys": "PyDictKeysObject *", "ma_keys": keys}
+    structure = {"_info_type__ma_keys": "PyDictKeysObject *", "ma_keys": keys}
     assert "SPLIT" in str(fmt_dict._getstruct_dict_keys_object_table(structure, keys))
 
 
@@ -278,8 +278,8 @@ def test_key_indices_table_uses_labels(keys_general):
 def test_key_indices_table_single_element():
     keys = {
         "dk_log2_size": 0,
-        "_info_dk_indices": ["0"],
-        "_info_dk_indices_elem_type": "int8_t",
+        "_info__dk_indices": ["0"],
+        "_info__dk_indices_elem_type": "int8_t",
     }
     text = fmt_dict._getstruct_dict_key_indices_table_str(keys)
     assert "int8_t[]" in text
@@ -288,7 +288,7 @@ def test_key_indices_table_single_element():
 
 def test_key_indices_table_with_dummy(keys_general):
     keys = dict(keys_general)
-    keys["_info_dk_indices"] = [
+    keys["_info__dk_indices"] = [
         "0",
         "EMPTY",
         "DUMMY",
@@ -391,8 +391,8 @@ def test_values_table_uses_parallel_lists(structure_split):
 def test_values_table_with_none_ptr():
     ma_values = {
         "values": [None],
-        "_info_values_values": [None],
-        "_info_type_values": "PyObject *",
+        "_info_values__values": [None],
+        "_info_type__values": "PyObject *",
     }
     text = fmt_dict._getstruct_dict_values_table_str(ma_values)
     assert "NULL" in text

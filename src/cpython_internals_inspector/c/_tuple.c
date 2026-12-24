@@ -2,7 +2,7 @@
 #include "_utils.h"
 
 /* ------------------------------------------------------------------ */
-/* Построение ob_item и __info_values_ob_item                          */
+/* Построение ob_item и __info_values__ob_item                          */
 /* ------------------------------------------------------------------ */
 
 /* Создаёт два параллельных списка из ob_item[]:
@@ -94,12 +94,12 @@ get_tuple_structure(PyObject *self, PyObject *obj)
                         PyLong_FromSsize_t, "Py_ssize_t", sizeof(Py_ssize_t));
 
     /* ob_item_ptr + type */
-    if (set_ptr_field(result, tuple->ob_item, "_info_ptr_ob_item") < 0) {
+    if (set_ptr_field(result, tuple->ob_item, "_info_ptr__ob_item") < 0) {
         goto error;
     }
     SET_FIELD_TYPE_ONLY(result, ob_item, "PyObject **", sizeof(PyObject **));
 
-    /* ob_item: список адресов + __info_values_ob_item: список значений */
+    /* ob_item: список адресов + __info_values__ob_item: список значений */
     PyObject *ptrs_list = NULL;
     PyObject *values_list = NULL;
     if (build_tuple_items_lists(tuple, &ptrs_list, &values_list) < 0) {
@@ -115,7 +115,7 @@ get_tuple_structure(PyObject *self, PyObject *obj)
     }
     Py_DECREF(ptrs_list);
 
-    if (PyDict_SetItemString(result, "_info_values_ob_item", values_list) < 0) {
+    if (PyDict_SetItemString(result, "_info_values__ob_item", values_list) < 0) {
         Py_DECREF(values_list);
         goto error;
     }
@@ -126,7 +126,7 @@ get_tuple_structure(PyObject *self, PyObject *obj)
 
     Py_ssize_t ob_item_table_size =
         (Py_ssize_t)sizeof(PyObject *) * PyTuple_GET_SIZE(obj);
-    SET_FIELD_IN(result, ob_item_table_size, _info_tsize_ob_item_table,
+    SET_FIELD_IN(result, ob_item_table_size, _info_bytes__ob_item,
                  PyLong_FromSsize_t);
 
     return result;

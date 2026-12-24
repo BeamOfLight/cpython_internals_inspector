@@ -63,28 +63,28 @@ def test_get_structure_ma_keys_has_required_fields():
     keys = result["ma_keys"]
     for field in (
         "dk_refcnt",
-        "_info_type_dk_refcnt",
+        "_info_type__dk_refcnt",
         "dk_log2_size",
-        "_info_type_dk_log2_size",
+        "_info_type__dk_log2_size",
         "dk_log2_index_bytes",
-        "_info_type_dk_log2_index_bytes",
+        "_info_type__dk_log2_index_bytes",
         "dk_kind",
-        "_info_type_dk_kind",
+        "_info_type__dk_kind",
         "dk_version",
-        "_info_type_dk_version",
+        "_info_type__dk_version",
         "dk_usable",
-        "_info_type_dk_usable",
+        "_info_type__dk_usable",
         "dk_nentries",
-        "_info_type_dk_nentries",
-        "_info_dk_kind",
+        "_info_type__dk_nentries",
+        "_info__dk_kind",
         "dk_indices",
-        "_info_dk_indices",
-        "_info_ptr_dk_indices",
-        "_info_type_dk_indices",
-        "_info_dk_indices_elem_size",
-        "_info_dk_indices_elem_type",
+        "_info__dk_indices",
+        "_info_ptr__dk_indices",
+        "_info_type__dk_indices",
+        "_info__dk_indices_elem_size",
+        "_info__dk_indices_elem_type",
         "dk_entries",
-        "_info_values_dk_entries",
+        "_info_values__dk_entries",
     ):
         assert field in keys, f"missing field: {field}"
 
@@ -92,13 +92,13 @@ def test_get_structure_ma_keys_has_required_fields():
 def test_get_structure_dk_kind_unicode():
     result = get_structure({"a": 1, "b": 2})
     assert result["ma_keys"]["dk_kind"] == 1
-    assert result["ma_keys"]["_info_dk_kind"] == "UNICODE"
+    assert result["ma_keys"]["_info__dk_kind"] == "UNICODE"
 
 
 def test_get_structure_dk_kind_general():
     result = get_structure({1: 1, 2: 2})
     assert result["ma_keys"]["dk_kind"] == 0
-    assert result["ma_keys"]["_info_dk_kind"] == "GENERAL"
+    assert result["ma_keys"]["_info__dk_kind"] == "GENERAL"
 
 
 def test_get_structure_dk_kind_split():
@@ -110,7 +110,7 @@ def test_get_structure_dk_kind_split():
     obj = MyClass()
     result = get_structure(obj.__dict__)
     assert result["ma_keys"]["dk_kind"] == 2
-    assert result["ma_keys"]["_info_dk_kind"] == "SPLIT"
+    assert result["ma_keys"]["_info__dk_kind"] == "SPLIT"
 
 
 def test_get_structure_dk_indices_length():
@@ -118,14 +118,14 @@ def test_get_structure_dk_indices_length():
     keys = result["ma_keys"]
     dk_size = 1 << keys["dk_log2_size"]
     assert len(keys["dk_indices"]) == dk_size
-    assert len(keys["_info_dk_indices"]) == dk_size
+    assert len(keys["_info__dk_indices"]) == dk_size
 
 
 def test_get_structure_dk_indices_consistency():
     result = get_structure({"a": 1, "b": 2})
     keys = result["ma_keys"]
     nums = keys["dk_indices"]
-    labels = keys["_info_dk_indices"]
+    labels = keys["_info__dk_indices"]
     assert len(nums) == len(labels)
     for num, label in zip(nums, labels):
         if num == -1:
@@ -139,7 +139,7 @@ def test_get_structure_dk_indices_consistency():
 def test_get_structure_dk_indices_elem_type():
     result = get_structure({"a": 1})
     keys = result["ma_keys"]
-    assert keys["_info_dk_indices_elem_type"] in (
+    assert keys["_info__dk_indices_elem_type"] in (
         "int8_t",
         "int16_t",
         "int32_t",
@@ -150,11 +150,11 @@ def test_get_structure_dk_indices_elem_type():
 def test_get_structure_dk_indices_ptr():
     result = get_structure({"a": 1})
     keys = result["ma_keys"]
-    assert isinstance(keys["_info_ptr_dk_indices"], int)
+    assert isinstance(keys["_info_ptr__dk_indices"], int)
 
 
 # ---------------------------------------------------------------------------
-# dk_entries и _info_values_dk_entries
+# dk_entries и _info_values__dk_entries
 # ---------------------------------------------------------------------------
 
 
@@ -183,9 +183,9 @@ def test_get_structure_dk_entries_only_addresses():
             assert "me_value" in entry
 
 
-def test_get_structure_info_values_dk_entries():
+def test_get_structure_info_values__dk_entries():
     result = get_structure({"a": 1, "b": 2})
-    values = result["ma_keys"]["_info_values_dk_entries"]
+    values = result["ma_keys"]["_info_values__dk_entries"]
     assert len(values) == 5
     assert values[0]["me_key"] == "a"
     assert values[0]["me_value"] == 1
@@ -196,13 +196,13 @@ def test_get_structure_info_values_dk_entries():
 def test_get_structure_dk_entries_and_values_same_length():
     result = get_structure({"a": 1, "b": 2, "c": 3})
     keys = result["ma_keys"]
-    assert len(keys["dk_entries"]) == len(keys["_info_values_dk_entries"])
+    assert len(keys["dk_entries"]) == len(keys["_info_values__dk_entries"])
 
 
 def test_get_structure_dk_entries_elem_type_unicode():
     result = get_structure({"a": 1})
     assert (
-        result["ma_keys"]["_info_item_struct_dk_entries"]["_info_type"]
+        result["ma_keys"]["_info_item_struct__dk_entries"]["_info_type"]
         == "PyDictUnicodeEntry"
     )
 
@@ -210,7 +210,7 @@ def test_get_structure_dk_entries_elem_type_unicode():
 def test_get_structure_dk_entries_elem_type_general():
     result = get_structure({1: 1})
     assert (
-        result["ma_keys"]["_info_item_struct_dk_entries"]["_info_type"]
+        result["ma_keys"]["_info_item_struct__dk_entries"]["_info_type"]
         == "PyDictKeyEntry"
     )
 
@@ -223,7 +223,7 @@ def test_get_structure_dk_entries_elem_type_general():
 def test_get_structure_ma_values_none_for_combined():
     result = get_structure({"a": 1})
     assert result["ma_values"] is None
-    assert result["_info_ptr_ma_values"] is None
+    assert result["_info_ptr__ma_values"] is None
 
 
 def test_get_structure_ma_values_for_split():
@@ -237,8 +237,8 @@ def test_get_structure_ma_values_for_split():
     ma_values = result["ma_values"]
     assert ma_values is not None
     assert "values" in ma_values
-    assert "_info_values_values" in ma_values
-    assert "_info_type_values" in ma_values
+    assert "_info_values__values" in ma_values
+    assert "_info_type__values" in ma_values
 
 
 def test_get_structure_ma_values_parallel_lists():
@@ -250,7 +250,7 @@ def test_get_structure_ma_values_parallel_lists():
     obj = MyClass()
     result = get_structure(obj.__dict__)
     ma_values = result["ma_values"]
-    assert len(ma_values["values"]) == len(ma_values["_info_values_values"])
+    assert len(ma_values["values"]) == len(ma_values["_info_values__values"])
 
 
 def test_get_structure_ma_values_values_are_addresses_or_none():
@@ -265,7 +265,7 @@ def test_get_structure_ma_values_values_are_addresses_or_none():
         assert ptr is None or isinstance(ptr, int)
 
 
-def test_get_structure_ma_values_info_values_are_real_values():
+def test_get_structure_ma_values_info_values__are_real_values():
     class MyClass:
         def __init__(self):
             self.a = 1
@@ -274,7 +274,7 @@ def test_get_structure_ma_values_info_values_are_real_values():
     obj = MyClass()
     result = get_structure(obj.__dict__)
     ma_values = result["ma_values"]
-    real_values = [v for v in ma_values["_info_values_values"] if v is not None]
+    real_values = [v for v in ma_values["_info_values__values"] if v is not None]
     assert 1 in real_values
     assert 2 in real_values
 
@@ -286,7 +286,7 @@ def test_get_structure_ma_values_type_values():
 
     obj = MyClass()
     result = get_structure(obj.__dict__)
-    assert result["ma_values"]["_info_type_values"] == "PyObject *"
+    assert result["ma_values"]["_info_type__values"] == "PyObject *"
 
 
 # ---------------------------------------------------------------------------
@@ -300,4 +300,4 @@ def test_get_structure_after_deletion_has_dummy():
     result = get_structure(d)
     keys = result["ma_keys"]
     assert -2 in keys["dk_indices"]
-    assert "DUMMY" in keys["_info_dk_indices"]
+    assert "DUMMY" in keys["_info__dk_indices"]

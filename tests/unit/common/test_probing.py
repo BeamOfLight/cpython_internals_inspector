@@ -20,7 +20,7 @@ def make_structure(
 
     indices — список dk_indices (-1 EMPTY, -2 DUMMY, >=0 индекс записи).
     entries — список dk_entries (словари {hash, me_key, me_value} или None).
-    info_values — список _info_values_dk_entries ({me_key, me_value} или None).
+    info_values — список _info_values__dk_entries ({me_key, me_value} или None).
     """
     if dk_nentries is None:
         dk_nentries = len(entries)
@@ -29,7 +29,7 @@ def make_structure(
             "dk_indices": indices,
             "dk_entries": entries,
             "dk_nentries": dk_nentries,
-            "_info_values_dk_entries": info_values,
+            "_info_values__dk_entries": info_values,
         },
     }
 
@@ -285,7 +285,7 @@ def test_emulate_probing_contains_mask_line():
 
 def test_emulate_probing_entry_hash_none():
     """Покрывает ветку entry_hash = None: UNICODE-запись без hash
-    и без entry_key в _info_values_dk_entries."""
+    и без entry_key в _info_values__dk_entries."""
     key = "a"
     hash_value = hash(key)
     mask = 7
@@ -297,7 +297,7 @@ def test_emulate_probing_entry_hash_none():
     # UNICODE-запись: нет поля "me_hash"
     entries = [{"me_key": 0x1000, "me_value": 0x2000}]
 
-    # _info_values_dk_entries[0] = None -> entry_key останется None
+    # _info_values__dk_entries[0] = None -> entry_key останется None
     info_values = [None]
 
     structure = {
@@ -305,7 +305,7 @@ def test_emulate_probing_entry_hash_none():
             "dk_indices": indices,
             "dk_entries": entries,
             "dk_nentries": 1,
-            "_info_values_dk_entries": info_values,
+            "_info_values__dk_entries": info_values,
         },
     }
 
@@ -322,7 +322,7 @@ def test_emulate_probing_max_steps_zero():
             "dk_indices": [-1],
             "dk_entries": [],
             "dk_nentries": 0,
-            "_info_values_dk_entries": [],
+            "_info_values__dk_entries": [],
         },
     }
     with pytest.raises(ValueError, match="max_steps must be positive"):
@@ -335,7 +335,7 @@ def test_emulate_probing_max_steps_negative():
             "dk_indices": [-1],
             "dk_entries": [],
             "dk_nentries": 0,
-            "_info_values_dk_entries": [],
+            "_info_values__dk_entries": [],
         },
     }
     with pytest.raises(ValueError, match="max_steps must be positive"):
@@ -349,7 +349,7 @@ def test_emulate_probing_max_steps_positive_works():
             "dk_indices": [-1],
             "dk_entries": [],
             "dk_nentries": 0,
-            "_info_values_dk_entries": [],
+            "_info_values__dk_entries": [],
         },
     }
     result = probing.emulate_probing("a", structure, max_steps=1)
@@ -377,7 +377,7 @@ def test_emulate_probing_nan_key_found_by_identity():
             "dk_indices": indices,
             "dk_entries": entries,
             "dk_nentries": 1,
-            "_info_values_dk_entries": info_values,
+            "_info_values__dk_entries": info_values,
         },
     }
 

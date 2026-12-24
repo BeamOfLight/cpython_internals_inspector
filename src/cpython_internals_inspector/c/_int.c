@@ -101,11 +101,11 @@ get_int_structure(PyObject *self, PyObject *obj)
 
     /* ndigits — общее поле для всех версий (вычисляется по-разному) */
     Py_ssize_t ndigits = CII_LONG_DIGIT_COUNT(op);
-    SET_FIELD_IN(result, ndigits, _info_ndigits, PyLong_FromSsize_t);
+    SET_FIELD_IN(result, ndigits, _info__ndigits, PyLong_FromSsize_t);
 
     /* sign — общее поле (вычисляется по-разному) */
     int sign = CII_LONG_SIGN(op);
-    SET_FIELD_IN(result, sign, _info_sign, PyLong_FromLong);
+    SET_FIELD_IN(result, sign, _info__sign, PyLong_FromLong);
 
 #if CII_LONG_HAS_LV_TAG
     /* Python 3.12+: показываем lv_tag как отдельное поле */
@@ -114,14 +114,14 @@ get_int_structure(PyObject *self, PyObject *obj)
 
     /* Поясняющие поля: что именно закодировано в lv_tag */
     PyObject *v = PyLong_FromLong((long)(CII_LONG_TAG(op) & 3));
-    if (v == NULL || PyDict_SetItemString(result, "_info_lv_tag_sign_bits", v) < 0) {
+    if (v == NULL || PyDict_SetItemString(result, "_info__lv_tag_sign_bits", v) < 0) {
         Py_XDECREF(v);
         goto error;
     }
     Py_DECREF(v);
 
     v = PyLong_FromSsize_t((Py_ssize_t)(CII_LONG_TAG(op) >> 3));
-    if (v == NULL || PyDict_SetItemString(result, "_info_lv_tag_digit_count", v) < 0) {
+    if (v == NULL || PyDict_SetItemString(result, "_info__lv_tag_digit_count", v) < 0) {
         Py_XDECREF(v);
         goto error;
     }
@@ -133,7 +133,7 @@ get_int_structure(PyObject *self, PyObject *obj)
 #endif
 
     /* Указатель на массив цифр (адрес ob_digit[0]) */
-    if (set_ptr_field(result, (void *)CII_LONG_DIGITS(op), "_info_ptr_ob_digit") < 0) {
+    if (set_ptr_field(result, (void *)CII_LONG_DIGITS(op), "_info_ptr__ob_digit") < 0) {
         goto error;
     }
 
@@ -145,8 +145,8 @@ get_int_structure(PyObject *self, PyObject *obj)
     SET_FIELD_TYPE_ONLY(result, ob_digit, "digit[]", (size_t)ndigits * sizeof(digit));
 
     /* Общие поля: размер digit и бит на digit */
-    SET_FIELD_IN(result, sizeof(digit), _info_digit_size, PyLong_FromSize_t);
-    SET_FIELD_IN(result, PyLong_SHIFT, _info_bits_per_digit, PyLong_FromLong);
+    SET_FIELD_IN(result, sizeof(digit), _info_tsize__digit, PyLong_FromSize_t);
+    SET_FIELD_IN(result, PyLong_SHIFT, _info__bits_per_digit, PyLong_FromLong);
 
     /* Массив цифр */
     PyObject *digits_list = build_int_digits_list(op);
@@ -167,7 +167,7 @@ get_int_structure(PyObject *self, PyObject *obj)
     layout_name = "legacy (ob_size + ob_digit)";
 #endif
     PyObject *layout = PyUnicode_FromString(layout_name);
-    if (layout == NULL || PyDict_SetItemString(result, "_info_layout", layout) < 0) {
+    if (layout == NULL || PyDict_SetItemString(result, "_info__layout", layout) < 0) {
         Py_XDECREF(layout);
         goto error;
     }

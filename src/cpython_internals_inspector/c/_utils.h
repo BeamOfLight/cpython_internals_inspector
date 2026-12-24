@@ -33,14 +33,14 @@ int set_ptr_field(PyObject *parent, void *ptr, const char *name);
     do {                                                                      \
         PyObject *_t = PyUnicode_FromString(type_str);                        \
         if (_t == NULL ||                                                     \
-            PyDict_SetItemString((parent), "_info_type_" #field, _t) < 0) {   \
+            PyDict_SetItemString((parent), "_info_type__" #field, _t) < 0) {   \
             Py_XDECREF(_t);                                                   \
             goto error;                                                       \
         }                                                                     \
         Py_DECREF(_t);                                                        \
         PyObject *_s = PyLong_FromSize_t((size_t)(size_expr));                \
         if (_s == NULL ||                                                     \
-            PyDict_SetItemString((parent), "_info_tsize_" #field, _s) < 0) {  \
+            PyDict_SetItemString((parent), "_info_tsize__" #field, _s) < 0) {  \
             Py_XDECREF(_s);                                                   \
             goto error;                                                       \
         }                                                                     \
@@ -60,14 +60,14 @@ int set_ptr_field(PyObject *parent, void *ptr, const char *name);
     do {                                                                      \
         PyObject *_t = PyUnicode_FromString(type_str);                        \
         if (_t == NULL ||                                                     \
-            PyDict_SetItemString((parent), "_info_item_type_" #field, _t) < 0) { \
+            PyDict_SetItemString((parent), "_info_item_type__" #field, _t) < 0) { \
             Py_XDECREF(_t);                                                   \
             goto error;                                                       \
         }                                                                     \
         Py_DECREF(_t);                                                        \
         PyObject *_s = PyLong_FromSize_t((size_t)(size_expr));                \
         if (_s == NULL ||                                                     \
-            PyDict_SetItemString((parent), "_info_item_tsize_" #field, _s) < 0) { \
+            PyDict_SetItemString((parent), "_info_item_tsize__" #field, _s) < 0) { \
             Py_XDECREF(_s);                                                   \
             goto error;                                                       \
         }                                                                     \

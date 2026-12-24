@@ -18,14 +18,14 @@ def test_get_structure_int_returns_dict():
 def test_get_structure_int_has_common_fields():
     result = get_structure(42)
     for field in (
-        "_info_bits_per_digit",
-        "_info_digit_size",
-        "_info_layout",
-        "_info_ndigits",
+        "_info__bits_per_digit",
+        "_info_tsize__digit",
+        "_info__layout",
+        "_info__ndigits",
         "_info_ptr",
         "_info_repr",
-        "_info_sign",
-        "_info_type_ob_digit",
+        "_info__sign",
+        "_info_type__ob_digit",
         "_info_type_py",
         "_info_type",
         "ob_digit",
@@ -50,44 +50,44 @@ def test_get_structure_int_repr():
 
 def test_get_structure_int_zero():
     result = get_structure(0)
-    assert result["_info_ndigits"] == 0
-    assert result["_info_sign"] == 1
+    assert result["_info__ndigits"] == 0
+    assert result["_info__sign"] == 1
 
 
 def test_get_structure_int_positive_sign():
     result = get_structure(42)
-    assert result["_info_sign"] == 0
+    assert result["_info__sign"] == 0
 
 
 def test_get_structure_int_negative_sign():
     result = get_structure(-42)
-    assert result["_info_sign"] == 2
+    assert result["_info__sign"] == 2
 
 
 def test_get_structure_int_small_ndigits():
     result = get_structure(42)
-    assert result["_info_ndigits"] == 1
+    assert result["_info__ndigits"] == 1
 
 
 def test_get_structure_int_large_ndigits():
     # 2**100 требует несколько цифр
     result = get_structure(2**100)
-    assert result["_info_ndigits"] >= 2
+    assert result["_info__ndigits"] >= 2
 
 
 def test_get_structure_int_digit_size():
     result = get_structure(42)
-    assert result["_info_digit_size"] in (2, 4)
+    assert result["_info_tsize__digit"] in (2, 4)
 
 
 def test_get_structure_int_bits_per_digit():
     result = get_structure(42)
-    assert result["_info_bits_per_digit"] in (15, 30)
+    assert result["_info__bits_per_digit"] in (15, 30)
 
 
 def test_get_structure_int_ob_digit_length():
     result = get_structure(42)
-    assert len(result["ob_digit"]) == max(1, result["_info_ndigits"])
+    assert len(result["ob_digit"]) == max(1, result["_info__ndigits"])
 
 
 def test_get_structure_int_ob_digit_values():
@@ -102,7 +102,7 @@ def test_get_structure_int_negative_ob_digit():
 
 def test_get_structure_int_layout_string():
     result = get_structure(42)
-    assert result["_info_layout"] in (
+    assert result["_info__layout"] in (
         "legacy (ob_size + ob_digit)",
         "compact (_PyLongValue with lv_tag)",
     )
@@ -113,8 +113,8 @@ def test_get_structure_int_layout_matches_version():
     if sys.version_info >= (3, 12):
         assert _is_compact_layout(result)
         assert "lv_tag" in result
-        assert "_info_lv_tag_sign_bits" in result
-        assert "_info_lv_tag_digit_count" in result
+        assert "_info__lv_tag_sign_bits" in result
+        assert "_info__lv_tag_digit_count" in result
         assert "ob_size" not in result
     else:
         assert not _is_compact_layout(result)

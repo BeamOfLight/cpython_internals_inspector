@@ -61,7 +61,7 @@ add_common_fields(PyObject *result, PyObject *obj, const char *type_name)
     );
 
     /* ob_type */
-    if (set_ptr_field(result, (void *)Py_TYPE(obj), "_info_ptr_ob_type") < 0) {
+    if (set_ptr_field(result, (void *)Py_TYPE(obj), "_info_ptr__ob_type") < 0) {
         return -1;
     }
     SET_FIELD_TYPE_ONLY(result, ob_type, "PyTypeObject *", sizeof(PyTypeObject *));

@@ -23,15 +23,15 @@ def structure_simple_tuple() -> dict:
     """TupleStructure для кортежа (10, 20, 30)."""
     return {
         "_info_item_tsize_ob_item": 8,
-        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr__ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "(10, 20, 30)",
-        "_info_tsize_ob_item_table": 24,
-        "_info_type_ob_item": "PyObject **",
-        "_info_type_ob_size": "Py_ssize_t",
+        "_info_bytes__ob_item": 24,
+        "_info_type__ob_item": "PyObject **",
+        "_info_type__ob_size": "Py_ssize_t",
         "_info_type_py": "tuple",
         "_info_type": "PyTupleObject *",
-        "_info_values_ob_item": [10, 20, 30],
+        "_info_values__ob_item": [10, 20, 30],
         "ob_item": [0x1000, 0x2000, 0x3000],
         "ob_size": 3,
     }
@@ -42,15 +42,15 @@ def structure_empty_tuple() -> dict:
     """TupleStructure для пустого кортежа ()."""
     return {
         "_info_item_tsize_ob_item": 8,
-        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr__ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "()",
-        "_info_tsize_ob_item_table": 0,
-        "_info_type_ob_item": "PyObject **",
-        "_info_type_ob_size": "Py_ssize_t",
+        "_info_bytes__ob_item": 0,
+        "_info_type__ob_item": "PyObject **",
+        "_info_type__ob_size": "Py_ssize_t",
         "_info_type_py": "tuple",
         "_info_type": "PyTupleObject *",
-        "_info_values_ob_item": [],
+        "_info_values__ob_item": [],
         "ob_item": [],
         "ob_size": 0,
     }
@@ -61,15 +61,15 @@ def structure_tuple_with_none() -> dict:
     """TupleStructure для кортежа (None,)."""
     return {
         "_info_item_tsize_ob_item": 8,
-        "_info_ptr_ob_item": 0x8000,
+        "_info_ptr__ob_item": 0x8000,
         "_info_ptr": 0x7000,
         "_info_repr": "(None,)",
-        "_info_tsize_ob_item_table": 8,
-        "_info_type_ob_item": "PyObject **",
-        "_info_type_ob_size": "Py_ssize_t",
+        "_info_bytes__ob_item": 8,
+        "_info_type__ob_item": "PyObject **",
+        "_info_type__ob_size": "Py_ssize_t",
         "_info_type_py": "tuple",
         "_info_type": "PyTupleObject *",
-        "_info_values_ob_item": [None],
+        "_info_values__ob_item": [None],
         "ob_item": [None],
         "ob_size": 1,
     }

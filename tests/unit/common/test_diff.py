@@ -59,7 +59,7 @@ def test_format_diff_value_none():
 
 
 def test_format_diff_value_ptr_suffix():
-    assert format_diff_value("ma_values_ptr", 0x5000) == "0x5000"
+    assert format_diff_value("ma_values__ptr", 0x5000) == "0x5000"
 
 
 def test_format_diff_value_hash_suffix():
@@ -79,7 +79,7 @@ def test_format_diff_value_str():
 
 
 def test_format_diff_value_info():
-    assert format_diff_value("_info_values_ob_item[1]", "1") == "1"
+    assert format_diff_value("_info_values__ob_item[1]", "1") == "1"
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +294,7 @@ def test_compare_states_returns_tuple():
 def test_format_diff_hides_info_by_default():
     diff = {
         "values_changed": {
-            "root['ma_keys']['_info_dk_kind']": {
+            "root['ma_keys']['_info__dk_kind']": {
                 "old_value": "GENERAL",
                 "new_value": "UNICODE",
             },
@@ -303,13 +303,13 @@ def test_format_diff_hides_info_by_default():
     }
     result = format_diff(diff)
     assert "ma_used" in result
-    assert "_info_dk_kind" not in result
+    assert "_info__dk_kind" not in result
 
 
 def test_format_diff_shows_info_when_enabled():
     diff = {
         "values_changed": {
-            "root['ma_keys']['_info_dk_kind']": {
+            "root['ma_keys']['_info__dk_kind']": {
                 "old_value": "GENERAL",
                 "new_value": "UNICODE",
             },
@@ -323,18 +323,18 @@ def test_format_diff_hides_info_iterable():
     diff = {
         "iterable_item_added": {
             "root['ob_item'][1]": 11436832,
-            "root['_info_values_ob_item'][1]": "b",
+            "root['_info_values__ob_item'][1]": "b",
         },
     }
     result = format_diff(diff)
     assert "ob_item[1]" in result
-    assert "_info_values_ob_item" not in result
+    assert "_info_values__ob_item" not in result
 
 
 def test_format_diff_no_empty_section():
     diff = {
         "values_changed": {
-            "root['_info_dk_kind']": {"old_value": "GENERAL", "new_value": "UNICODE"},
+            "root['_info__dk_kind']": {"old_value": "GENERAL", "new_value": "UNICODE"},
         },
     }
     result = format_diff(diff)
@@ -343,7 +343,7 @@ def test_format_diff_no_empty_section():
 
 def test_is_info_key():
     assert is_info_key("root['_info_ptr']")
-    assert is_info_key("root['ma_keys']['_info_dk_kind']")
+    assert is_info_key("root['ma_keys']['_info__dk_kind']")
     assert not is_info_key("root['ma_used']")
     assert not is_info_key("root['ma_keys']['dk_kind']")
     assert not is_info_key("root['ob_item'][0]")
@@ -384,14 +384,14 @@ def test_parse_dictionary_items_info_key_shown():
 
 def test_parse_dictionary_items_nested_info_key_hidden():
     """Вложенный _info_-ключ скрывается при show_info=False."""
-    diff = {"dictionary_item_added": ["root['ma_keys']['_info_dk_kind']"]}
+    diff = {"dictionary_item_added": ["root['ma_keys']['_info__dk_kind']"]}
     result = _parse_dictionary_items(diff, show_info=False)
     assert result == []
 
 
 def test_parse_dictionary_items_nested_info_key_shown():
     """Вложенный _info_-ключ показывается при show_info=True."""
-    diff = {"dictionary_item_added": ["root['ma_keys']['_info_dk_kind']"]}
+    diff = {"dictionary_item_added": ["root['ma_keys']['_info__dk_kind']"]}
     result = _parse_dictionary_items(diff, show_info=True)
     assert len(result) == 1
     assert "INFO: ma_keys->dk_kind" in result[0]
@@ -403,7 +403,7 @@ def test_parse_dictionary_items_mixed():
         "dictionary_item_added": [
             "root['ma_used']",
             "root['_info_ptr']",
-            "root['ma_keys']['_info_dk_kind']",
+            "root['ma_keys']['_info__dk_kind']",
             "root['dk_nentries']",
         ],
     }

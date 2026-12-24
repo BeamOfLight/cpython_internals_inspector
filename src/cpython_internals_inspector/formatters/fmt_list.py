@@ -39,8 +39,8 @@ def _get_list_object_table(
         fields=("ob_refcnt", "ob_type", "gc_head", "ob_size", "allocated", "ob_item"),
         comments=comments if show_comments else {},
         max_width={"comment": 40, "value": 15},
-        extra_fields=["ob_item_table"],
-        initial_size=int(str(src["_info_tsize_ob_item_table"])),
+        extra_fields=["_info__ob_item"],
+        initial_size=int(str(src["_info_bytes__ob_item"])),
     )
     return table
 
@@ -48,7 +48,7 @@ def _get_list_object_table(
 def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
-        title=f"{structure['_info_type_ob_item']}ob_item",
+        title=f"{structure['_info_type__ob_item']}ob_item",
         align="l",
         field_names=["ptr"],
     )
@@ -62,7 +62,7 @@ def _get_list_items_table_str(structure: struct_list.ListStructure) -> str:
             continue
 
         ptr = structure["ob_item"][idx]
-        value = structure["_info_values_ob_item"][idx]
+        value = structure["_info_values__ob_item"][idx]
 
         table_entries_cnt.add_row([idx])
         table_entries_struct.add_row([utils._hex_address_format(ptr)])

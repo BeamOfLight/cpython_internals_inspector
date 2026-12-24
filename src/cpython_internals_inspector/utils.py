@@ -107,11 +107,11 @@ def _create_base_structure_table(
 
     total_size = initial_size
     for field in fields:
-        if f"_info_type_{field}" not in src:
+        if f"_info_type__{field}" not in src:
             continue
 
-        if f"_info_ptr_{field}" in src:
-            value = _ptr_format(src[f"_info_ptr_{field}"])
+        if f"_info_ptr__{field}" in src:
+            value = _ptr_format(src[f"_info_ptr__{field}"])
         elif field in src:
             value = str(src[field])
         else:
@@ -119,7 +119,7 @@ def _create_base_structure_table(
                 continue
             value = ""
 
-        raw_size = src.get(f"_info_tsize_{field}", 0)
+        raw_size = src.get(f"_info_tsize__{field}", 0)
         type_size = raw_size if isinstance(raw_size, int) else 0
         total_size += type_size
 
@@ -127,27 +127,30 @@ def _create_base_structure_table(
             table,
             comments,
             field,
-            str(src[f"_info_type_{field}"]),
+            str(src[f"_info_type__{field}"]),
             type_size,
             value,
             show_value=show_value,
         )
 
-    # extra_fields + вычисленный base_struct_size — без мутации src
+    # extra_fields + вычисленный base_struct_bytes — без мутации src
     extra_rows: list[tuple[str, str, str]] = []
     for extra_field in extra_fields:
-        cutted_field_name = extra_field.removeprefix("_info_")
+        cutted_field_name = extra_field.removeprefix("_info__")
+        bytes_field = f"_info_bytes__{cutted_field_name}"
         extra_rows.append(
             (
-                cutted_field_name,
-                str(src.get(extra_field, "")),
-                str(src.get(f"_info_tsize_{cutted_field_name}", "")),
+                f"{cutted_field_name}_bytes"
+                if bytes_field in src
+                else cutted_field_name,
+                "" if bytes_field in src else str(src.get(extra_field, "")),
+                str(src.get(bytes_field, "")),
             )
         )
     if initial_size > 0:
         extra_rows.append(
             (
-                "base_struct_size",
+                "base_struct_bytes",
                 "",
                 str(total_size - initial_size),
             )

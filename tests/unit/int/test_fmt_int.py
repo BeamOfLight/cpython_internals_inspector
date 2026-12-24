@@ -18,15 +18,15 @@ from cpython_internals_inspector.formatters.fmt_int import IntFormatter
 def structure_int_311() -> dict:
     """IntStructure для Python 3.11 (legacy layout с ob_size)."""
     return {
-        "_info_bits_per_digit": 30,
-        "_info_digit_size": 4,
-        "_info_layout": "legacy (ob_size + ob_digit)",
-        "_info_ndigits": 1,
+        "_info__bits_per_digit": 30,
+        "_info_tsize__digit": 4,
+        "_info__layout": "legacy (ob_size + ob_digit)",
+        "_info__ndigits": 1,
         "_info_ptr": 0x9000,
         "_info_repr": "42",
-        "_info_sign": 0,
-        "_info_type_ob_digit": "digit[]",
-        "_info_type_ob_size": "Py_ssize_t",
+        "_info__sign": 0,
+        "_info_type__ob_digit": "digit[]",
+        "_info_type__ob_size": "Py_ssize_t",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
         "ob_digit": [42],
@@ -38,17 +38,17 @@ def structure_int_311() -> dict:
 def structure_int_312() -> dict:
     """IntStructure для Python 3.12+ (compact layout с lv_tag)."""
     return {
-        "_info_bits_per_digit": 30,
-        "_info_digit_size": 4,
-        "_info_layout": "compact (_PyLongValue with lv_tag)",
-        "_info_lv_tag_digit_count": 1,
-        "_info_lv_tag_sign_bits": 0,
-        "_info_ndigits": 1,
+        "_info__bits_per_digit": 30,
+        "_info_tsize__digit": 4,
+        "_info__layout": "compact (_PyLongValue with lv_tag)",
+        "_info__lv_tag_digit_count": 1,
+        "_info__lv_tag_sign_bits": 0,
+        "_info__ndigits": 1,
         "_info_ptr": 0x9000,
         "_info_repr": "42",
-        "_info_sign": 0,
-        "_info_type_lv_tag": "uintptr_t",
-        "_info_type_ob_digit": "digit[]",
+        "_info__sign": 0,
+        "_info_type__lv_tag": "uintptr_t",
+        "_info_type__ob_digit": "digit[]",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
         "lv_tag": 8,
@@ -60,17 +60,17 @@ def structure_int_312() -> dict:
 def structure_zero() -> dict:
     """IntStructure для нуля (одна цифра 0)."""
     return {
-        "_info_bits_per_digit": 30,
-        "_info_digit_size": 4,
-        "_info_layout": "compact (_PyLongValue with lv_tag)",
-        "_info_lv_tag_digit_count": 0,
-        "_info_lv_tag_sign_bits": 1,
-        "_info_ndigits": 0,
+        "_info__bits_per_digit": 30,
+        "_info_tsize__digit": 4,
+        "_info__layout": "compact (_PyLongValue with lv_tag)",
+        "_info__lv_tag_digit_count": 0,
+        "_info__lv_tag_sign_bits": 1,
+        "_info__ndigits": 0,
         "_info_ptr": 0x9000,
         "_info_repr": "0",
-        "_info_sign": 1,
-        "_info_type_lv_tag": "uintptr_t",
-        "_info_type_ob_digit": "digit[]",
+        "_info__sign": 1,
+        "_info_type__lv_tag": "uintptr_t",
+        "_info_type__ob_digit": "digit[]",
         "_info_type_py": "int",
         "_info_type": "PyLongObject *",
         "lv_tag": 1,
@@ -123,7 +123,7 @@ def test_get_int_object_table_312_no_ob_size(structure_int_312):
 def test_get_int_object_table_comments_disabled(structure_int_312):
     text = str(fmt_int._get_int_object_table(structure_int_312, show_comments=False))
     # Без комментариев слово "layout" не должно появляться из комментариев,
-    # но может встречаться как значение поля _info_layout — поэтому проверяем
+    # но может встречаться как значение поля _info__layout — поэтому проверяем
     # только отсутствие длинного комментария.
     assert "Compact representation" not in text
 

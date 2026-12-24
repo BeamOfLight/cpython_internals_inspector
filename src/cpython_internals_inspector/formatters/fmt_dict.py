@@ -44,8 +44,8 @@ def _getstruct_dict_object_table(
 
     # Полные размеры ma_keys / ma_values — в initial_size,
     # чтобы total_size совпал с sys.getsizeof(obj).
-    initial_size = int(structure["_info_tsize_ma_keys_struct"]) + int(
-        structure["_info_tsize_ma_values_struct"]
+    initial_size = int(structure["_info_bytes__ma_keys"]) + int(
+        structure["_info_bytes__ma_values"]
     )
 
     table = utils._create_base_structure_table(
@@ -68,8 +68,8 @@ def _getstruct_dict_object_table(
         },
         initial_size=initial_size,
         extra_fields=[
-            "_info_ma_keys_struct",
-            "_info_ma_values_struct",
+            "_info__ma_keys",
+            "_info__ma_values",
         ],
     )
     return table
@@ -97,14 +97,14 @@ def _getstruct_dict_keys_object_table(
             "in dk_entries, or DKIX_EMPTY(-1) or DKIX_DUMMY(-2). "
             "PyDictKeyEntry or PyDictUnicodeEntry dk_entries[] array follows"
         ),
-        "_info_dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
-        "_info_dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
-        "_info_dk_size": "1 << dk_log2_size",
-        "_info_dk_index_bytes": "1 << dk_log2_index_bytes",
+        "_info__dk_indices_elem_size": "Size of an element in bytes within the dk_indices array",
+        "_info__dk_kind": "Text version of dk_kind: GENERAL / UNICODE / SPLIT",
+        "_info__dk_size": "1 << dk_log2_size",
+        "_info__dk_index_bytes": "1 << dk_log2_index_bytes",
     }
 
     table = utils._create_base_structure_table(
-        title=f"{structure['_info_type_ma_keys']}ma_keys",
+        title=f"{structure['_info_type__ma_keys']}ma_keys",
         src=src,
         fields=(
             "dk_refcnt",
@@ -123,10 +123,10 @@ def _getstruct_dict_keys_object_table(
             "value": 14 + 15 * (1 - int(show_comments)),
         },
         extra_fields=[
-            "_info_dk_indices_elem_size",
-            "_info_dk_kind",
-            "_info_dk_size",
-            "_info_dk_index_bytes",
+            "_info__dk_indices_elem_size",
+            "_info__dk_kind",
+            "_info__dk_size",
+            "_info__dk_index_bytes",
         ],
         show_total_size=int(str(src["dk_log2_size"])) > 1,
     )
@@ -135,8 +135,8 @@ def _getstruct_dict_keys_object_table(
 
 def _getstruct_dict_key_indices_table_str(keys: struct_dict.MaKeys) -> str:
     dk_size = 1 << keys["dk_log2_size"]
-    labels = keys["_info_dk_indices"]
-    dk_indices_elem_type = keys["_info_dk_indices_elem_type"]
+    labels = keys["_info__dk_indices"]
+    dk_indices_elem_type = keys["_info__dk_indices_elem_type"]
 
     rows_per_table = 1
     if dk_size > 1:
@@ -249,7 +249,7 @@ def _getstruct_dict_item_struct_table(
     keys: struct_dict.MaKeys,
     show_comments: bool = True,
 ) -> PrettyTable:
-    item_struct = keys["_info_item_struct_dk_entries"]
+    item_struct = keys["_info_item_struct__dk_entries"]
     item_type = item_struct["_info_type"]
 
     comments = {
@@ -259,7 +259,7 @@ def _getstruct_dict_item_struct_table(
     }
 
     fields: tuple[str, ...] = ("me_key", "me_value")
-    if "_info_type_me_hash" in item_struct:
+    if "_info_type__me_hash" in item_struct:
         fields = ("me_hash", "me_key", "me_value")
 
     table = utils._create_base_structure_table(
@@ -274,7 +274,7 @@ def _getstruct_dict_item_struct_table(
 
 
 def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
-    dk_entries_elem_type = keys["_info_item_struct_dk_entries"]["_info_type"]
+    dk_entries_elem_type = keys["_info_item_struct__dk_entries"]["_info_type"]
     table_entries_cnt = PrettyTable(field_names=["n"])
     table_entries_struct = PrettyTable(
         title=f"{dk_entries_elem_type}[] dk_entries",
@@ -285,7 +285,7 @@ def _getstruct_dict_key_entries_table_str(keys: struct_dict.MaKeys) -> str:
     )
 
     entries = keys["dk_entries"]
-    values = keys["_info_values_dk_entries"]
+    values = keys["_info_values__dk_entries"]
     for i, (entry, value_entry) in enumerate(zip(entries, values)):
         table_entries_cnt.add_row([i])
         table_entries_struct.add_row(_entry_struct_row(entry, dk_entries_elem_type))
@@ -319,7 +319,7 @@ def _getstruct_dict_values_object_table(
     }
 
     table = utils._create_base_structure_table(
-        title=f"{structure['_info_type_ma_values']}ma_values",
+        title=f"{structure['_info_type__ma_values']}ma_values",
         src=src,
         fields=("capacity", "size", "embedded", "valid", "values", "ma_values_struct"),
         comments=comments if show_comments else {},
@@ -331,13 +331,13 @@ def _getstruct_dict_values_object_table(
 def _getstruct_dict_values_table_str(ma_values: struct_dict.MaValues) -> str:
     table_values_cnt = PrettyTable(field_names=["n"])
     table_values_struct = PrettyTable(
-        title=f"{ma_values['_info_type_values']}values",
+        title=f"{ma_values['_info_type__values']}values",
         field_names=["ptr"],
     )
     table_values_extra = PrettyTable(field_names=["*ptr"])
 
     ptrs = ma_values["values"]
-    values = ma_values["_info_values_values"]
+    values = ma_values["_info_values__values"]
     for idx, (ptr, value) in enumerate(zip(ptrs, values)):
         table_values_cnt.add_row([idx])
         table_values_struct.add_row([utils._hex_address_format(ptr)])

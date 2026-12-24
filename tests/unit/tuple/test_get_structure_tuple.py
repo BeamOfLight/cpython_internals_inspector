@@ -18,10 +18,10 @@ def test_get_structure_tuple_has_required_fields():
         "_info_type_py",
         "_info_repr",
         "_info_ptr",
-        "_info_type_ob_size",
-        "_info_ptr_ob_item",
-        "_info_type_ob_item",
-        "_info_values_ob_item",
+        "_info_type__ob_size",
+        "_info_ptr__ob_item",
+        "_info_type__ob_item",
+        "_info_values__ob_item",
         "ob_item",
         "ob_size",
     ):
@@ -74,6 +74,6 @@ def test_get_structure_tuple_ob_item_length():
         ((1, 2), (3, 4)),
     ],
 )
-def test_get_structure_tuple_info_values_ob_item(obj):
+def test_get_structure_tuple_info_values__ob_item(obj):
     result = get_structure(obj)
-    assert result["_info_values_ob_item"] == list(obj)
+    assert result["_info_values__ob_item"] == list(obj)
